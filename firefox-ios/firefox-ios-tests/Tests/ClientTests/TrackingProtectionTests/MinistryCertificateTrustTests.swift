@@ -99,6 +99,14 @@ final class MinistryCertificateTrustTests: XCTestCase {
         XCTAssertNil(subject.credential(for: notYetValid, anchor: root.secCertificate))
     }
 
+    func testBundledRootDetailsMatchTheApprovedCertificate() throws {
+        let details = try XCTUnwrap(MinistryCertificateTrust.rootDetails)
+        XCTAssertEqual(details.name, "Russian Trusted Root CA")
+        XCTAssertEqual(details.expiry, ISO8601DateFormatter().date(from: "2032-02-27T21:04:15Z"))
+        XCTAssertEqual(details.fingerprint,
+                       "D2:6D:2D:02:31:B7:C3:9F:92:CC:73:85:12:BA:54:10:35:19:E4:40:5D:68:B5:BD:70:3E:97:88:CA:8E:CF:31")
+    }
+
     private func makeRoot() async throws -> CertificateTestFactory.GeneratedCertificate {
         let validity = verificationDate.addingTimeInterval(-86_400)...verificationDate.addingTimeInterval(86_400)
         return try await CertificateTestFactory.makeSelfSigned(commonName: "Test Root", validity: validity)

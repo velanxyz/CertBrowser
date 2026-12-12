@@ -20,6 +20,28 @@ class SettingsTests: FeatureFlaggedTestBase {
         try await super.tearDown()
     }
 
+    func testPersonalPrivacyShowsBundledRoot() {
+        app.launchArguments += ["-AppleLanguages", "(ru-RU)", "-AppleLocale", "ru_RU"]
+        app.launch()
+        waitForTabsButton()
+        ToolbarScreen(app: app).tapSettingsMenuButton()
+        MainMenuScreen(app: app).tapSettings()
+        let privacy = app.cells[AccessibilityIdentifiers.Settings.PrivacyPolicy.title]
+        scrollToElement(privacy)
+        privacy.waitAndTap()
+        let root = app.buttons["Russian Trusted Root CA"]
+        root.waitAndTap()
+        let fingerprint = app.staticTexts["CertBrowser.RootFingerprint"]
+        mozWaitForElementToExist(fingerprint)
+        scrollToElement(fingerprint, isHittable: true)
+        XCTAssertTrue(fingerprint.isHittable)
+        XCTAssertTrue(fingerprint.label.hasPrefix("D2:6D:2D:02:31:B7:"))
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "CertBrowser root details"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
     private func checkShowImages(showImages: Bool = true) {
         let noImageStatusMode = app.otherElements.tables.cells.switches["NoImageModeStatus"]
         mozWaitForElementToExist(noImageStatusMode)

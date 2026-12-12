@@ -24,6 +24,9 @@ struct CertBrowserInfo: View {
                     }
 
                     section("checkmark.seal", String.AddressToolbar.MinistryCertificate, String.CertBrowserTrust)
+                    if onContinue == nil, let root = MinistryCertificateTrust.rootDetails {
+                        rootDetails(root)
+                    }
                     section("key", String.CertBrowserLocalTitle, String.CertBrowserLocal)
                     section("network", String.CertBrowserNetworkTitle, String.CertBrowserNetwork)
                 }
@@ -44,6 +47,28 @@ struct CertBrowserInfo: View {
             }
         }
         .frame(maxWidth: 580)
+    }
+
+    private func rootDetails(_ root: MinistryCertificateTrust.RootDetails) -> some View {
+        DisclosureGroup {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(verbatim: .AddressToolbar.MinistryCertificateValidUntil)
+                    .foregroundStyle(.secondary)
+                Text(root.expiry, format: .dateTime.day().month(.wide).year().hour().minute())
+                Text(verbatim: "SHA-256")
+                    .foregroundStyle(.secondary)
+                Text(verbatim: root.fingerprint)
+                    .font(.system(.footnote, design: .monospaced))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
+                    .accessibilityIdentifier("CertBrowser.RootFingerprint")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 8)
+        } label: {
+            Text(verbatim: root.name)
+                .font(.headline)
+        }
     }
 
     private func section(_ symbol: String, _ title: String, _ details: String) -> some View {

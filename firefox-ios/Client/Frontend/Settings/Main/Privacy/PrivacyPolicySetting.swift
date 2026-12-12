@@ -32,7 +32,7 @@ class PrivacyPolicySetting: Setting {
     override func onClick(_ navigationController: UINavigationController?) {
         if AppInfo.isPersonalBuild {
             let controller = UIHostingController(rootView: CertBrowserInfo())
-            controller.title = title?.string
+            controller.title = String.AppSettingsPrivacyTitle
             navigationController?.pushViewController(controller, animated: true)
             return
         }

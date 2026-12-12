@@ -5,6 +5,7 @@
 import Foundation
 import Common
 import Security
+import CryptoKit
 
 struct MinistryCertificateTrust: Sendable {
     // SecTrustCopyCertificateChain is thread-safe. Page trust is read here and evaluated on a new trust object.
@@ -26,6 +27,20 @@ struct MinistryCertificateTrust: Sendable {
         guard let url = Bundle.main.url(forResource: "RussianTrustedRootCA", withExtension: "der"),
               let data = try? Data(contentsOf: url) else { return nil }
         return SecCertificateCreateWithData(nil, data as CFData)
+    }()
+
+    struct RootDetails: Sendable {
+        let name: String
+        let expiry: Date
+        let fingerprint: String
+    }
+
+    static let rootDetails: RootDetails? = {
+        guard let root, let name = SecCertificateCopySubjectSummary(root) as String? else { return nil }
+        let data = SecCertificateCopyData(root) as Data
+        guard let certificate = try? DefaultCertificateDecoder().decodeCertificate(from: data) else { return nil }
+        let hash = SHA256.hash(data: data).map { String(format: "%02X", $0) }.joined(separator: ":")
+        return RootDetails(name: name, expiry: certificate.notValidAfter, fingerprint: hash)
     }()
 
     func credential(for trust: SecTrust, anchor: SecCertificate? = Self.root) -> URLCredential? {
