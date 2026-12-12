@@ -126,6 +126,20 @@ class LoginTest: BaseTestCase {
         XCTAssertEqual(app.tables[loginList].cells.count, defaultNumRowsLoginsList + 1)
     }
 
+    func testPersonalLoginSurvivesRelaunch() {
+        toolBarScreen.assertTabsButtonExists()
+        navigator.nowAt(NewTabScreen)
+        openLoginsSettingsFromBrowserTab()
+        loginSettingsScreen.createLoginManually(site: "profile.example")
+        loginSettingsScreen.assertLoginCreated(for: "https://profile.example")
+
+        forceCloseAndRelaunchApp()
+        toolBarScreen.assertTabsButtonExists()
+        navigator.nowAt(NewTabScreen)
+        openLoginsSettingsFromBrowserTab()
+        loginSettingsScreen.assertLoginCreated(for: "https://profile.example")
+    }
+
     // https://mozilla.testrail.io/index.php?/cases/view/2306951
     // Smoketest
     func testSaveLogin() {
