@@ -38,6 +38,13 @@ final class SearchSettingsTableViewControllerTests: XCTestCase, StoreTestUtility
         try await super.tearDown()
     }
 
+    func testPersonalBuildOnlyOffersLocalHistoryAndBookmarksInAddressBarSettings() throws {
+        try XCTSkipUnless(AppInfo.isPersonalBuild)
+        let subject = createSubject()
+        let last = subject.numberOfSections(in: subject.tableView) - 1
+        XCTAssertEqual(subject.tableView(subject.tableView, numberOfRowsInSection: last), 2)
+    }
+
     func testDidToggleGoogleLens_savesPreferenceAndDispatchesToolbarAction() throws {
         let subject = createSubject()
         let toggle = ThemedSwitch()

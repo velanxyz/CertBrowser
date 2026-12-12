@@ -134,14 +134,27 @@ final class TabTrayCoordinatorTests: XCTestCase {
         XCTAssertFalse(remotePanel.isViewLoaded)
     }
 
+    func testDisabledAccountsFallbackToLocalTabs() throws {
+        let subject = createSubject(panelType: .syncedTabs, supportsFirefoxAccounts: false)
+        subject.start(with: .syncedTabs)
+
+        let tray = try XCTUnwrap(subject.tabTrayViewController)
+        XCTAssertEqual(tray.tabTrayState.selectedPanel, .tabs)
+        XCTAssertEqual(tray.segmentControlItems.count, 2)
+        XCTAssertEqual(tray.childPanelControllers.count, 2)
+        XCTAssertTrue(tray.childPanelControllers.allSatisfy { $0.topViewController is TabDisplayPanelViewController })
+    }
+
     // MARK: - Helpers
     private func createSubject(panelType: TabTrayPanelType = .tabs,
+                               supportsFirefoxAccounts: Bool = true,
                                file: StaticString = #filePath,
                                line: UInt = #line) -> TabTrayCoordinator {
         let subject = TabTrayCoordinator(router: mockRouter,
                                          tabTraySection: panelType,
                                          profile: profile,
-                                         tabManager: tabManager)
+                                         tabManager: tabManager,
+                                         supportsFirefoxAccounts: supportsFirefoxAccounts)
         subject.parentCoordinator = parentCoordinator
 
         trackForMemoryLeaks(subject, file: file, line: line)

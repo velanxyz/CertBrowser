@@ -3,6 +3,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
 import Foundation
+import Common
 
 enum GlobalTabEventHandlers {
     // TODO: FXIOS-12592 This global property is not concurrency safe
@@ -19,8 +20,10 @@ enum GlobalTabEventHandlers {
         guard globalHandlers.isEmpty else { return }
         globalHandlers = [
             UserActivityHandler(),
-            MetadataParserHelper(),
-            AccountSyncHandler(with: profile)
+            MetadataParserHelper()
         ]
+        if AppInfo.supportsFirefoxAccounts {
+            globalHandlers.append(AccountSyncHandler(with: profile))
+        }
     }
 }

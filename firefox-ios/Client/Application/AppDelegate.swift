@@ -132,7 +132,9 @@ class AppDelegate: UIResponder,
         pushNotificationSetup()
         appLaunchUtil?.setUpPostLaunchDependencies()
         backgroundWorkUtility = BackgroundFetchAndProcessingUtility()
-        backgroundWorkUtility?.registerUtility(BackgroundSyncUtility(profile: profile, application: application))
+        if AppInfo.supportsFirefoxAccounts {
+            backgroundWorkUtility?.registerUtility(BackgroundSyncUtility(profile: profile, application: application))
+        }
         backgroundWorkUtility?.registerUtility(BackgroundNotificationSurfaceUtility())
         if featureFlagsProvider.policy.allows(.firefoxSuggestFeature) {
             suggestBackgroundUtility = BackgroundFirefoxSuggestIngestUtility(firefoxSuggest: profile.firefoxSuggest)
@@ -197,7 +199,7 @@ class AppDelegate: UIResponder,
 
         profile.reopen()
 
-        if profile.prefs.boolForKey(PendingAccountDisconnectedKey) ?? false {
+        if AppInfo.supportsFirefoxAccounts, profile.prefs.boolForKey(PendingAccountDisconnectedKey) == true {
             profile.removeAccount()
         }
 
@@ -225,11 +227,12 @@ class AppDelegate: UIResponder,
             self?.profile.cleanupHistoryIfNeeded()
         }
 
-        DispatchQueue.global().async { [weak profile] in
-            profile?.pollCommands(forcePoll: false)
+        if AppInfo.supportsFirefoxAccounts {
+            DispatchQueue.global().async { [weak profile] in
+                profile?.pollCommands(forcePoll: false)
+            }
+            verifyAutopushSubscriptions()
         }
-
-        verifyAutopushSubscriptions()
         prefetchMerinoStories()
         updateWallpaperMetadata()
         loadBackgroundTabs()

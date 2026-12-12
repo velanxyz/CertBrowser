@@ -126,7 +126,11 @@ class ShareManager: NSObject, FeatureFlaggable {
     }
 
     @MainActor
-    static func getApplicationActivities(forShareType shareType: ShareType) -> [UIActivity] {
+    static func getApplicationActivities(
+        forShareType shareType: ShareType,
+        supportsFirefoxAccounts: Bool = AppInfo.supportsFirefoxAccounts
+    ) -> [UIActivity] {
+        guard supportsFirefoxAccounts else { return [] }
         var appActivities = [UIActivity]()
 
         // Set up the "Send to Device" activity, which shares URLs between a Firefox account user's synced devices. We can

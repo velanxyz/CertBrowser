@@ -68,6 +68,7 @@ final class TabTrayViewController: UIViewController,
     weak var delegate: TabTrayViewControllerDelegate?
     weak var navigationHandler: TabTrayNavigationHandler?
     private var tabTrayUtils: TabTrayUtils
+    private let supportsFirefoxAccounts: Bool
 
     private lazy var panelContainer: UIView = .build { _ in }
     private var pageViewController: UIPageViewController?
@@ -129,14 +130,16 @@ final class TabTrayViewController: UIViewController,
                                       a11yId: AccessibilityIdentifiers.TabTray.navBarSegmentedControl)
     }()
 
+    private var experimentPanelTitles: [String] {
+        let local = [TabTrayPanelType.privateTabs.label, TabTrayPanelType.tabs.label]
+        return supportsFirefoxAccounts ? local + [TabTrayPanelType.syncedTabs.label] : local
+    }
+
     private lazy var experimentSegmentControl: TabTraySelectorView = {
         let selectedIndex = experimentConvertSelectedIndex()
-        let titles = [TabTrayPanelType.privateTabs.label,
-                      TabTrayPanelType.tabs.label,
-                      TabTrayPanelType.syncedTabs.label]
         let selector = TabTraySelectorView(selectedIndex: selectedIndex,
                                            theme: retrieveTheme(),
-                                           buttonTitles: titles)
+                                           buttonTitles: experimentPanelTitles)
         selector.delegate = self
         selector.accessibilityIdentifier = AccessibilityIdentifiers.TabTray.navBarSegmentedControl
 
@@ -146,12 +149,9 @@ final class TabTrayViewController: UIViewController,
 
     private lazy var experimentiPadSegmentControl: TabTrayiPadSelectorView = {
         let selectedIndex = experimentConvertSelectedIndex()
-        let titles = [TabTrayPanelType.privateTabs.label,
-                      TabTrayPanelType.tabs.label,
-                      TabTrayPanelType.syncedTabs.label]
         let selector = TabTrayiPadSelectorView(selectedIndex: selectedIndex,
                                                theme: retrieveTheme(),
-                                               buttonTitles: titles)
+                                               buttonTitles: experimentPanelTitles)
         selector.delegate = self
         selector.accessibilityIdentifier = AccessibilityIdentifiers.TabTray.navBarSegmentedControl
 
@@ -180,19 +180,11 @@ final class TabTrayViewController: UIViewController,
     }()
 
     var segmentControlItems: [Any] {
-        let iPhoneItems = [
-            TabTrayPanelType.tabs.image!.overlayWith(image: countLabel),
-            TabTrayPanelType.privateTabs.image!,
-            TabTrayPanelType.syncedTabs.image!
-        ]
-
-        let regularLayoutItems = [
-            TabTrayPanelType.tabs.label,
-            TabTrayPanelType.privateTabs.label,
-            TabTrayPanelType.syncedTabs.label,
-        ]
-
-        return isRegularLayout ? regularLayoutItems : iPhoneItems
+        let panels = TabTrayPanelType.allCases.filter { supportsFirefoxAccounts || $0 != .syncedTabs }
+        if isRegularLayout { return panels.map { $0.label } }
+        return panels.map { panel in
+            panel == .tabs ? panel.image!.overlayWith(image: countLabel) : panel.image!
+        }
     }
 
     private var isNovaDesignEnabled: Bool {
@@ -344,12 +336,15 @@ final class TabTrayViewController: UIViewController,
     var currentWindowUUID: UUID? { windowUUID }
 
     init(panelType: TabTrayPanelType,
+         supportsFirefoxAccounts: Bool = AppInfo.supportsFirefoxAccounts,
          tabTrayUtils: TabTrayUtils = DefaultTabTrayUtils(),
          themeManager: ThemeManager = AppContainer.shared.resolve(),
          logger: Logger = DefaultLogger.shared,
          windowUUID: WindowUUID,
          and notificationCenter: NotificationProtocol = NotificationCenter.default) {
-        self.tabTrayState = TabTrayState(windowUUID: windowUUID, panelType: panelType)
+        self.supportsFirefoxAccounts = supportsFirefoxAccounts
+        let initialPanel = !supportsFirefoxAccounts && panelType == .syncedTabs ? .tabs : panelType
+        self.tabTrayState = TabTrayState(windowUUID: windowUUID, panelType: initialPanel)
         self.tabTrayUtils = tabTrayUtils
         self.themeManager = themeManager
         self.logger = logger
@@ -898,7 +893,8 @@ final class TabTrayViewController: UIViewController,
     }
 
     // MARK: Child panels
-    func setupOpenPanel(panelType: TabTrayPanelType) {
+    func setupOpenPanel(panelType requestedPanel: TabTrayPanelType) {
+        let panelType = !supportsFirefoxAccounts && requestedPanel == .syncedTabs ? .tabs : requestedPanel
         tabTrayState.selectedPanel = panelType
 
         guard let currentPanel = currentPanel else { return }

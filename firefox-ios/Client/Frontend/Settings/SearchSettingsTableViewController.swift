@@ -552,6 +552,7 @@ final class SearchSettingsTableViewController: ThemedTableViewController,
         case .searchEnginesSuggestions:
             return SearchSuggestItem.allCases.count
         case .firefoxSuggestSettings:
+            guard AppInfo.supportsFirefoxAccounts else { return FirefoxSuggestItem.syncedTabs.rawValue }
             return isFirefoxSuggestFeatureEnabled ? FirefoxSuggestItem.allCases.count : 3
         }
     }

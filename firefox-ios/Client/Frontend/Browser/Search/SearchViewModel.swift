@@ -127,7 +127,7 @@ class SearchViewModel: FeatureFlaggable,
     }
 
     var shouldShowSyncedTabsSuggestions: Bool {
-        guard !isZeroSearchState else { return false }
+        guard AppInfo.supportsFirefoxAccounts, !isZeroSearchState else { return false }
         return shouldShowFirefoxSuggestions(
             model.shouldShowSyncedTabsSuggestions
         )

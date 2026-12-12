@@ -316,7 +316,15 @@ open class BrowserProfile: Profile,
 
         // Initiating the sync manager has to happen prior to the databases being opened,
         // because opening them can trigger events to which the SyncManager listens.
-        self.syncManager = RustSyncManager(profile: self)
+        if AppInfo.supportsFirefoxAccounts {
+            self.syncManager = RustSyncManager(profile: self)
+        } else {
+            // RustSyncManager normally opens these lazy stores before other threads access them.
+            _ = logins
+            _ = autofill
+            _ = places
+            _ = tabs
+        }
 
         // Remove the default homepage. This does not change the user's preference,
         // just the behaviour when there is no homepage.

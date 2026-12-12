@@ -353,13 +353,19 @@ final class ShareManagerTests: XCTestCase {
 
     // MARK: - Custom SendToDeviceActivity
 
+    func testCustomApplicationActivities_withoutAccounts_omitsSendToDevice() {
+        let items = ShareManager.getApplicationActivities(forShareType: .site(url: testWebURL),
+                                                          supportsFirefoxAccounts: false)
+        XCTAssertTrue(items.isEmpty)
+    }
+
     func testCustomApplicationActivities_forSiteShare() throws {
-        let testShareActivityType = UIActivity.ActivityType("org.mozilla.ios.Fennec.sendToDevice")
+        let testShareActivityType = UIActivity.ActivityType("\(AppInfo.bundleIdentifier).sendToDevice")
         let testActivityTitle = "Send Link to Device"
 
         let testShareType = ShareType.site(url: testWebURL)
 
-        let activityItems = ShareManager.getApplicationActivities(forShareType: testShareType)
+        let activityItems = ShareManager.getApplicationActivities(forShareType: testShareType, supportsFirefoxAccounts: true)
 
         let customActivityType = try XCTUnwrap(activityItems[safe: 0] as? SendToDeviceActivity)
         XCTAssertEqual(activityItems.count, 1)
@@ -368,12 +374,12 @@ final class ShareManagerTests: XCTestCase {
     }
 
     func testCustomApplicationActivities_forTabShare() throws {
-        let testShareActivityType = UIActivity.ActivityType("org.mozilla.ios.Fennec.sendToDevice")
+        let testShareActivityType = UIActivity.ActivityType("\(AppInfo.bundleIdentifier).sendToDevice")
         let testActivityTitle = "Send Link to Device"
 
         let testShareType = ShareType.tab(url: testWebURL, tab: testTab)
 
-        let activityItems = ShareManager.getApplicationActivities(forShareType: testShareType)
+        let activityItems = ShareManager.getApplicationActivities(forShareType: testShareType, supportsFirefoxAccounts: true)
 
         let customActivityType = try XCTUnwrap(activityItems[safe: 0] as? SendToDeviceActivity)
         XCTAssertEqual(activityItems.count, 1)
@@ -382,12 +388,12 @@ final class ShareManagerTests: XCTestCase {
     }
 
     func testCustomApplicationActivities_forFileShareWithRemoteURL_AddsSendToDevice() throws {
-        let testShareActivityType = UIActivity.ActivityType("org.mozilla.ios.Fennec.sendToDevice")
+        let testShareActivityType = UIActivity.ActivityType("\(AppInfo.bundleIdentifier).sendToDevice")
         let testActivityTitle = "Send Link to Device"
 
         let testShareType = ShareType.file(url: testFileURL, remoteURL: testWebURL)
 
-        let activityItems = ShareManager.getApplicationActivities(forShareType: testShareType)
+        let activityItems = ShareManager.getApplicationActivities(forShareType: testShareType, supportsFirefoxAccounts: true)
 
         let customActivityType = try XCTUnwrap(activityItems[safe: 0] as? SendToDeviceActivity)
         XCTAssertEqual(activityItems.count, 1)
@@ -399,7 +405,7 @@ final class ShareManagerTests: XCTestCase {
         // Simulate file share for downloaded files
         let testShareType = ShareType.file(url: testFileURL, remoteURL: nil)
 
-        let activityItems = ShareManager.getApplicationActivities(forShareType: testShareType)
+        let activityItems = ShareManager.getApplicationActivities(forShareType: testShareType, supportsFirefoxAccounts: true)
 
         XCTAssertEqual(activityItems.count, 0)
     }
@@ -410,7 +416,7 @@ final class ShareManagerTests: XCTestCase {
         setupNimbusSentFromFirefoxTesting(isEnabled: true, isTreatmentA: true)
 
         let expectedShareContentA =
-            "https://mozilla.org\n\nSent from Firefox 🦊 Try the mobile browser: https://mzl.la/4fOWPpd"
+            "https://mozilla.org\n\nSent from \(AppName.shortName) 🦊 Try the mobile browser: https://mzl.la/4fOWPpd"
         let whatsAppActivityIdentifier = "net.whatsapp.WhatsApp.ShareExtension"
         let whatsAppActivity = UIActivity.ActivityType(rawValue: whatsAppActivityIdentifier)
 
@@ -463,7 +469,7 @@ final class ShareManagerTests: XCTestCase {
     func testGetActivityItems_forTab_withSentFromFirefoxEnabled_OverridesURL_withTreatmentB() throws {
         setupNimbusSentFromFirefoxTesting(isEnabled: true, isTreatmentA: false)
 
-        let expectedShareContentB = "https://mozilla.org\n\nSent from Firefox 🦊 https://mzl.la/3YSUOl8"
+        let expectedShareContentB = "https://mozilla.org\n\nSent from \(AppName.shortName) 🦊 https://mzl.la/3YSUOl8"
         let whatsAppActivityIdentifier = "net.whatsapp.WhatsApp.ShareExtension"
         let whatsAppActivity = UIActivity.ActivityType(rawValue: whatsAppActivityIdentifier)
 
@@ -735,7 +741,7 @@ final class ShareManagerTests: XCTestCase {
     /// general settings screen).
     func testGetActivityItems_forTab_withSentFromFirefoxEnabled_respectsUserPreferencesToOptIn() throws {
         let expectedShareContentA =
-            "https://mozilla.org\n\nSent from Firefox 🦊 Try the mobile browser: https://mzl.la/4fOWPpd"
+            "https://mozilla.org\n\nSent from \(AppName.shortName) 🦊 Try the mobile browser: https://mzl.la/4fOWPpd"
         // Setup Nimbus to emulate a user enrolled in Sent from Firefox with the Treatment A branch
         setupNimbusSentFromFirefoxTesting(isEnabled: true, isTreatmentA: true)
 

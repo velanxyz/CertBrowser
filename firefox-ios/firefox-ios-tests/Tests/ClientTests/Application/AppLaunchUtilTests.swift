@@ -26,6 +26,16 @@ final class AppLaunchUtilTests: XCTestCase {
         try await super.tearDown()
     }
 
+    func testDisabledAccountsUnblockStartup() {
+        AppEventQueue.reset()
+        defer { AppEventQueue.reset() }
+        AppEventQueue.establishDependencies(for: .startupFlowComplete, against: [.accountManagerInitialized])
+
+        createSubject().startFirefoxAccounts(enabled: false)
+
+        XCTAssertTrue(AppEventQueue.hasSignalled(.startupFlowComplete))
+    }
+
     // MARK: Telemetry contextual identifier setup
 
     func testGivenTosEnabled_WhenTosAccepted_ThenContextIdRespectsBuild() {

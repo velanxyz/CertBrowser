@@ -330,7 +330,9 @@ class AppSettingsTableViewController: SettingsTableViewController,
         setupDataSettings()
         var settings = [SettingSection]()
         settings += getDefaultBrowserSetting()
-        settings += getAccountSetting()
+        if AppInfo.supportsFirefoxAccounts {
+            settings += getAccountSetting()
+        }
         settings += getGeneralSettings()
         settings += getPrivacySettings()
         settings += getSupportSettings()
@@ -540,7 +542,6 @@ class AppSettingsTableViewController: SettingsTableViewController,
             OffloadBackgroundWebViewsSetting(settings: self, settingsDelegate: self),
             FirefoxSuggestSettings(settings: self, settingsDelegate: self),
             ScreenshotSetting(settings: self),
-            LaunchPairingFromURLSetting(settings: self),
             DeleteLoginsKeysSetting(settings: self),
             DeleteAutofillKeysSetting(settings: self),
             ChangeRSServerSetting(settings: self),
@@ -548,6 +549,10 @@ class AppSettingsTableViewController: SettingsTableViewController,
             AddShortcutsSetting(settings: self, settingsDelegate: self),
             MerinoTestDataSetting(settings: self, settingsDelegate: self)
         ]
+
+        if AppInfo.supportsFirefoxAccounts {
+            hiddenDebugOptions.append(LaunchPairingFromURLSetting(settings: self))
+        }
 
         #if MOZ_CHANNEL_beta || MOZ_CHANNEL_developer
         hiddenDebugOptions.append(ResetTipsSetting(settings: self))

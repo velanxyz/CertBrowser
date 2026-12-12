@@ -186,7 +186,7 @@ struct MainMenuConfigurationUtility: Equatable, FeatureFlaggable {
         return MenuSection(
             isHomepage: tabInfo.isHomepage,
             options: [
-                MenuElement(
+                AppInfo.supportsFirefoxAccounts ? MenuElement(
                     title: tabInfo.accountData.title,
                     description: tabInfo.accountData.subtitle,
                     iconName: Icons.avatarCircle,
@@ -208,7 +208,7 @@ struct MainMenuConfigurationUtility: Equatable, FeatureFlaggable {
                             )
                         )
                     }
-                ),
+                ) : nil,
                 MenuElement(
                     title: .MainMenu.OtherToolsSection.Settings,
                     iconName: Icons.settings,
@@ -228,7 +228,8 @@ struct MainMenuConfigurationUtility: Equatable, FeatureFlaggable {
                         )
                     }
                 ),
-        ])
+            ].compactMap { $0 }
+        )
     }
 
     // Site Section

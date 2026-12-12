@@ -23,16 +23,19 @@ final class TabTrayCoordinator: BaseCoordinator,
     private let profile: Profile
     private let tabManager: TabManager
     private let tabTrayUtils: TabTrayUtils
+    private let supportsFirefoxAccounts: Bool
 
     init(router: Router,
          tabTraySection: TabTrayPanelType,
          profile: Profile,
          tabManager: TabManager,
-         tabTrayUtils: TabTrayUtils = DefaultTabTrayUtils()
+         tabTrayUtils: TabTrayUtils = DefaultTabTrayUtils(),
+         supportsFirefoxAccounts: Bool = AppInfo.supportsFirefoxAccounts
     ) {
         self.profile = profile
         self.tabManager = tabManager
         self.tabTrayUtils = tabTrayUtils
+        self.supportsFirefoxAccounts = supportsFirefoxAccounts
         super.init(router: router)
         initializeTabTrayViewController(panelType: tabTraySection)
     }
@@ -44,7 +47,11 @@ final class TabTrayCoordinator: BaseCoordinator,
     }
 
     private func initializeTabTrayViewController(panelType: TabTrayPanelType) {
-        let tabTrayViewController = TabTrayViewController(panelType: panelType, windowUUID: tabManager.windowUUID)
+        let tabTrayViewController = TabTrayViewController(
+            panelType: panelType,
+            supportsFirefoxAccounts: supportsFirefoxAccounts,
+            windowUUID: tabManager.windowUUID
+        )
         router.setRootViewController(tabTrayViewController)
         self.tabTrayViewController = tabTrayViewController
         tabTrayViewController.childPanelControllers = makeChildPanels(dragAndDropDelegate: tabTrayViewController)
@@ -67,14 +74,16 @@ final class TabTrayCoordinator: BaseCoordinator,
         let privateTabsPanel = TabDisplayPanelViewController(isPrivateMode: true,
                                                              windowUUID: windowUUID,
                                                              dragAndDropDelegate: dragAndDropDelegate)
-        let syncTabs = RemoteTabsPanel(windowUUID: windowUUID)
 
-        let panels: [UIViewController]
+        var panels: [UIViewController]
         // Panels order is different for the experiment
         if tabTrayUtils.shouldDisplayExperimentUI() {
-            panels = [privateTabsPanel, regularTabsPanel, syncTabs]
+            panels = [privateTabsPanel, regularTabsPanel]
         } else {
-            panels = [regularTabsPanel, privateTabsPanel, syncTabs]
+            panels = [regularTabsPanel, privateTabsPanel]
+        }
+        if supportsFirefoxAccounts {
+            panels.append(RemoteTabsPanel(windowUUID: windowUUID))
         }
 
         return panels.map {

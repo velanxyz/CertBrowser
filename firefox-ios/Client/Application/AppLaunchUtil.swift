@@ -127,14 +127,7 @@ final class AppLaunchUtil: FeatureFlaggable, Sendable {
             }
         }
 
-        RustFirefoxAccounts.startup(prefs: profile.prefs) { manager in
-            self.logger.log("RustFirefoxAccounts started", level: .info, category: .sync)
-            AppEventQueue.signal(event: .accountManagerInitialized)
-
-            if let accountUid = manager.accountProfile()?.uid {
-                UserTelemetry().setFirefoxAccountID(uid: accountUid)
-            }
-        }
+        startFirefoxAccounts()
 
         // Add swizzle on UIViewControllers to automatically log when there's a new view appearing or disappearing
         UIViewController.loggerSwizzle()
@@ -150,6 +143,23 @@ final class AppLaunchUtil: FeatureFlaggable, Sendable {
 
         if #available(iOS 26, *) {
             AppleIntelligenceUtil().processAvailabilityState()
+        }
+    }
+
+    @MainActor
+    func startFirefoxAccounts(enabled: Bool = AppInfo.supportsFirefoxAccounts) {
+        guard enabled else {
+            AppEventQueue.signal(event: .accountManagerInitialized)
+            return
+        }
+
+        RustFirefoxAccounts.startup(prefs: profile.prefs) { manager in
+            self.logger.log("RustFirefoxAccounts started", level: .info, category: .sync)
+            AppEventQueue.signal(event: .accountManagerInitialized)
+
+            if let accountUid = manager.accountProfile()?.uid {
+                UserTelemetry().setFirefoxAccountID(uid: accountUid)
+            }
         }
     }
 

@@ -9,6 +9,7 @@ import Shared
 import Common
 
 final class RouteBuilder {
+    private let supportsFirefoxAccounts: Bool
     private var isPrivate = false
     private var prefs: Prefs?
     private let actionExtensionTelemetry: ActionExtensionTelemetry
@@ -18,8 +19,10 @@ final class RouteBuilder {
 
     init(
         actionExtensionTelemetry: ActionExtensionTelemetry = ActionExtensionTelemetry(),
-        shareExtensionTelemetry: ShareExtensionTelemetry = ShareExtensionTelemetry()
+        shareExtensionTelemetry: ShareExtensionTelemetry = ShareExtensionTelemetry(),
+        supportsFirefoxAccounts: Bool = AppInfo.supportsFirefoxAccounts
     ) {
+        self.supportsFirefoxAccounts = supportsFirefoxAccounts
         self.actionExtensionTelemetry = actionExtensionTelemetry
         self.shareExtensionTelemetry = shareExtensionTelemetry
     }
@@ -39,7 +42,7 @@ final class RouteBuilder {
     func makeRoute(url: URL) -> Route? {
         switch FxAPairingURLParser.parse(url) {
         case .pairing(let pairingURL):
-            return .fxaPairing(url: pairingURL)
+            return supportsFirefoxAccounts ? .fxaPairing(url: pairingURL) : nil
         case .invalidPairing:
             return nil
         case .notPairing:
@@ -61,7 +64,7 @@ final class RouteBuilder {
             case .deepLink:
                 return makeDeepLinkRoute(urlScanner: urlScanner)
 
-            case .fxaSignIn where urlScanner.value(query: "signin") != nil:
+            case .fxaSignIn where supportsFirefoxAccounts && urlScanner.value(query: "signin") != nil:
                 return makeFxaSignInRoute(url: url)
 
             case .openUrl:
@@ -142,7 +145,7 @@ final class RouteBuilder {
         if let urlQuery {
             switch FxAPairingURLParser.parse(urlQuery) {
             case .pairing(let pairingURL):
-                return .fxaPairing(url: pairingURL)
+                return supportsFirefoxAccounts ? .fxaPairing(url: pairingURL) : nil
             case .invalidPairing:
                 return nil
             case .notPairing:
@@ -224,7 +227,7 @@ final class RouteBuilder {
         if let url = userActivity.webpageURL {
             switch FxAPairingURLParser.parse(url) {
             case .pairing(let pairingURL):
-                return .fxaPairing(url: pairingURL)
+                return supportsFirefoxAccounts ? .fxaPairing(url: pairingURL) : nil
             case .invalidPairing:
                 return nil
             case .notPairing:
@@ -298,6 +301,7 @@ final class RouteBuilder {
         else { return nil }
 
         if path == .settings, let subPath = Route.SettingsSection(rawValue: subPath) {
+            guard supportsFirefoxAccounts || subPath != .fxa else { return nil }
             return .settings(section: subPath)
         } else if path == .homepanel, let subPath = Route.HomepanelSection(rawValue: subPath) {
             return .homepanel(section: subPath)

@@ -137,7 +137,9 @@ final class TabTrayViewControllerTests: XCTestCase {
     private func createSubject(selectedSegment: TabTrayPanelType = .tabs,
                                file: StaticString = #filePath,
                                line: UInt = #line) -> TabTrayViewController {
-        let subject = TabTrayViewController(panelType: selectedSegment, windowUUID: .XCTestDefaultUUID)
+        let subject = TabTrayViewController(panelType: selectedSegment,
+                                            supportsFirefoxAccounts: true,
+                                            windowUUID: .XCTestDefaultUUID)
         subject.delegate = delegate
         subject.childPanelControllers = makeChildPanels()
         subject.setupOpenPanel(panelType: selectedSegment)

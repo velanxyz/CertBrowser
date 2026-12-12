@@ -23,6 +23,10 @@ public enum AppInfo {
         Bundle.main.object(forInfoDictionaryKey: "CertBrowserPersonalBuild") as? String == "YES"
     }
 
+    public static var supportsFirefoxAccounts: Bool {
+        !isPersonalBuild
+    }
+
     public static func profileContainerURL(
         groupIdentifier: String?,
         fileManager: FileManager = .default,
