@@ -1187,7 +1187,7 @@ class BrowserViewController: UIViewController,
         guard !AppConstants.isRunningUnitTest else { return }
         Task(priority: .background) { [weak self] in
             // App startup telemetry accesses RustLogins to queryLogins, shouldn't be on the app startup critical path
-            await self?.trackStartupTelemetry()
+            await self?.performStartupChecks()
         }
     }
 
@@ -5349,7 +5349,14 @@ extension BrowserViewController: TopTabsDelegate {
 }
 
 extension BrowserViewController {
-    func trackStartupTelemetry() async {
+    func performStartupChecks(policy: CertBrowserFeaturePolicy = .current,
+                              breachManager: BreachAlertsManager? = nil) async {
+        if policy == .certBrowser {
+            let manager = breachManager ?? BreachAlertsManager(profile: profile)
+            manager.loadBreaches { _ in }
+            return
+        }
+
         let toolbarLocation: SearchBarPosition = self.isBottomSearchBar ? .bottom : .top
         SearchBarSettingsViewModel.recordLocationTelemetry(for: toolbarLocation)
         trackAccessibility()
