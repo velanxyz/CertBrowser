@@ -19299,6 +19299,7 @@
 				4368F81027955AE80013419B /* ShellScript */,
 				C31224262EB9944500683849 /* Strip Symbols */,
 				FCBC7CF8D6F40DFEBF495608 /* Add Browser Data Transfer Activities */,
+				CB1620000000000000000007 /* Personalize permission prompts */,
 			);
 			buildRules = (
 			);
@@ -20332,6 +20333,23 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "\"${SRCROOT}/bin/add-browser-data-transfer-activities.sh\" \"${CONFIGURATION}\" \"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\n";
+		};
+		CB1620000000000000000007 /* Personalize permission prompts */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)",
+				"$(SRCROOT)/Client/CertBrowser/permission-prompts.py",
+			);
+			name = "Personalize permission prompts";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "if [ \"$CERTBROWSER_PERSONAL_BUILD\" = YES ]; then\n    /usr/bin/python3 \"$SCRIPT_INPUT_FILE_1\" \"$SCRIPT_INPUT_FILE_0\"\nfi\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

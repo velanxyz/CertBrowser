@@ -20,6 +20,18 @@ class StringExtensionsTests: XCTestCase {
         XCTAssertTrue(String.Search.SuggestSectionTitle.contains("Firefox Suggest"))
     }
 
+    func testPersonalPermissionPromptsUseTheAppName() throws {
+        try XCTSkipUnless(AppInfo.isPersonalBuild)
+        let keys = ["NSCameraUsageDescription", "NSMicrophoneUsageDescription",
+                    "NSSpeechRecognitionUsageDescription", "NSFaceIDUsageDescription"]
+        for key in keys {
+            let fallback = try XCTUnwrap(Bundle.main.infoDictionary?[key] as? String)
+            let localized = try XCTUnwrap(Bundle.main.object(forInfoDictionaryKey: key) as? String)
+            XCTAssertTrue(fallback.contains("CertBrowser"), key)
+            XCTAssertFalse(localized.contains("Firefox"), key)
+        }
+    }
+
     func testStringByTrimmingLeadingCharactersInSet() {
         XCTAssertEqual("foo   ", "   foo   ".stringByTrimmingLeadingCharactersInSet(.whitespaces))
         XCTAssertEqual("foo456", "123foo456".stringByTrimmingLeadingCharactersInSet(.decimalDigits))
