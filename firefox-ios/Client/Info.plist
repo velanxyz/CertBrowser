@@ -120,6 +120,8 @@
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<key>CertBrowserPersonalBuild</key>
+	<string>$(CERTBROWSER_PERSONAL_BUILD)</string>
 	<key>MozDevelopmentTeam</key>
 	<string>$(DEVELOPMENT_TEAM)</string>
 	<key>MozInternalURLScheme</key>

@@ -14,7 +14,7 @@ public enum UserAgent {
     public static let platform = "AppleWebKit/605.1.15"
     public static let platformDetails = "(KHTML, like Gecko)"
 
-    private static let defaults = UserDefaults(suiteName: AppInfo.sharedContainerIdentifier)!
+    private static let defaults = AppInfo.browserUserDefaults!
 
     private static func clientUserAgent(prefix: String) -> String {
         let versionStr: String

@@ -44,7 +44,8 @@ class AppDataUsageReportSetting: HiddenSetting {
 
         // Also calculate usage of database and other Profile data in shared container
         let containerID = AppInfo.sharedContainerIdentifier
-        if let containerURL = fileManager.containerURL(forSecurityApplicationGroupIdentifier: containerID) {
+        if !AppInfo.isPersonalBuild,
+           let containerURL = fileManager.containerURL(forSecurityApplicationGroupIdentifier: containerID) {
             directoryURLs.append(containerURL)
         }
 

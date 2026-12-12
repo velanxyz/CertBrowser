@@ -46,7 +46,7 @@ class EnhancedTrackingProtectionCoordinator: BaseCoordinator,
         super.init(router: router)
 
         let etpViewModel = TrackingProtectionModel(
-            userDefaults: UserDefaults(suiteName: AppInfo.sharedContainerIdentifier),
+            userDefaults: AppInfo.browserUserDefaults,
             url: url,
             connectionSecure: connectionSecure,
             globalETPIsEnabled: FirefoxTabContentBlocker.isTrackingProtectionEnabled(prefs: profile.prefs),

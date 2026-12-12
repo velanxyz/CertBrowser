@@ -83,6 +83,8 @@ firefox-ios/ThirdParty/google-breakpad
 # Saved Sync credentials for tests.
 signedInUser.json
 
+/firefox-ios/Client/Configuration/CertBrowserPersonal.local.xcconfig
+
 # Generated config file
 MozBuildID.xcconfig
 

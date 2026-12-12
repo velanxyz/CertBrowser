@@ -19,6 +19,26 @@ public enum AppInfo {
         }
     }
 
+    public static var isPersonalBuild: Bool {
+        Bundle.main.object(forInfoDictionaryKey: "CertBrowserPersonalBuild") as? String == "YES"
+    }
+
+    public static func profileContainerURL(
+        groupIdentifier: String?,
+        fileManager: FileManager = .default,
+        personalBuild: Bool = isPersonalBuild
+    ) -> URL? {
+        if personalBuild {
+            if let documents = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first,
+               fileManager.fileExists(atPath: documents.appendingPathComponent("profile.profile").path) {
+                return documents
+            }
+            return fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+        }
+        guard let groupIdentifier else { return nil }
+        return fileManager.containerURL(forSecurityApplicationGroupIdentifier: groupIdentifier)
+    }
+
     public static var bundleIdentifier: String {
         guard let bundleIdentifier = applicationBundle.object(forInfoDictionaryKey: "CFBundleIdentifier") as? String else {
             fatalError("CFBundleIdentifier not found in info.plist")

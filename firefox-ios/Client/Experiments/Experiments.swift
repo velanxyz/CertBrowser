@@ -116,9 +116,7 @@ enum Experiments {
             let dir = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
             profilePath = dir.path
         } else {
-            profilePath = FileManager.default.containerURL(
-                forSecurityApplicationGroupIdentifier: AppInfo.sharedContainerIdentifier
-            )?
+            profilePath = AppInfo.profileContainerURL(groupIdentifier: AppInfo.sharedContainerIdentifier)?
                 .appendingPathComponent("profile.profile")
                 .path
         }

@@ -51,7 +51,7 @@ protocol TabDisplayerDelegate: AnyObject {
 
 // Regular tab order persistence for TabDisplayManager
 struct TabDisplayOrder: Codable {
-    static let defaults = UserDefaults(suiteName: AppInfo.sharedContainerIdentifier)!
+    static let defaults = AppInfo.browserUserDefaults!
     var regularTabUUID: [TabUUID] = []
 }
 

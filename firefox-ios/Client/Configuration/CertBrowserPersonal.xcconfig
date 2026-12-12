@@ -1,0 +1,11 @@
+#include "Fennec.xcconfig"
+
+MOZ_BUNDLE_ID = io.github.velanxyz.certbrowser
+MOZ_PUBLIC_URL_SCHEME = certbrowser
+MOZ_INTERNAL_URL_SCHEME = certbrowser-internal
+CERTBROWSER_PERSONAL_BUILD = YES
+DEVELOPMENT_TEAM = $(CERTBROWSER_DEVELOPMENT_TEAM)
+CODE_SIGN_ENTITLEMENTS =
+EXCLUDED_SOURCE_FILE_NAMES = $(inherited) *.appex
+
+#include? "CertBrowserPersonal.local.xcconfig"

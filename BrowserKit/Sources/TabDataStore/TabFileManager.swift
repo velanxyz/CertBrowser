@@ -73,29 +73,23 @@ public struct DefaultTabFileManager: TabFileManager {
         self.logger = logger
     }
 
+    private var profileDirectory: URL? {
+        AppInfo.profileContainerURL(
+            groupIdentifier: BrowserKitInformation.shared.sharedContainerIdentifier,
+            fileManager: fileManager
+        )?.appendingPathComponent(PathInfo.rootDirectory)
+    }
+
     public func tabSessionDataDirectory() -> URL? {
-        guard let containerID = BrowserKitInformation.shared.sharedContainerIdentifier else { return nil }
-        var containerURL = fileManager.containerURL(forSecurityApplicationGroupIdentifier: containerID)
-        containerURL = containerURL?.appendingPathComponent(PathInfo.rootDirectory)
-        return containerURL?.appendingPathComponent(PathInfo.tabSessionData)
+        profileDirectory?.appendingPathComponent(PathInfo.tabSessionData)
     }
 
     public func windowDataDirectory(isBackup: Bool) -> URL? {
-        guard let containerID = BrowserKitInformation.shared.sharedContainerIdentifier else {
-            logger.log(
-                "Failed to get the window data container ID from BrowserKit's sharedContainerIdentifier",
-                level: .warning,
-                category: .tabs
-            )
-            return nil
-        }
-        let pathInfo = isBackup ? PathInfo.backup : PathInfo.primary
-        guard let containerURL = fileManager.containerURL(forSecurityApplicationGroupIdentifier: containerID) else {
+        guard let profileDirectory else {
             logger.log("Failed to get the window data container URL", level: .warning, category: .tabs)
             return nil
         }
-        let appendedURL = containerURL.appendingPathComponent(PathInfo.rootDirectory)
-        return appendedURL.appendingPathComponent(pathInfo)
+        return profileDirectory.appendingPathComponent(isBackup ? PathInfo.backup : PathInfo.primary)
     }
 
     public func contentsOfDirectory(at path: URL) -> [URL] {

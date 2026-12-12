@@ -15,7 +15,7 @@ struct ProfilePrefsReader {
     static let prefix = "profile."
     private let userDefaults: UserDefaultsInterface
 
-    init(userDefaults: UserDefaultsInterface? = UserDefaults(suiteName: AppInfo.sharedContainerIdentifier)) {
+    init(userDefaults: UserDefaultsInterface? = AppInfo.browserUserDefaults) {
         guard let userDefaults = userDefaults else {
             fatalError("Failed to create UserDefaults with suite: \(AppInfo.sharedContainerIdentifier)")
         }

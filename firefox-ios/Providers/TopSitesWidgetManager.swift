@@ -19,7 +19,7 @@ final class TopSitesWidgetManager: TopSitesWidget, @unchecked Sendable {
     private let userDefaults: UserDefaultsInterface
 
     init(topSitesProvider: TopSitesProvider,
-         userDefaults: UserDefaultsInterface = UserDefaults(suiteName: AppInfo.sharedContainerIdentifier) ?? .standard) {
+         userDefaults: UserDefaultsInterface = AppInfo.browserUserDefaults ?? .standard) {
         self.topSitesProvider = topSitesProvider
         self.userDefaults = userDefaults
     }

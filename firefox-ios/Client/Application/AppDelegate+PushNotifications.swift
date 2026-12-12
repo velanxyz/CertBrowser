@@ -3,6 +3,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
 import UIKit
+import Common
 import Shared
 import UserNotifications
 
@@ -39,6 +40,7 @@ extension AppDelegate {
                                                        NotificationSurfaceManager.notificationCategory]
         UNUserNotificationCenter.current().setNotificationCategories(categories)
 
+        guard !AppInfo.isPersonalBuild else { return }
         NotificationCenter.default.addObserver(forName: .RegisterForPushNotifications, object: nil, queue: .main) { _ in
             Task { @MainActor in
                 let settings = await UNUserNotificationCenter.current().notificationSettings()

@@ -73,9 +73,7 @@ struct ProfileFileAccessor: FileAccessor, Sendable {
         // Bug 1147262: First option is for device, second is for simulator.
         var rootPath: String
         let sharedContainerIdentifier = AppInfo.sharedContainerIdentifier
-        if let url = FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: sharedContainerIdentifier
-        ) {
+        if let url = AppInfo.profileContainerURL(groupIdentifier: sharedContainerIdentifier) {
             rootPath = url.path
         } else {
             rootPath = NSSearchPathForDirectoriesInDomains(.documentDirectory, .userDomainMask, true)[0]

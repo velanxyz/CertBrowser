@@ -20,7 +20,7 @@ open class NSUserDefaultsPrefs: Prefs, @unchecked Sendable {
 
     public init(prefix: String) {
         self.prefixWithDot = prefix + (prefix.hasSuffix(".") ? "" : ".")
-        self.userDefaults = UserDefaults(suiteName: AppInfo.sharedContainerIdentifier)!
+        self.userDefaults = AppInfo.browserUserDefaults!
     }
 
     open func branch(_ branch: String) -> Prefs {
