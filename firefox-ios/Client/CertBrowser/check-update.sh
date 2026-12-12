@@ -18,6 +18,15 @@ git merge-base --is-ancestor "refs/tags/$base" HEAD || {
 if ! git diff --quiet || ! git diff --cached --quiet; then
     echo "Checking committed HEAD only. Local edits are excluded." >&2
 fi
+echo "Files modified by both CertBrowser and upstream since $base"
+review=$(mktemp -d)
+trap 'rm -f "$review/local" "$review/upstream"; rmdir "$review"' EXIT
+export LC_ALL=C
+git diff --no-renames --name-only "refs/tags/$base" HEAD > "$review/local"
+git diff --no-renames --name-only "refs/tags/$base" "$target" > "$review/upstream"
+sort -o "$review/local" "$review/local"
+sort -o "$review/upstream" "$review/upstream"
+comm -12 "$review/local" "$review/upstream"
 echo "Upstream changes to review since $base"
 git diff --stat "refs/tags/$base" "$target" -- \
     firefox-ios/Client.xcodeproj/project.pbxproj firefox-ios/Client/Configuration \
