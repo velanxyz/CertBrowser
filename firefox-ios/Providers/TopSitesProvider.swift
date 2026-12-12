@@ -3,6 +3,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
 import Foundation
+import Common
 import Shared
 import UIKit
 import Storage
@@ -40,6 +41,7 @@ final class TopSitesProviderImplementation: TopSitesProvider, FeatureFlaggable {
     private let pinnedSiteFetcher: PinnedSites
     private let placesFetcher: RustPlaces
     private let prefs: Prefs
+    private let personalBuild: Bool
 
     @MainActor
     private var frecencySites = [Site]()
@@ -60,11 +62,13 @@ final class TopSitesProviderImplementation: TopSitesProvider, FeatureFlaggable {
     init(
         placesFetcher: RustPlaces,
         pinnedSiteFetcher: PinnedSites,
-        prefs: Prefs
+        prefs: Prefs,
+        personalBuild: Bool = AppInfo.isPersonalBuild
     ) {
         self.placesFetcher = placesFetcher
         self.pinnedSiteFetcher = pinnedSiteFetcher
         self.prefs = prefs
+        self.personalBuild = personalBuild
     }
 
     func getTopSites(numberOfMaxItems: Int,
@@ -81,7 +85,9 @@ final class TopSitesProviderImplementation: TopSitesProvider, FeatureFlaggable {
     }
 
     func defaultTopSites(_ prefs: Prefs) -> [Site] {
-        var suggested = DefaultSuggestedSites.defaultSites()
+        var suggested = personalBuild ? [
+            Site.createSuggestedSite(url: "https://www.tbank.ru/auth/login/", title: "Т-Банк", trackingId: 0)
+        ] : DefaultSuggestedSites.defaultSites()
 
         if shouldExcludeFirefoxJpGuide {
             // Remove the Firefox Japanese Guide from the list of default sites

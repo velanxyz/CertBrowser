@@ -53,6 +53,28 @@ class TrackingProtectionTests: BaseTestCase {
         setUpAppWithoutLaunching()
     }
 
+    func testPersonalWelcomeAndCertificateShortcut() {
+        app.launchArguments.removeAll { $0 == LaunchArguments.SkipIntro }
+        app.launchArguments += ["-AppleLanguages", "(ru-RU)", "-AppleLocale", "ru_RU"]
+        app.launch()
+        let start = app.buttons["CertBrowser.Continue"]
+        mozWaitForElementToExist(start)
+        let welcome = XCTAttachment(screenshot: app.screenshot())
+        welcome.name = "CertBrowser welcome"
+        welcome.lifetime = .keepAlways
+        add(welcome)
+        start.waitAndTap()
+        waitForTabsButton()
+        let bank = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Т-Банк")).firstMatch
+        mozWaitForElementToExist(bank)
+        let home = XCTAttachment(screenshot: app.screenshot())
+        home.name = "CertBrowser home"
+        home.lifetime = .keepAlways
+        add(home)
+        bank.waitAndTap()
+        mozWaitForElementToExist(app.buttons[AccessibilityIdentifiers.Toolbar.ministryCertificateButton], timeout: 25)
+    }
+
     func testMinistryCertificateSealOpensDetailsAndClearsAfterNavigation() throws {
         app.launchArguments += ["-AppleLanguages", "(ru-RU)", "-AppleLocale", "ru_RU"]
         launchOpening("https://www.tbank.ru/auth/login/")

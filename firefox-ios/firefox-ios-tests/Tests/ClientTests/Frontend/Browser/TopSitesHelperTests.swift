@@ -30,7 +30,8 @@ class TopSitesHelperTests: XCTestCase {
     func createSubject(
         mockPinnedSites: Bool,
         frecencySitesToAdd: [Site] = [],
-        pinnedSites: [Site] = []
+        pinnedSites: [Site] = [],
+        personalBuild: Bool = false
     ) -> TopSitesProviderImplementation {
         let pinnedSiteFetcher: PinnedSites
         if mockPinnedSites {
@@ -47,8 +48,34 @@ class TopSitesHelperTests: XCTestCase {
 
         let subject = TopSitesProviderImplementation(placesFetcher: places,
                                                      pinnedSiteFetcher: pinnedSiteFetcher,
-                                                     prefs: profile.prefs)
+                                                     prefs: profile.prefs,
+                                                     personalBuild: personalBuild)
         return subject
+    }
+
+    func testPersonalShortcutKeepsLoginPathAndRespectsRemoval() throws {
+        let subject = createSubject(mockPinnedSites: true, personalBuild: true)
+        let suggested = subject.defaultTopSites(profile.prefs)
+        XCTAssertEqual(suggested.count, 1)
+        let bank = try XCTUnwrap(suggested.first)
+        XCTAssertEqual(bank.tileURL.absoluteString, "https://www.tbank.ru/auth/login/")
+        profile.prefs.setObject([bank.url], forKey: subject.defaultSuggestedSitesKey)
+        let relaunched = createSubject(mockPinnedSites: true, personalBuild: true)
+        XCTAssertTrue(relaunched.defaultTopSites(profile.prefs).isEmpty)
+    }
+
+    @MainActor
+    func testPersonalShortcutKeepsPinnedSiteOnSameHost() {
+        let pinned = Site.createBasicSite(url: "https://www.tbank.ru/", title: "My bank")
+        let subject = createSubject(mockPinnedSites: true, pinnedSites: [pinned], personalBuild: true)
+        let done = expectation(description: "Personal shortcuts")
+        subject.getTopSites { sites in
+            XCTAssertEqual(sites?.count, 1)
+            XCTAssertTrue(sites?.first?.isPinnedSite == true)
+            XCTAssertEqual(sites?.first?.url, "https://www.tbank.ru/")
+            done.fulfill()
+        }
+        waitForExpectations(timeout: 3)
     }
 
     @MainActor
