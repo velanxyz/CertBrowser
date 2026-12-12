@@ -33,6 +33,22 @@ final class LaunchCoordinatorTests: XCTestCase {
         try await super.tearDown()
     }
 
+    func testCertBrowserIntroShowsLocalInformationOnce() throws {
+        let subject = LaunchCoordinator(router: mockRouter,
+                                        windowUUID: windowUUID,
+                                        profile: profile,
+                                        policy: .certBrowser)
+        subject.parentCoordinator = delegate
+        let manager = IntroScreenManager(prefs: profile.prefs)
+        subject.start(with: .intro(manager: manager))
+        let welcome = try XCTUnwrap(mockRouter.presentedViewController as? PortraitOnlyHostingController<CertBrowserInfo>)
+        XCTAssertTrue(manager.shouldShowIntroScreen)
+        let action = try XCTUnwrap(welcome.rootView.onContinue)
+        action()
+        XCTAssertFalse(manager.shouldShowIntroScreen)
+        XCTAssertEqual(delegate.didFinishCalledCount, 1)
+    }
+
     func testInitialState() {
         let subject = createSubject(isIphone: true)
 
@@ -270,7 +286,8 @@ final class LaunchCoordinatorTests: XCTestCase {
             router: mockRouter,
             windowUUID: .XCTestDefaultUUID,
             profile: profile,
-            isIphone: isIphone
+            isIphone: isIphone,
+            policy: .firefox
         )
         trackForMemoryLeaks(subject, file: file, line: line)
         return subject

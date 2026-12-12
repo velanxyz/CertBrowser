@@ -329,7 +329,9 @@ class AppSettingsTableViewController: SettingsTableViewController,
     override func generateSettings() -> [SettingSection] {
         setupDataSettings()
         var settings = [SettingSection]()
-        settings += getDefaultBrowserSetting()
+        if !AppInfo.isPersonalBuild {
+            settings += getDefaultBrowserSetting()
+        }
         if AppInfo.supportsFirefoxAccounts {
             settings += getAccountSetting()
         }
@@ -511,6 +513,12 @@ class AppSettingsTableViewController: SettingsTableViewController,
     }
 
     private func getAboutSettings() -> [SettingSection] {
+        if AppInfo.isPersonalBuild {
+            return [SettingSection(title: NSAttributedString(string: .AppSettingsAbout),
+                                   children: [VersionSetting(settingsDelegate: self),
+                                              LicenseAndAcknowledgementsSetting(settingsDelegate: parentCoordinator)])]
+        }
+
         let aboutSettings = [
             AppStoreReviewSetting(settingsDelegate: parentCoordinator),
             VersionSetting(settingsDelegate: self),

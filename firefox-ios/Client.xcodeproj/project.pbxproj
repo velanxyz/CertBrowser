@@ -25,6 +25,7 @@
 
 /* Begin PBXBuildFile section */
 		CB1620000000000000000004 /* CertBrowserFeaturePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB1620000000000000000003 /* CertBrowserFeaturePolicy.swift */; };
+		CB1620000000000000000006 /* CertBrowserInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB1620000000000000000005 /* CertBrowserInfo.swift */; };
 		032CE5F62EBA0C04007CCC0D /* ToUExperiencePointsCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 032CE5F52EBA0C04007CCC0D /* ToUExperiencePointsCalculatorTests.swift */; };
 		033A5FCC2E5F001200A84E8A /* TermsOfUseTelemetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 033A5FCB2E5F001200A84E8A /* TermsOfUseTelemetryTests.swift */; };
 		033A62002E77FE9900A84E8A /* ResetTermsOfServiceAcceptancePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 033A61FF2E77FE9900A84E8A /* ResetTermsOfServiceAcceptancePage.swift */; };
@@ -2905,6 +2906,7 @@
 
 /* Begin PBXFileReference section */
 		CB1620000000000000000003 /* CertBrowserFeaturePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CertBrowserFeaturePolicy.swift; sourceTree = "<group>"; };
+		CB1620000000000000000005 /* CertBrowserInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CertBrowserInfo.swift; sourceTree = "<group>"; };
 		001348F79CA80B94DCD3E535 /* km */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = km; path = km.lproj/PrivateBrowsing.strings; sourceTree = "<group>"; };
 		00218A431FC749D7BC8EC05D /* homepageStoryCategoriesOn.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = homepageStoryCategoriesOn.json; sourceTree = "<group>"; };
 		003141C6B19507C79B6C399C /* ga */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ga; path = ga.lproj/Menu.strings; sourceTree = "<group>"; };
@@ -13339,6 +13341,7 @@
 			isa = PBXGroup;
 			children = (
 				CB1620000000000000000003 /* CertBrowserFeaturePolicy.swift */,
+				CB1620000000000000000005 /* CertBrowserInfo.swift */,
 				C0BACE470100000000000004 /* MinistryCertificateTrust.swift */,
 				C0BACE470100000000000006 /* MinistryCertificateView.swift */,
 			);
@@ -21430,6 +21433,7 @@
 				3F1E468E9C1D6C2B235CECDE /* CoreBuildFlags.swift in Sources */,
 				5EBC19023A85C482AD197501 /* FeatureFlagsProvider.swift in Sources */,
 				CB1620000000000000000004 /* CertBrowserFeaturePolicy.swift in Sources */,
+				CB1620000000000000000006 /* CertBrowserInfo.swift in Sources */,
 				F84B22241A09122500AAB793 /* LibraryViewController.swift in Sources */,
 				C2A0F1E22F9B000100A1B2C3 /* LibraryNavigationController.swift in Sources */,
 				E16941B82C5119A200FF5F4E /* Autocompletable.swift in Sources */,

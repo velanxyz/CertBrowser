@@ -10002,3 +10002,40 @@ extension String {
 }
 
 // swiftlint:enable line_length
+
+extension String {
+    public static let CertBrowserTrust = MZLocalizedString(
+        key: "CertBrowser.Trust",
+        tableName: "Settings",
+        value: "CertBrowser includes the Russian Trusted Root CA. Trust applies to all sites by default. Change " +
+            "it in Settings under Browsing, then restart the app.",
+        comment: "CertBrowser welcome and privacy information")
+    public static let CertBrowserLocalTitle = MZLocalizedString(
+        key: "CertBrowser.LocalTitle",
+        tableName: "Settings",
+        value: "Data on this iPhone",
+        comment: "CertBrowser welcome and privacy information")
+    public static let CertBrowserLocal = MZLocalizedString(
+        key: "CertBrowser.Local",
+        tableName: "Settings",
+        value: "The browser stores your passwords, bookmarks and history on this device. Mozilla Sync and " +
+            "automatic usage and crash reports are off.",
+        comment: "CertBrowser welcome and privacy information")
+    public static let CertBrowserNetworkTitle = MZLocalizedString(
+        key: "CertBrowser.NetworkTitle",
+        tableName: "Settings",
+        value: "Network connections",
+        comment: "CertBrowser welcome and privacy information")
+    public static let CertBrowserNetwork = MZLocalizedString(
+        key: "CertBrowser.Network",
+        tableName: "Settings",
+        value: "Sites receive your requests. Your search provider receives searches and, if suggestions are on, " +
+            "text you type. The browser also downloads search settings, protection lists and translation " +
+            "resources.",
+        comment: "CertBrowser welcome and privacy information")
+    public static let CertBrowserContinue = MZLocalizedString(
+        key: "CertBrowser.Continue",
+        tableName: "Settings",
+        value: "Start browsing",
+        comment: "CertBrowser welcome and privacy information")
+}

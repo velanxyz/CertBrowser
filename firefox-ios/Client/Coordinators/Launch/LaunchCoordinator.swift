@@ -26,6 +26,7 @@ final class LaunchCoordinator: BaseCoordinator,
                                OnboardingServiceDelegate {
     private let profile: Profile
     private let isIphone: Bool
+    private let policy: CertBrowserFeaturePolicy
     private let installationTelemetryService: InstallationTelemetryService
     let windowUUID: WindowUUID
     let themeManager: ThemeManager = AppContainer.shared.resolve()
@@ -36,9 +37,11 @@ final class LaunchCoordinator: BaseCoordinator,
          windowUUID: WindowUUID,
          profile: Profile = AppContainer.shared.resolve(),
          isIphone: Bool = UIDevice.current.userInterfaceIdiom == .phone,
+         policy: CertBrowserFeaturePolicy = .current,
          installationTelemetryService: InstallationTelemetryService = AppContainer.shared.resolve()) {
         self.profile = profile
         self.isIphone = isIphone
+        self.policy = policy
         self.installationTelemetryService = installationTelemetryService
         self.windowUUID = windowUUID
         super.init(router: router)
@@ -52,6 +55,8 @@ final class LaunchCoordinator: BaseCoordinator,
             presentVideoIntro()
         case .termsOfService(let manager):
             presentTermsOfUse(with: manager, isFullScreen: isFullScreen)
+        case .intro(let manager) where policy == .certBrowser:
+            presentCertBrowserWelcome(with: manager)
         case .intro(let manager):
             presentIntroOnboarding(with: manager, isFullScreen: isFullScreen)
         case .defaultBrowser:
@@ -171,6 +176,19 @@ final class LaunchCoordinator: BaseCoordinator,
     @objc
     private func dismissPresentedLinkVC() {
         router.navigationController.presentedViewController?.dismiss(animated: true, completion: nil)
+    }
+
+    @MainActor
+    private func presentCertBrowserWelcome(with manager: IntroScreenManagerProtocol) {
+        let welcome = CertBrowserInfo { [weak self] in
+            guard let self else { return }
+            manager.didSeeIntroScreen()
+            profile.prefs.removeObjectForKey(PrefsKeys.OnboardingLastCardSeen)
+            parentCoordinator?.didFinishLaunch(from: self)
+        }
+        let controller = PortraitOnlyHostingController(rootView: welcome)
+        controller.modalPresentationStyle = .fullScreen
+        router.present(controller, animated: true)
     }
 
     // MARK: - Intro

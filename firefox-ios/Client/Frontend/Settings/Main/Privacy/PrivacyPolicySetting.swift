@@ -4,11 +4,13 @@
 
 import Common
 import Foundation
+import SwiftUI
 
 class PrivacyPolicySetting: Setting {
     private weak var settingsDelegate: PrivacySettingsDelegate?
 
     override var url: URL? {
+        guard !AppInfo.isPersonalBuild else { return nil }
         return URL(string: "https://www.mozilla.org/privacy/firefox/")
     }
 
@@ -28,6 +30,12 @@ class PrivacyPolicySetting: Setting {
     }
 
     override func onClick(_ navigationController: UINavigationController?) {
+        if AppInfo.isPersonalBuild {
+            let controller = UIHostingController(rootView: CertBrowserInfo())
+            controller.title = title?.string
+            navigationController?.pushViewController(controller, animated: true)
+            return
+        }
         settingsDelegate?.askedToOpen(url: url, withTitle: title)
     }
 }

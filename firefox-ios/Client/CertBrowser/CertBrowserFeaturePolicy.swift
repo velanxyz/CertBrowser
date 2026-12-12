@@ -17,6 +17,7 @@ enum CertBrowserFeaturePolicy: Sendable {
         guard self == .certBrowser else { return true }
         switch flag {
         case .tosFeature, .touFeature, .touNotificationRedesign, .checkForReinstalls,
+             .videoIntroOnboarding, .multiDayOnboarding, .firefoxJpGuideDefaultSite,
              .vpnFeature, .vpnLeakGuardToast, .vpnOnboardingSheet, .relayIntegration,
              .quickAnswers, .quickAnswersOptInRedesign, .quickAnswersFollowUp, .quickAnswersReturnToAnswer,
              .aiKillSwitch, .hostedSummarizer, .hostedSummarizerShakeGesture, .hostedSummarizerToolbarEntrypoint,

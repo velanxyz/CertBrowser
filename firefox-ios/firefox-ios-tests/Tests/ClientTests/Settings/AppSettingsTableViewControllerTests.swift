@@ -133,6 +133,16 @@ class AppSettingsTableViewControllerTests: XCTestCase {
         XCTAssertNotNil(subject.parentCoordinator)
     }
 
+    func testPersonalSettingsShowLocalNoticeAndKeepLicenses() throws {
+        try XCTSkipUnless(AppInfo.isPersonalBuild)
+        let subject = createSubject()
+        let settings = subject.generateSettings().flatMap { $0.children }
+        let notice = try XCTUnwrap(settings.first { $0 is PrivacyPolicySetting })
+        XCTAssertNil(notice.url)
+        XCTAssertTrue(settings.contains { $0 is LicenseAndAcknowledgementsSetting })
+        XCTAssertFalse(settings.contains { $0 is AppStoreReviewSetting || $0 is YourRightsSetting })
+    }
+
     func testDataCollectionSettingsRespectBuildAndKeepSupport() {
         let subject = createSubject()
         let settings = subject.generateSettings().flatMap { $0.children }
