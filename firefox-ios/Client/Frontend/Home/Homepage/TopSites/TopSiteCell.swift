@@ -181,7 +181,12 @@ class TopSiteCell: UICollectionViewCell, ReusableCell {
         let viewModel = FaviconImageViewModel(siteURLString: siteURLString,
                                               siteResource: imageResource,
                                               faviconCornerRadius: UX.faviconCornerRadius)
-        imageView.setFavicon(viewModel)
+        if AppInfo.isPersonalBuild, topSite.isSuggested, siteURLString == TopSitesProviderImplementation.tBankURL,
+           let bankIcon = UIImage(systemName: "building.columns.fill") {
+            imageView.manuallySetImage(bankIcon)
+        } else {
+            imageView.setFavicon(viewModel)
+        }
         self.textColor = textColor
 
         configurePinnedSite(topSite)
@@ -304,6 +309,7 @@ extension TopSiteCell: ThemeApplicable {
         selectedOverlay.backgroundColor = theme.colors.layer5Hover.withAlphaComponent(0.25)
         pinImageView.tintColor = theme.colors.iconSecondary
         addShortcutImageView.tintColor = theme.colors.iconPrimary
+        imageView.tintColor = theme.colors.textAccent
 
         adjustBlur(theme: theme)
     }
