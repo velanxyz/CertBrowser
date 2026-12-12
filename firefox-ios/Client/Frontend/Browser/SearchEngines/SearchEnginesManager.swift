@@ -79,7 +79,8 @@ class SearchEnginesManager: SearchEnginesManagerProvider {
 
     init(prefs: Prefs,
          files: FileAccessor,
-         engineProvider: SearchEngineProvider = SearchEngineProviderFactory.defaultSearchEngineProvider) {
+         engineProvider: SearchEngineProvider = SearchEngineProviderFactory.defaultSearchEngineProvider,
+         preferGoogle: Bool = AppInfo.isPersonalBuild) {
         self.prefs = prefs
         self.fileAccessor = files
         self.engineProvider = engineProvider
@@ -98,6 +99,10 @@ class SearchEnginesManager: SearchEnginesManagerProvider {
             // explicitly for disabled engines, the engine ordering will be updated
             // by the setter for the orderedEngines property.
             self.disabledEngines = preferences.disabledEngines ?? []
+            if preferGoogle, preferences.engineIdentifiers == nil,
+               let google = orderedEngines.first(where: { $0.isGoogleEngine && !$0.isCustomEngine }) {
+                self.defaultEngine = google
+            }
 
             self.delegate?.searchEnginesDidUpdate()
         }

@@ -49,6 +49,32 @@ class SearchEnginesManagerTests: XCTestCase {
         waitForExpectations(timeout: 5)
     }
 
+    func testGooglePreferenceOnlyAffectsFreshInstallsWithBundledGoogle() {
+        let google = OpenSearchEngine(engineID: "google-b-1-m",
+                                      shortName: "Google",
+                                      telemetrySuffix: nil,
+                                      image: UIImage(),
+                                      searchTemplate: "https://www.google.com/search?q={searchTerms}",
+                                      suggestTemplate: nil,
+                                      isCustomEngine: false)
+        mockSearchEngineProvider.mockEngines.append(google)
+        let fresh = MockProfilePrefs()
+        func manager(_ preferGoogle: Bool) -> SearchEnginesManager {
+            SearchEnginesManager(prefs: fresh,
+                                 files: profile.files,
+                                 engineProvider: mockSearchEngineProvider,
+                                 preferGoogle: preferGoogle)
+        }
+
+        let first = manager(true)
+        XCTAssertEqual(first.defaultEngine?.engineID, google.engineID)
+        XCTAssertEqual(first.orderedEngines.dropFirst().map(\.shortName), expectedEngineNames)
+        first.defaultEngine = first.orderedEngines[1]
+        XCTAssertEqual(manager(true).defaultEngine?.shortName, defaultSearchEngineName)
+        fresh.removeObjectForKey("search.sec.orderedEngineIDs")
+        XCTAssertEqual(manager(false).defaultEngine?.shortName, defaultSearchEngineName)
+    }
+
     func testDefaultEngineOnStartup() {
         // If this is our first run, Google should be first for the en locale.
         XCTAssertEqual(searchEnginesManager.defaultEngine?.shortName, defaultSearchEngineName)
