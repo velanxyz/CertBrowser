@@ -213,7 +213,11 @@ class SearchEnginesManagerTests: XCTestCase {
         searchEnginesManager.disableEngine(engineSet[1])
         searchEnginesManager.enableEngine(engineSet[0])
 
-        let engines2 = SearchEnginesManager(prefs: profile.prefs, files: profile.files)
+        let engines2 = SearchEnginesManager(
+            prefs: profile.prefs,
+            files: profile.files,
+            engineProvider: mockSearchEngineProvider
+        )
         XCTAssertTrue(engines2.isEngineEnabled(engineSet[2]))
         XCTAssertFalse(engines2.isEngineEnabled(engineSet[1]))
         XCTAssertTrue(engines2.isEngineEnabled(engineSet[0]))
