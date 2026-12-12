@@ -73,6 +73,32 @@ final class MinistryCertificateTrustTests: XCTestCase {
         XCTAssertTrue(SecTrustEvaluateWithError(trust, nil))
     }
 
+    func testPageIndicatorRechecksDomainAndOnlyAcceptsTheVerifiedRoot() async throws {
+        let root = try await CertificateTestFactory.makeSelfSigned(commonName: "Root")
+        let foreign = try await CertificateTestFactory.makeSelfSigned(commonName: "Root")
+        let leaf = try await CertificateTestFactory.makeLeaf(commonName: host, signedBy: root, dnsName: host)
+        let trust = try CertificateTestFactory.makeTrust(from: [leaf.secCertificate, root.secCertificate])
+        XCTAssertEqual(SecTrustSetNetworkFetchAllowed(trust, false), errSecSuccess)
+        let page = MinistryCertificateTrust.PageTrust(value: trust)
+        let verified = subject.verifiedChain(for: page, host: host, anchor: root.secCertificate)
+
+        XCTAssertEqual(verified, [leaf.secCertificate, root.secCertificate].map { SecCertificateCopyData($0) as Data })
+        XCTAssertNil(subject.verifiedChain(for: page, host: "other.example", anchor: root.secCertificate))
+        XCTAssertNil(subject.verifiedChain(for: page, host: host, anchor: foreign.secCertificate))
+        let disabled = MinistryCertificateTrust(preference: false, personalBuild: true)
+        XCTAssertNil(disabled.verifiedChain(for: page, host: host, anchor: root.secCertificate))
+    }
+
+    func testCredentialMissingAnchorAndFutureLeafFailClosed() async throws {
+        let root = try await makeRoot()
+        let valid = try await makeTLSTrust(signedBy: root)
+        XCTAssertNil(subject.credential(for: valid, anchor: nil))
+
+        let future = verificationDate.addingTimeInterval(3600)...verificationDate.addingTimeInterval(7200)
+        let notYetValid = try await makeTLSTrust(signedBy: root, validity: future)
+        XCTAssertNil(subject.credential(for: notYetValid, anchor: root.secCertificate))
+    }
+
     private func makeRoot() async throws -> CertificateTestFactory.GeneratedCertificate {
         let validity = verificationDate.addingTimeInterval(-86_400)...verificationDate.addingTimeInterval(86_400)
         return try await CertificateTestFactory.makeSelfSigned(commonName: "Test Root", validity: validity)
