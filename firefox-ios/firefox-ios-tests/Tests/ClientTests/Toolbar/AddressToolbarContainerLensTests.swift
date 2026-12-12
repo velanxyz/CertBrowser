@@ -75,6 +75,31 @@ final class AddressToolbarContainerLensTests: XCTestCase {
         XCTAssertEqual(subject.trailingPageActions.last?.actionType, .stopLoading)
     }
 
+    func testInit_verifiedMinistryCertificateShowsSealOnlyOnSecureHTTPSPage() {
+        let securePage = createSubject(
+            isEmptySearch: false,
+            url: URL(string: "https://example.com"),
+            hasOnlySecureContent: true,
+            showsMinistryCertificate: true
+        )
+        let mixedContentPage = createSubject(
+            isEmptySearch: false,
+            url: URL(string: "https://example.com"),
+            hasOnlySecureContent: false,
+            showsMinistryCertificate: true
+        )
+        let httpPage = createSubject(
+            isEmptySearch: false,
+            url: URL(string: "http://example.com"),
+            hasOnlySecureContent: true,
+            showsMinistryCertificate: true
+        )
+
+        XCTAssertTrue(securePage.trailingPageActions.contains { $0.actionType == .ministryCertificate })
+        XCTAssertFalse(mixedContentPage.trailingPageActions.contains { $0.actionType == .ministryCertificate })
+        XCTAssertFalse(httpPage.trailingPageActions.contains { $0.actionType == .ministryCertificate })
+    }
+
     // MARK: - hasAlternativeLocationColor, derived straight from ToolbarState (no action involved)
 
     func testInit_withTopPosition_noTopTabs_showingNavToolbar_disablesCustomColor() {
@@ -318,6 +343,7 @@ final class AddressToolbarContainerLensTests: XCTestCase {
         showMenuWarningBadge: Bool = false,
         toolbarLayout: ToolbarLayoutStyle = .version1,
         hasOnlySecureContent: Bool? = nil,
+        showsMinistryCertificate: Bool = false,
         isWebsiteMode: Bool = true,
         readerModeState: ReaderModeState? = nil,
         isPrivateMode: Bool = false,
@@ -330,6 +356,7 @@ final class AddressToolbarContainerLensTests: XCTestCase {
             .copy(isLoading: isLoading)
             .copy(isEmptySearch: isEmptySearch)
             .copy(hasOnlySecureContent: hasOnlySecureContent)
+            .copy(showsMinistryCertificate: showsMinistryCertificate)
             .copy(isWebsiteMode: isWebsiteMode)
             .copy(readerModeState: readerModeState)
 

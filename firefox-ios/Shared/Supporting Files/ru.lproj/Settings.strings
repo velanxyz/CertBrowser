@@ -517,3 +517,5 @@
 /* Used in two places: as the label for the toggle switch on the VPN settings screen that turns the VPN on or off, and as the label on the small capsule-shaped VPN status indicator, where it appears together with the current status (On, Off or Paused). */
 "VPN.Settings.ToggleTitle.v160" = "VPN";
 
+"Settings.Browsing.TrustMinistryCertificates" = "Доверять сертификатам Минцифры";
+"Settings.Browsing.TrustMinistryCertificates.Description" = "Действует для всех сайтов в CertBrowser. Перезапустите приложение, чтобы применить изменение.";

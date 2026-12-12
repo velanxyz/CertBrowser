@@ -32,6 +32,7 @@ struct BrowserViewControllerState: ScreenState {
     enum DisplayType: Equatable {
         case backForwardList
         case trackingProtectionDetails
+        case ministryCertificate
         case menu
         case tabTray
         case share
@@ -356,6 +357,8 @@ struct BrowserViewControllerState: ScreenState {
             return handleShowBackForwardListAction(state: state, action: action)
         case GeneralBrowserActionType.showTrackingProtectionDetails:
             return handleShowTrackingProtectionDetailsAction(state: state, action: action)
+        case GeneralBrowserActionType.showMinistryCertificate:
+            return state.resetTransientState().copy(displayView: .ministryCertificate)
         case GeneralBrowserActionType.showMenu:
             return handleShowMenuAction(state: state, action: action)
         case GeneralBrowserActionType.navigateBack:

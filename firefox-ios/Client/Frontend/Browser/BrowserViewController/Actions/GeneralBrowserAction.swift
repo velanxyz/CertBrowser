@@ -68,6 +68,7 @@ enum GeneralBrowserActionType: ActionType {
     case showTabTray
     case showBackForwardList
     case showTrackingProtectionDetails
+    case showMinistryCertificate
     case showMenu
     case showSummarizer
     case stopLoadingWebsite

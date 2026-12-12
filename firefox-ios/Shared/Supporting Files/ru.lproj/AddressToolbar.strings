@@ -25,3 +25,6 @@
 /* Accessibility label for the search engine icon in the address bar. %@ is the name of the search engine (e.g. Google). */
 "AddressToolbar.SearchEngine.A11y.Label.v128" = "Поисковая система: %@";
 
+"AddressToolbar.MinistryCertificate" = "Сертификат Минцифры";
+"AddressToolbar.MinistryCertificate.ValidUntil" = "Действителен до";
+"AddressToolbar.MinistryCertificate.Chain" = "Цепочка сертификатов";

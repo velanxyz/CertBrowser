@@ -597,6 +597,12 @@ extension BrowserViewController: WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation?) {
+        if let tab = tabManager[webView], let tabWebView = tab.webView, tabWebView.ministryCertificateTask != nil {
+            tabWebView.ministryCertificateTask?.cancel()
+            tabWebView.ministryCertificateTask = nil
+            tabWebView.verifiedMinistryCertificate = nil
+            updateMinistryCertificateIndicator(for: tab)
+        }
         if tabManager.selectedTab?.webView !== webView { return }
 
         // Note the main frame JSContext (i.e. document, window) is not available yet.
@@ -1437,6 +1443,7 @@ extension BrowserViewController: WKNavigationDelegate {
         webviewTelemetry.start()
         let previousURL = tab.url
         tab.url = webView.url
+        inspectMinistryCertificate(for: tab)
         hideStaleContentOnCrossOriginPopupCommit(for: tab, previousURL: previousURL)
         if let contextHelper = tab.getContentScript(name: ContextMenuHelper.name()) as? ContextMenuHelper {
             contextHelper.reset()
@@ -1500,6 +1507,9 @@ extension BrowserViewController: WKNavigationDelegate {
         navigationHandler?.removeDocumentLoading()
 
         if let tab = tabManager[webView] {
+            if tab.webView?.ministryCertificateTask == nil {
+                inspectMinistryCertificate(for: tab)
+            }
             if tab == tabManager.selectedTab {
                 screenshotHelper.takeScreenshot(
                     tab,
@@ -1525,6 +1535,29 @@ extension BrowserViewController: WKNavigationDelegate {
                     }
                 }
             }
+        }
+    }
+
+    private var ministryCertificateTrust: MinistryCertificateTrust? {
+        (UIApplication.shared.delegate as? AppDelegate)?.ministryCertificateTrust
+    }
+
+    private func inspectMinistryCertificate(for tab: Tab) {
+        guard let ministryCertificateTrust, ministryCertificateTrust.isEnabled,
+              let webView = tab.webView,
+              let url = webView.url, url.scheme == "https", let host = url.host, let origin = url.origin,
+              let trust = webView.serverTrust else { return }
+
+        let pageTrust = MinistryCertificateTrust.PageTrust(value: trust)
+        webView.ministryCertificateTask?.cancel()
+        webView.ministryCertificateTask = Task { [weak self, weak tab, weak webView] in
+            let chain = await Task.detached(priority: .utility) {
+                ministryCertificateTrust.verifiedChain(for: pageTrust, host: host)
+            }.value
+            guard !Task.isCancelled, let self, let tab, let webView,
+                  tab.webView === webView, webView.url?.origin == origin else { return }
+            webView.verifiedMinistryCertificate = chain.map { (origin: origin, chain: $0) }
+            self.updateMinistryCertificateIndicator(for: tab)
         }
     }
 }
@@ -1693,8 +1726,7 @@ private extension BrowserViewController {
         return false
     }
 
-    /// Handles a certificate challenge. Checks if the certificate has previously been accepted by the user. If not,
-    /// perform the default handling.
+    /// Handles app-specific trust and temporary user exceptions before deferring to WebKit.
     /// Note: This path can be tested with incorrect certificates on badssl.com.
     func handleServerTrust(
         serverTrust: sending SecTrust,
@@ -1702,11 +1734,15 @@ private extension BrowserViewController {
         challengePort: Int,
     ) async -> (URLSession.AuthChallengeDisposition, URLCredential?) {
         let origin = "\(challengeHost):\(challengePort)"
+        let ministryCertificateTrust = self.ministryCertificateTrust
 
         /// FXIOS-8697: Do not call `SecTrustCopyCertificateChain` on the main thread, as it may perform network operations
         /// to evaluate the trust (via SecTrustEvaluateIfNecessary), which can block the current thread.
         let backgroundTask: Task<(URLSession.AuthChallengeDisposition, URLCredential?), Never>
         = Task.detached(priority: .userInitiated) {
+            if let credential = ministryCertificateTrust?.credential(for: serverTrust) {
+                return (.useCredential, credential)
+            }
             guard let certChain = SecTrustCopyCertificateChain(serverTrust) as? [SecCertificate],
                   let firstCert = certChain.first,
                   self.profile.certStore.containsCertificate(firstCert, forOrigin: origin) else {

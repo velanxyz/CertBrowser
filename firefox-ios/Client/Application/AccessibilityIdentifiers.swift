@@ -21,6 +21,7 @@ enum AccessibilityIdentifiers {
         static let readerModeButton = "TabLocationView.readerModeButton"
         static let readerModeWithSummarizerButton = "TabLocationView.readerModeWithSummarizerButton"
         static let reloadButton = "TabLocationView.reloadButton"
+        static let ministryCertificateButton = "TabLocationView.ministryCertificateButton"
         static let shareButton = "TabLocationView.shareButton"
         static let summarizeButton = "TabLocationView.summarizeButton"
         static let backButton = "TabToolbar.backButton"
@@ -267,6 +268,13 @@ enum AccessibilityIdentifiers {
         enum CertificatesScreen {
             static let headerView = "CertificatesViewController.HeaderView"
         }
+    }
+
+    enum MinistryCertificateSheet {
+        static let title = "MinistryCertificateSheet.title"
+        static let host = "MinistryCertificateSheet.host"
+        static let expiry = "MinistryCertificateSheet.expiry"
+        static let close = "MinistryCertificateSheet.close"
     }
 
     enum FirefoxHomepage {

@@ -189,6 +189,8 @@ class MockBrowserCoordinator: BrowserNavigationHandler,
         showCertificatesFromErrorPageCalled += 1
     }
 
+    func showMinistryCertificate(chain: [Data], url: URL) {}
+
     func openLearnMoreFromNativeErrorPage(url: URL) {
         openLearnMoreFromNativeErrorPageCalled += 1
     }

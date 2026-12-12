@@ -25,6 +25,10 @@ class AppDelegate: UIResponder,
         localName: "profile",
         fxaCommandsDelegate: UIApplication.shared.fxaCommandsDelegate)
 
+    private(set) lazy var ministryCertificateTrust = MinistryCertificateTrust(
+        preference: profile.prefs.boolForKey(MinistryCertificateTrust.preferenceKey)
+    )
+
     lazy var searchEnginesManager = SearchEnginesManager(
         prefs: profile.prefs,
         files: profile.files
@@ -99,6 +103,7 @@ class AppDelegate: UIResponder,
 
         appLaunchUtil = AppLaunchUtil(profile: profile)
         appLaunchUtil?.setUpPreLaunchDependencies()
+        _ = ministryCertificateTrust
 
         // Set up a web server that serves us static content.
         // Do this early so that it is ready when the UI is presented.

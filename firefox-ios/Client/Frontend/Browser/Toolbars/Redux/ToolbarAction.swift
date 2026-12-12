@@ -23,6 +23,7 @@ struct ToolbarAction: Action {
     let readerModeState: ReaderModeState?
     let hasOnlySecureContent: Bool?
     let isWebsiteMode: Bool?
+    let showsMinistryCertificate: Bool
     let safeListedURLImageName: String?
     let middleButton: NavigationBarMiddleButtonType?
     let isTranslationsEnabled: Bool?
@@ -43,6 +44,7 @@ struct ToolbarAction: Action {
          readerModeState: ReaderModeState? = nil,
          hasOnlySecureContent: Bool? = nil,
          isWebsiteMode: Bool? = nil,
+         showsMinistryCertificate: Bool = false,
          safeListedURLImageName: String? = nil,
          shouldShowKeyboard: Bool? = nil,
          middleButton: NavigationBarMiddleButtonType? = nil,
@@ -66,6 +68,7 @@ struct ToolbarAction: Action {
         self.readerModeState = readerModeState
         self.hasOnlySecureContent = hasOnlySecureContent
         self.isWebsiteMode = isWebsiteMode
+        self.showsMinistryCertificate = showsMinistryCertificate
         self.safeListedURLImageName = safeListedURLImageName
         self.canSummarize = canSummarize
         self.middleButton = middleButton
@@ -116,6 +119,8 @@ enum ToolbarModernAction: ModernAction {
     /// The page's secure content status changed. `isWebsiteMode` is `false` for reader mode pages,
     /// where the lock icon isn't shown. The lock icon itself is derived from these in the Lens.
     case lockIconChanged(hasOnlySecureContent: Bool, isWebsiteMode: Bool)
+
+    case ministryCertificateChanged(isVerified: Bool)
 
     /// The page's loading state changed. Drives the reload/stop button and the share and translate
     /// icons' enabled state. Also sent with `false` when the user taps stop, since stopping doesn't

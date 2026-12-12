@@ -192,7 +192,7 @@ struct ToolbarState: ScreenState, Sendable {
                 .copy(canGoForward: canGoForward ?? state.canGoForward)
 
         case .didKeyboardRequestChange, .cancelEdit, .searchTermDidSet, .lockIconChanged,
-             .searchTermDidChange, .searchTermDidClear, .websiteLoadingStateDidChange:
+             .searchTermDidChange, .searchTermDidClear, .websiteLoadingStateDidChange, .ministryCertificateChanged:
             // AddressBarState is a nested sub-state, forwards modern call to AddressBarState
             return state.copy(addressToolbar: AddressBarState.reducer.modernReducer(state.addressToolbar,
                                                                                     action,

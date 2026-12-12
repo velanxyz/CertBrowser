@@ -26,9 +26,10 @@ enum CertificateTestFactory {
 
     /// Generates a self-signed CA certificate with the given common name.
     /// Key generation and DER serialization are dispatched off the main thread.
-    static func makeSelfSigned(commonName: String) async throws -> GeneratedCertificate {
+    static func makeSelfSigned(commonName: String,
+                               validity: ClosedRange<Date>? = nil) async throws -> GeneratedCertificate {
         try await Task.detached(priority: .userInitiated) {
-            try makeCertificate(commonName: commonName, isCA: true, issuer: nil)
+            try makeCertificate(commonName: commonName, isCA: true, issuer: nil, validity: validity)
         }.value
     }
 
@@ -36,17 +37,25 @@ enum CertificateTestFactory {
     /// `SecTrustCopyCertificateChain` will preserve.
     /// Key generation and DER serialization are dispatched off the main thread.
     static func makeLeaf(commonName: String,
-                         signedBy issuer: GeneratedCertificate) async throws -> GeneratedCertificate {
+                         signedBy issuer: GeneratedCertificate,
+                         dnsName: String? = nil,
+                         validity: ClosedRange<Date>? = nil) async throws -> GeneratedCertificate {
         let context = issuer.signingContext
         return try await Task.detached(priority: .userInitiated) {
-            try makeCertificate(commonName: commonName, isCA: false, issuer: context)
+            try makeCertificate(
+                commonName: commonName,
+                isCA: false,
+                issuer: context,
+                dnsName: dnsName,
+                validity: validity
+            )
         }.value
     }
 
-    /// Wraps the given `SecCertificate`s in a `SecTrust` using the basic X.509 policy.
+    /// Wraps the given `SecCertificate`s in a `SecTrust` using the requested policy.
     /// The first certificate is treated as the leaf; subsequent ones as the chain.
-    static func makeTrust(from certificates: [SecCertificate]) throws -> SecTrust {
-        let policy = SecPolicyCreateBasicX509()
+    static func makeTrust(from certificates: [SecCertificate],
+                          policy: SecPolicy = SecPolicyCreateBasicX509()) throws -> SecTrust {
         var trust: SecTrust?
         let status = SecTrustCreateWithCertificates(certificates as CFArray, policy, &trust)
         guard status == errSecSuccess, let trust else {
@@ -57,7 +66,9 @@ enum CertificateTestFactory {
 
     private static func makeCertificate(commonName: String,
                                         isCA: Bool,
-                                        issuer: SigningContext?) throws -> GeneratedCertificate {
+                                        issuer: SigningContext?,
+                                        dnsName: String? = nil,
+                                        validity: ClosedRange<Date>?) throws -> GeneratedCertificate {
         let privateKey = P256.Signing.PrivateKey()
         let subjectName = try DistinguishedName { CommonName(commonName) }
         let signingIssuer = issuer ?? SigningContext(privateKey: privateKey, subjectName: subjectName)
@@ -67,14 +78,18 @@ enum CertificateTestFactory {
             if isCA {
                 Critical(BasicConstraints.isCertificateAuthority(maxPathLength: nil))
             }
+            if let dnsName {
+                SubjectAlternativeNames([.dnsName(dnsName)])
+                try ExtendedKeyUsage([.serverAuth])
+            }
         }
 
         let certificate = try Certificate(
             version: .v3,
             serialNumber: Certificate.SerialNumber(),
             publicKey: Certificate.PublicKey(privateKey.publicKey),
-            notValidBefore: now.addingTimeInterval(-3600),
-            notValidAfter: now.addingTimeInterval(3600 * 24 * 365),
+            notValidBefore: validity?.lowerBound ?? now.addingTimeInterval(-3600),
+            notValidAfter: validity?.upperBound ?? now.addingTimeInterval(3600 * 24 * 365),
             issuer: signingIssuer.subjectName,
             subject: subjectName,
             signatureAlgorithm: .ecdsaWithSHA256,

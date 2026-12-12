@@ -31,7 +31,14 @@ class TabWebView: WKWebView, MenuHelperWebViewInterface, ThemeApplicable, Notifi
     private var theme: Theme?
     private var uiTestLeakView: UIView? // Used for automation
     private var certStore: CertStore
+    var verifiedMinistryCertificate: (origin: String, chain: [Data])?
+    var ministryCertificateTask: Task<Void, Never>?
     var notificationCenter: any NotificationProtocol
+
+    var ministryCertificateChain: [Data]? {
+        guard let verifiedMinistryCertificate, url?.origin == verifiedMinistryCertificate.origin else { return nil }
+        return verifiedMinistryCertificate.chain
+    }
 
     deinit {
         // TODO: FXIOS-13097 This is a work around until we can leverage isolated deinits
@@ -41,6 +48,7 @@ class TabWebView: WKWebView, MenuHelperWebViewInterface, ThemeApplicable, Notifi
         }
 
         MainActor.assumeIsolated {
+            ministryCertificateTask?.cancel()
             // Note: this has no effect in production. This view is only
             // created during automation testing as a sentinel UI element.
             uiTestLeakView?.removeFromSuperview()

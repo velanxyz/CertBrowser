@@ -2719,6 +2719,17 @@ class BrowserViewController: UIViewController,
                                                 isWebsiteMode: isWebsiteMode), forWindowUUID: windowUUID)
     }
 
+    func updateMinistryCertificateIndicator(for tab: Tab) {
+        guard tab === tabManager.selectedTab else { return }
+        let isVerified = hasVerifiedMinistryCertificate(for: tab)
+        store.dispatch(ToolbarModernAction.ministryCertificateChanged(isVerified: isVerified), forWindowUUID: windowUUID)
+    }
+
+    private func hasVerifiedMinistryCertificate(for tab: Tab) -> Bool {
+        guard let webView = tab.webView, webView.url?.origin == tab.url?.origin else { return false }
+        return webView.ministryCertificateChain != nil
+    }
+
     // MARK: - Update UI
 
     func updateUIForReaderHomeStateForTab(_ tab: Tab, focusUrlBar: Bool = false) {
@@ -2772,6 +2783,7 @@ class BrowserViewController: UIViewController,
             canGoForward: tab.canGoForward,
             hasOnlySecureContent: hasOnlySecureContent,
             isWebsiteMode: isWebsiteMode,
+            showsMinistryCertificate: hasVerifiedMinistryCertificate(for: tab),
             safeListedURLImageName: safeListedURLImageName,
             translationConfiguration: tab.translationConfiguration ?? TranslationConfiguration(
                 prefs: profile.prefs,
@@ -2960,6 +2972,11 @@ class BrowserViewController: UIViewController,
             navigationHandler?.showBackForwardList()
         case .trackingProtectionDetails:
             navigationHandler?.showEnhancedTrackingProtection(sourceView: state.buttonTapped ?? addressToolbarContainer)
+        case .ministryCertificate:
+            guard let tab = tabManager.selectedTab, let webView = tab.webView,
+                  webView.hasOnlySecureContent, let url = webView.url, url.origin == tab.url?.origin,
+                  let chain = webView.ministryCertificateChain else { return }
+            navigationHandler?.showMinistryCertificate(chain: chain, url: url)
         case .menu:
             didTapOnMenu(button: state.buttonTapped)
         case .tabTray:

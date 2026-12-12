@@ -172,6 +172,20 @@ final class AddressBarStateTests: XCTestCase, StoreTestUtility {
         XCTAssertFalse(newState.isLoading)
     }
 
+    func test_urlDidChangeAction_clearsPreviousTabsCertificateSeal() {
+        setupStore()
+        let reducer = addressBarReducer()
+        let verified = reducer.modernReducer(
+            createSubject(),
+            ToolbarModernAction.ministryCertificateChanged(isVerified: true),
+            windowUUID
+        )
+
+        XCTAssertTrue(verified.showsMinistryCertificate)
+        let nextTab = loadWebsiteAction(state: verified, reducer: reducer)
+        XCTAssertFalse(nextTab.showsMinistryCertificate)
+    }
+
     /// urlDidChange with `.active` config overrides existing Redux state.
     func test_urlDidChangeAction_withActiveState_overridesExisting() {
         setTranslationsFeatureEnabled(enabled: true)

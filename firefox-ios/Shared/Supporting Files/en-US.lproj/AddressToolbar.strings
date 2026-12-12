@@ -12,3 +12,7 @@
 
 /* Accessibility label for the search engine icon in the address bar. %@ is the name of the search engine (e.g. Google). */
 "AddressToolbar.SearchEngine.A11y.Label.v128" = "Search Engine: %@";
+
+"AddressToolbar.MinistryCertificate" = "Russian Ministry of Digital Development certificate";
+"AddressToolbar.MinistryCertificate.ValidUntil" = "Valid until";
+"AddressToolbar.MinistryCertificate.Chain" = "Certificate chain";

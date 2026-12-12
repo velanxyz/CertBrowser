@@ -35,6 +35,20 @@ final class TrailingPageActionsBuilderTests: XCTestCase {
         XCTAssertTrue(actions.isEmpty)
     }
 
+    func testGetActions_placesCertificateSealBeforeReload() throws {
+        let actions = subject(isLoading: false, showsMinistryCertificate: true)
+
+        XCTAssertEqual(actions.map(\.actionType), [.ministryCertificate, .reload])
+        let iconName = try XCTUnwrap(actions.first?.iconName)
+        XCTAssertEqual(iconName, "ministryCertificateSeal")
+        XCTAssertNotNil(UIImage(named: iconName))
+    }
+
+    func testGetActions_hidesCertificateSealWhileEditingOrInReaderMode() {
+        XCTAssertTrue(subject(isEditing: true, showsMinistryCertificate: true).isEmpty)
+        XCTAssertEqual(subject(readerModeState: .active, showsMinistryCertificate: true).map(\.actionType), [.readerMode])
+    }
+
     // MARK: - Reader mode
 
     func testGetActions_whenReaderModeActive_returnsSelectedReaderModeAction() {
@@ -189,6 +203,7 @@ final class TrailingPageActionsBuilderTests: XCTestCase {
         readerModeState: ReaderModeState? = nil,
         canSummarize: Bool = false,
         isLoading: Bool? = nil,
+        showsMinistryCertificate: Bool = false,
         hasAlternativeLocationColor: Bool = false
     ) -> [ToolbarActionConfiguration] {
         TrailingPageActionsBuilder.getActions(
@@ -197,6 +212,7 @@ final class TrailingPageActionsBuilderTests: XCTestCase {
             readerModeState: readerModeState,
             canSummarize: canSummarize,
             isLoading: isLoading,
+            showsMinistryCertificate: showsMinistryCertificate,
             hasAlternativeLocationColor: hasAlternativeLocationColor
         )
     }

@@ -225,6 +225,10 @@ final class ToolbarMiddleware {
     }
 
     @MainActor
+    private func dispatchBrowserAction(_ type: GeneralBrowserActionType, windowUUID: WindowUUID) {
+        store.dispatch(GeneralBrowserAction(windowUUID: windowUUID, actionType: type))
+    }
+
     private func handleToolbarButtonTapActions(action: ToolbarMiddlewareAction, state: AppState) {
         guard let toolbarState = state.componentState(ToolbarState.self, for: .toolbar, window: action.windowUUID)
         else { return }
@@ -232,35 +236,28 @@ final class ToolbarMiddleware {
         switch action.buttonType {
         case .home:
             toolbarTelemetry.homeButtonTapped(isPrivate: toolbarState.isPrivateMode)
-            let action = GeneralBrowserAction(windowUUID: action.windowUUID,
-                                              actionType: GeneralBrowserActionType.goToHomepage)
-            store.dispatch(action)
+            dispatchBrowserAction(.goToHomepage, windowUUID: action.windowUUID)
 
         case .newTab:
             toolbarTelemetry.oneTapNewTabButtonTapped(isPrivate: toolbarState.isPrivateMode)
-            let action = GeneralBrowserAction(windowUUID: action.windowUUID,
-                                              actionType: GeneralBrowserActionType.addNewTab)
-            store.dispatch(action)
+            dispatchBrowserAction(.addNewTab, windowUUID: action.windowUUID)
 
         case .back:
             toolbarTelemetry.backButtonTapped(isPrivate: toolbarState.isPrivateMode)
-            let action = GeneralBrowserAction(windowUUID: action.windowUUID,
-                                              actionType: GeneralBrowserActionType.navigateBack)
-            store.dispatch(action)
+            dispatchBrowserAction(.navigateBack, windowUUID: action.windowUUID)
 
         case .forward:
             toolbarTelemetry.forwardButtonTapped(isPrivate: toolbarState.isPrivateMode)
-            let action = GeneralBrowserAction(windowUUID: action.windowUUID,
-                                              actionType: GeneralBrowserActionType.navigateForward)
-            store.dispatch(action)
+            dispatchBrowserAction(.navigateForward, windowUUID: action.windowUUID)
 
         case .tabs:
             cancelEditMode(windowUUID: action.windowUUID)
 
             toolbarTelemetry.tabTrayButtonTapped(isPrivate: toolbarState.isPrivateMode)
-            let action = GeneralBrowserAction(windowUUID: action.windowUUID,
-                                              actionType: GeneralBrowserActionType.showTabTray)
-            store.dispatch(action)
+            dispatchBrowserAction(.showTabTray, windowUUID: action.windowUUID)
+
+        case .ministryCertificate:
+            dispatchBrowserAction(.showMinistryCertificate, windowUUID: action.windowUUID)
 
         case .trackingProtection:
             toolbarTelemetry.siteInfoButtonTapped(isPrivate: toolbarState.isPrivateMode)

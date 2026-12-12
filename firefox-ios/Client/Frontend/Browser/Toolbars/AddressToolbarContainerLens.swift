@@ -81,6 +81,8 @@ struct AddressToolbarContainerLens: StateLens {
             readerModeState: addressToolbar.readerModeState,
             canSummarize: addressToolbar.canSummarize,
             isLoading: addressToolbar.isLoading,
+            showsMinistryCertificate: addressToolbar.showsMinistryCertificate &&
+                addressToolbar.hasOnlySecureContent == true && addressToolbar.url?.scheme == "https",
             hasAlternativeLocationColor: hasAlternativeLocationColor)
 
         let navigationActions = NavigationActionsBuilder.getActions(

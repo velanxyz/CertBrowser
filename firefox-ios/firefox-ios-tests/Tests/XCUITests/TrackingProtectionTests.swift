@@ -53,6 +53,82 @@ class TrackingProtectionTests: BaseTestCase {
         setUpAppWithoutLaunching()
     }
 
+    func testMinistryCertificateSealOpensDetailsAndClearsAfterNavigation() throws {
+        app.launchArguments += ["-AppleLanguages", "(ru-RU)", "-AppleLocale", "ru_RU"]
+        launchOpening("https://www.tbank.ru/auth/login/")
+
+        let seal = app.buttons[AccessibilityIdentifiers.Toolbar.ministryCertificateButton]
+        mozWaitForElementToExist(seal, timeout: 25)
+        mozWaitForElementToExist(app.webViews.textFields.firstMatch, timeout: 15)
+        let addressBarScreenshot = XCTAttachment(screenshot: app.screenshot())
+        addressBarScreenshot.name = "Ministry certificate in the address bar"
+        addressBarScreenshot.lifetime = .keepAlways
+        add(addressBarScreenshot)
+        seal.waitAndTap()
+
+        typealias Sheet = AccessibilityIdentifiers.MinistryCertificateSheet
+        let detailsTitle = app.staticTexts[Sheet.title]
+        mozWaitForElementToExist(detailsTitle)
+        XCTAssertEqual(detailsTitle.label, "Сертификат Минцифры")
+        XCTAssertTrue(app.staticTexts[Sheet.host].label.hasSuffix(".tbank.ru"))
+        XCTAssertTrue(app.staticTexts[Sheet.expiry].isHittable)
+        XCTAssertTrue(app.staticTexts["Russian Trusted Sub CA"].isHittable)
+        XCTAssertTrue(app.staticTexts["Russian Trusted Root CA"].isHittable)
+        let detailsScreenshot = XCTAttachment(screenshot: app.screenshot())
+        detailsScreenshot.name = "Ministry certificate details"
+        detailsScreenshot.lifetime = .keepAlways
+        add(detailsScreenshot)
+        app.buttons[Sheet.close].waitAndTap()
+        mozWaitForElementToNotExist(detailsTitle)
+
+        let tabs = app.buttons[AccessibilityIdentifiers.Toolbar.tabsButton]
+        let tabCount = try XCTUnwrap(tabs.value as? String)
+        let browserScreen = BrowserScreen(app: app)
+        browserScreen.navigateToURL("https://example.com/")
+
+        browserScreen.assertAddressBarValueEquals("example.com", timeout: TIMEOUT_LONG)
+        browserScreen.assertWebViewShowsText(containing: "This domain is for use in documentation examples",
+                                             timeout: TIMEOUT_LONG)
+        XCTAssertEqual(tabs.value as? String, tabCount)
+        XCTAssertFalse(seal.exists)
+    }
+
+    func testMinistryCertificateTrustCanBeDisabledOnRelaunch() {
+        app.launch()
+        waitForTabsButton()
+        app.launchArguments.append(LaunchArguments.ClearWebData)
+        relaunchKeepingProfile()
+
+        let settingsScreen = SettingScreen(app: app)
+        ToolbarScreen(app: app).tapSettingsMenuButton()
+        MainMenuScreen(app: app).tapSettings()
+        settingsScreen.openBrowsingSettings()
+        let trustSwitch = app.switches["trustMinistryCertificates"]
+        scrollToElement(trustSwitch)
+        mozWaitForElementToExist(trustSwitch)
+        XCTAssertEqual(trustSwitch.value as? String, "1")
+        trustSwitch.waitAndTap()
+        XCTAssertEqual(trustSwitch.value as? String, "0")
+        settingsScreen.tapBackToSettings()
+        settingsScreen.closeSettingsWithDoneButton()
+
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: TIMEOUT))
+        app.terminate()
+        app.launch()
+        ToolbarScreen(app: app).tapSettingsMenuButton()
+        MainMenuScreen(app: app).tapSettings()
+        settingsScreen.openBrowsingSettings()
+        scrollToElement(trustSwitch)
+        XCTAssertEqual(trustSwitch.value as? String, "0")
+        settingsScreen.tapBackToSettings()
+        settingsScreen.closeSettingsWithDoneButton()
+
+        browserScreen.navigateToURL("https://www.tbank.ru/auth/login/")
+        SSLWarningScreen(app: app).waitForWarning()
+        XCTAssertFalse(app.buttons[AccessibilityIdentifiers.Toolbar.ministryCertificateButton].exists)
+    }
+
     private func disableEnableTrackingProtectionForSite() {
         navigator.performAction(Action.TrackingProtectionperSiteToggle)
     }

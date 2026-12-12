@@ -6,7 +6,7 @@ import Common
 import Redux
 import ToolbarKit
 
-/// Builds the address bar's trailing page actions (reader mode/summarizer, reload/stop), shown
+/// Builds the address bar's trailing page actions (certificate, reader mode/summarizer, reload/stop), shown
 /// on real websites, not the homepage, and not while editing.
 enum TrailingPageActionsBuilder {
     @MainActor
@@ -15,11 +15,23 @@ enum TrailingPageActionsBuilder {
                            readerModeState: ReaderModeState?,
                            canSummarize: Bool,
                            isLoading: Bool?,
+                           showsMinistryCertificate: Bool = false,
                            hasAlternativeLocationColor: Bool) -> [ToolbarActionConfiguration] {
         var actions = [ToolbarActionConfiguration]()
 
         // When the search field is empty or isEditing we show no actions
         guard !isEmptySearch, !isEditing else { return actions }
+
+        if showsMinistryCertificate, readerModeState != .active {
+            actions.append(ToolbarActionConfiguration(
+                actionType: .ministryCertificate,
+                iconName: ImageIdentifiers.ministryCertificateSeal,
+                isEnabled: true,
+                hasCustomColor: !hasAlternativeLocationColor,
+                a11yLabel: .AddressToolbar.MinistryCertificate,
+                a11yId: AccessibilityIdentifiers.Toolbar.ministryCertificateButton
+            ))
+        }
 
         let summarizerNimbusUtils = DefaultSummarizerNimbusUtils()
         let isSummarizeFeatureForToolbarOn = summarizerNimbusUtils.isToolbarButtonEnabled

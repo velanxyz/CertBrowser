@@ -150,3 +150,6 @@
 
 /* In the Search page of the Settings menu, the title for the setting to enable Suggestions from sponsors. */
 "Settings.Search.Suggest.ShowSponsoredSuggestions.Title.v124" = "Suggestions from Sponsors";
+
+"Settings.Browsing.TrustMinistryCertificates" = "Trust Russian Ministry of Digital Development certificates";
+"Settings.Browsing.TrustMinistryCertificates.Description" = "Applies to all websites in CertBrowser. Restart the app to apply changes.";

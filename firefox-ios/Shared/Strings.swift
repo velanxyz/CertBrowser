@@ -4030,6 +4030,18 @@ extension String {
         }
 
         public enum Browsing {
+            public static let TrustMinistryCertificates = MZLocalizedString(
+                key: "Settings.Browsing.TrustMinistryCertificates",
+                tableName: "Settings",
+                value: "Trust Russian Ministry of Digital Development certificates",
+                comment: "Setting to use the built-in Russian Trusted Root CA for websites."
+            )
+            public static let TrustMinistryCertificatesDescription = MZLocalizedString(
+                key: "Settings.Browsing.TrustMinistryCertificates.Description",
+                tableName: "Settings",
+                value: "Applies to all websites in CertBrowser. Restart the app to apply changes.",
+                comment: "Description below the built-in certificate trust setting."
+            )
             public static let Title = MZLocalizedString(
                 key: "Settings.Browsing.Title.v137",
                 tableName: "Settings",
@@ -9122,6 +9134,27 @@ extension String {
     }
 
     public enum AddressToolbar {
+        public static let MinistryCertificate = MZLocalizedString(
+            key: "AddressToolbar.MinistryCertificate",
+            tableName: "AddressToolbar",
+            value: "Russian Ministry of Digital Development certificate",
+            comment: "VoiceOver label for the certificate seal and title in site certificate details."
+        )
+
+        public static let MinistryCertificateValidUntil = MZLocalizedString(
+            key: "AddressToolbar.MinistryCertificate.ValidUntil",
+            tableName: "AddressToolbar",
+            value: "Valid until",
+            comment: "Label for the expiration date of the site's certificate."
+        )
+
+        public static let MinistryCertificateChain = MZLocalizedString(
+            key: "AddressToolbar.MinistryCertificate.Chain",
+            tableName: "AddressToolbar",
+            value: "Certificate chain",
+            comment: "Heading above the certificates in the verified TLS chain."
+        )
+
         public static let LocationPlaceholder = MZLocalizedString(
             key: "AddressToolbar.Location.Placeholder.v128",
             tableName: "AddressToolbar",

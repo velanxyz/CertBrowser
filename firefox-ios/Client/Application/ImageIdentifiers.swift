@@ -26,6 +26,7 @@ enum ImageIdentifiers {
     public static let logoUnionpay = "logo_unionpay"
     public static let logoVisa = "logo_visa"
     public static let menuWarningMask = "warning-mask"
+    public static let ministryCertificateSeal = "ministryCertificateSeal"
     public static let noBookmarksInFolder = "noBookmarksInFolder"
     public static let noBookmarksInRoot = "noBookmarksInRoot"
     public static let qrCodeScanBorder = "qrcode-scanBorder"

@@ -113,6 +113,17 @@ final class BrowsingSettingsViewController: SettingsTableViewController, Feature
                 NoImageModeSetting(profile: profile),
                 blockOpeningExternalAppsSettings
             ]
+
+            if AppInfo.isPersonalBuild {
+                contentSection.append(BoolSetting(
+                    prefs: profile.prefs,
+                    theme: theme,
+                    prefKey: MinistryCertificateTrust.preferenceKey,
+                    defaultValue: MinistryCertificateTrust.defaultEnabled,
+                    titleText: .Settings.Browsing.TrustMinistryCertificates,
+                    statusText: .Settings.Browsing.TrustMinistryCertificatesDescription
+                ))
+            }
         }
 
         let contentSectionTitle = featureFlagsProvider.isEnabled(.adBlocker)

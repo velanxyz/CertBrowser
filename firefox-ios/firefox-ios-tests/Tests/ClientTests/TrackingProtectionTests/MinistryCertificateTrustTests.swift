@@ -1,0 +1,101 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/
+
+import Foundation
+import Security
+import XCTest
+@testable import Client
+
+final class MinistryCertificateTrustTests: XCTestCase {
+    private let subject = MinistryCertificateTrust(preference: nil, personalBuild: true)
+    private let host = "site.example"
+    private let verificationDate = Date(timeIntervalSince1970: 1_735_689_600)
+
+    func testCredential_whenChainMatchesAnchorAndHostname_returnsCredential() async throws {
+        let root = try await makeRoot()
+        let trust = try await makeTLSTrust(signedBy: root)
+        XCTAssertFalse(SecTrustEvaluateWithError(trust, nil))
+
+        let credential = subject.credential(for: trust, anchor: root.secCertificate)
+
+        XCTAssertNotNil(credential)
+        XCTAssertTrue(SecTrustEvaluateWithError(trust, nil))
+    }
+
+    func testCredential_whenHostnameDoesNotMatch_returnsNil() async throws {
+        let root = try await makeRoot()
+        let trust = try await makeTLSTrust(signedBy: root, requestedHost: "other.example")
+
+        let credential = subject.credential(for: trust, anchor: root.secCertificate)
+
+        XCTAssertNil(credential)
+    }
+
+    func testCredential_whenLeafIsExpired_returnsNil() async throws {
+        let root = try await makeRoot()
+        let expiredValidity = verificationDate.addingTimeInterval(-7_200)...verificationDate.addingTimeInterval(-3_600)
+        let trust = try await makeTLSTrust(signedBy: root, validity: expiredValidity)
+
+        let credential = subject.credential(for: trust, anchor: root.secCertificate)
+
+        XCTAssertNil(credential)
+    }
+
+    func testCredential_whenChainHasDifferentRootWithSameName_returnsNil() async throws {
+        let root = try await makeRoot()
+        let otherRoot = try await makeRoot()
+        let trust = try await makeTLSTrust(signedBy: otherRoot)
+
+        let credential = subject.credential(for: trust, anchor: root.secCertificate)
+
+        XCTAssertNil(credential)
+    }
+
+    func testCredential_whenDisabledOrOutsidePersonalBuild_doesNotExtendTrust() async throws {
+        let root = try await makeRoot()
+        let trust = try await makeTLSTrust(signedBy: root)
+        let disabled = MinistryCertificateTrust(preference: false, personalBuild: true)
+        let otherBuild = MinistryCertificateTrust(preference: true, personalBuild: false)
+
+        XCTAssertNil(disabled.credential(for: trust, anchor: root.secCertificate))
+        XCTAssertNil(otherBuild.credential(for: trust, anchor: root.secCertificate))
+        XCTAssertFalse(SecTrustEvaluateWithError(trust, nil))
+    }
+
+    func testCredential_whenAlreadyTrusted_preservesOriginalTrust() async throws {
+        let root = try await makeRoot()
+        let trust = try await makeTLSTrust(signedBy: root)
+        XCTAssertEqual(SecTrustSetAnchorCertificates(trust, [root.secCertificate] as CFArray), errSecSuccess)
+        XCTAssertTrue(SecTrustEvaluateWithError(trust, nil))
+
+        XCTAssertNil(subject.credential(for: trust, anchor: root.secCertificate))
+        XCTAssertTrue(SecTrustEvaluateWithError(trust, nil))
+    }
+
+    private func makeRoot() async throws -> CertificateTestFactory.GeneratedCertificate {
+        let validity = verificationDate.addingTimeInterval(-86_400)...verificationDate.addingTimeInterval(86_400)
+        return try await CertificateTestFactory.makeSelfSigned(commonName: "Test Root", validity: validity)
+    }
+
+    private func makeTLSTrust(
+        signedBy root: CertificateTestFactory.GeneratedCertificate,
+        requestedHost: String? = nil,
+        validity: ClosedRange<Date>? = nil
+    ) async throws -> SecTrust {
+        let currentValidity = verificationDate.addingTimeInterval(-3_600)...verificationDate.addingTimeInterval(3_600)
+        let leaf = try await CertificateTestFactory.makeLeaf(
+            commonName: host,
+            signedBy: root,
+            dnsName: host,
+            validity: validity ?? currentValidity
+        )
+        let trust = try CertificateTestFactory.makeTrust(
+            from: [leaf.secCertificate, root.secCertificate],
+            policy: SecPolicyCreateSSL(true, (requestedHost ?? host) as CFString)
+        )
+        XCTAssertEqual(SecTrustSetVerifyDate(trust, verificationDate as CFDate), errSecSuccess)
+        XCTAssertEqual(SecTrustSetNetworkFetchAllowed(trust, false), errSecSuccess)
+        return trust
+    }
+}

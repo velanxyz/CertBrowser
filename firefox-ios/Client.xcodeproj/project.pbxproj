@@ -2363,6 +2363,10 @@
 		EC43B0CF3011101A0069FF37 /* CertificatesFetcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC43B0CE301110160069FF37 /* CertificatesFetcher.swift */; };
 		EC4F28123011A60C00BAD351 /* CertificateDelegateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC4F28113011A60800BAD351 /* CertificateDelegateTests.swift */; };
 		EC4F28143011A62600BAD351 /* CertificatesHandlerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC4F28133011A61D00BAD351 /* CertificatesHandlerTests.swift */; };
+		C0BACE470100000000000001 /* RussianTrustedRootCA.der in Resources */ = {isa = PBXBuildFile; fileRef = C0BACE470100000000000002 /* RussianTrustedRootCA.der */; };
+		C0BACE470100000000000003 /* MinistryCertificateTrust.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0BACE470100000000000004 /* MinistryCertificateTrust.swift */; };
+		C0BACE470100000000000005 /* MinistryCertificateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0BACE470100000000000006 /* MinistryCertificateView.swift */; };
+		C0BACE470100000000000007 /* MinistryCertificateTrustTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0BACE470100000000000008 /* MinistryCertificateTrustTests.swift */; };
 		EC4F28163011A64900BAD351 /* CertificateTestFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC4F28153011A64400BAD351 /* CertificateTestFactory.swift */; };
 		EC4F28183011A6BF00BAD351 /* CertificatesFetcherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC4F28173011A6B900BAD351 /* CertificatesFetcherTests.swift */; };
 		EC71F4E130190C9300A84FB9 /* GroupedEditBookmarkViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC71F4E030190C8000A84FB9 /* GroupedEditBookmarkViewModel.swift */; };
@@ -12710,6 +12714,10 @@
 		EC43B0CE301110160069FF37 /* CertificatesFetcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CertificatesFetcher.swift; sourceTree = "<group>"; };
 		EC4F28113011A60800BAD351 /* CertificateDelegateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CertificateDelegateTests.swift; sourceTree = "<group>"; };
 		EC4F28133011A61D00BAD351 /* CertificatesHandlerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CertificatesHandlerTests.swift; sourceTree = "<group>"; };
+		C0BACE470100000000000002 /* RussianTrustedRootCA.der */ = {isa = PBXFileReference; lastKnownFileType = file; path = RussianTrustedRootCA.der; sourceTree = "<group>"; };
+		C0BACE470100000000000004 /* MinistryCertificateTrust.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinistryCertificateTrust.swift; sourceTree = "<group>"; };
+		C0BACE470100000000000006 /* MinistryCertificateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinistryCertificateView.swift; sourceTree = "<group>"; };
+		C0BACE470100000000000008 /* MinistryCertificateTrustTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinistryCertificateTrustTests.swift; sourceTree = "<group>"; };
 		EC4F28153011A64400BAD351 /* CertificateTestFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CertificateTestFactory.swift; sourceTree = "<group>"; };
 		EC4F28173011A6B900BAD351 /* CertificatesFetcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CertificatesFetcherTests.swift; sourceTree = "<group>"; };
 		EC71F4E030190C8000A84FB9 /* GroupedEditBookmarkViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupedEditBookmarkViewModel.swift; sourceTree = "<group>"; };
@@ -13331,6 +13339,8 @@
 			isa = PBXGroup;
 			children = (
 				CB1620000000000000000003 /* CertBrowserFeaturePolicy.swift */,
+				C0BACE470100000000000004 /* MinistryCertificateTrust.swift */,
+				C0BACE470100000000000006 /* MinistryCertificateView.swift */,
 			);
 			path = CertBrowser;
 			sourceTree = "<group>";
@@ -16480,6 +16490,7 @@
 			children = (
 				EC4F28173011A6B900BAD351 /* CertificatesFetcherTests.swift */,
 				EC4F28153011A64400BAD351 /* CertificateTestFactory.swift */,
+				C0BACE470100000000000008 /* MinistryCertificateTrustTests.swift */,
 				EC4F28133011A61D00BAD351 /* CertificatesHandlerTests.swift */,
 				EC4F28113011A60800BAD351 /* CertificateDelegateTests.swift */,
 				0AEA29352F518B7100B512EB /* BlockedTrackersLearnMoreViewControllerTests.swift */,
@@ -18694,6 +18705,7 @@
 				D0E17FA7201F847600F1FCB5 /* FxASignIn.js */,
 				EDF2C05B2D6CDB6F00723609 /* AppIcons.xcassets */,
 				F84B21EF1A0910F600AAB793 /* Images.xcassets */,
+				C0BACE470100000000000002 /* RussianTrustedRootCA.der */,
 				D0FCF8041FE4772D004A7995 /* MainFrameAtDocumentEnd.js */,
 				D0FCF8051FE4772D004A7995 /* MainFrameAtDocumentStart.js */,
 				0BA1E02F1B051A07007675AF /* NetError.css */,
@@ -19921,6 +19933,7 @@
 				8AEE62CA2756BA34003207D1 /* TrackingProtectionStats.js in Resources */,
 				0BA1E0301B051A07007675AF /* NetError.css in Resources */,
 				F84B220B1A0910F600AAB793 /* Images.xcassets in Resources */,
+				C0BACE470100000000000001 /* RussianTrustedRootCA.der in Resources */,
 				4336FAD2264B169000A6B076 /* WebcompatAllFramesAtDocumentStart.js in Resources */,
 				8A7F1C3330A1B00100C0FFEE /* ProxyLeakGuardAllFramesAtDocumentStart.js in Resources */,
 				1D91C1802CF11EA500B24960 /* disconnect-block-cookies-social.json in Resources */,
@@ -21318,6 +21331,8 @@
 				AB9A0C012C6CBC9100BFA22A /* TrackingProtectionDetailsViewController.swift in Sources */,
 				8A6E63C92D4948BE0040D355 /* JumpBackInTabConfiguration.swift in Sources */,
 				C8F457A81F1FD75A000CB895 /* BrowserViewController+WebViewDelegates.swift in Sources */,
+				C0BACE470100000000000003 /* MinistryCertificateTrust.swift in Sources */,
+				C0BACE470100000000000005 /* MinistryCertificateView.swift in Sources */,
 				BC8E91DC2E32953C00434FD0 /* AppleIntelligenceUtil.swift in Sources */,
 				964FA97728A2A55C0024BB3B /* ContextualHintPrefsKeysProvider.swift in Sources */,
 				8A1E3BDF28CBA81E003388C4 /* SponsoredContentFilterUtility.swift in Sources */,
@@ -22326,6 +22341,7 @@
 				2173326A29CCF901007F20C7 /* MockUIPanGestureRecognizer.swift in Sources */,
 				635183FB2CF5555C00EDFCE2 /* NativeErrorPageStateTests.swift in Sources */,
 				EC4F28163011A64900BAD351 /* CertificateTestFactory.swift in Sources */,
+				C0BACE470100000000000007 /* MinistryCertificateTrustTests.swift in Sources */,
 				5A9A09D628B01FD500B6F51E /* MockURLBarView.swift in Sources */,
 				0B7FC3D32CAE811F005C5CCE /* DefaultBookmarksSaverTests.swift in Sources */,
 				61A1644A2CE7BE8A001D6058 /* WallpaperMiddlewareTests.swift in Sources */,

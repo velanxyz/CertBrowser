@@ -16,6 +16,7 @@ struct AddressBarState: StateType, Sendable, Equatable {
     var searchTerm: String?
     var hasOnlySecureContent: Bool?
     var isWebsiteMode: Bool
+    var showsMinistryCertificate: Bool
     var safeListedURLImageName: String?
     var isEditing: Bool
     var shouldShowKeyboard: Bool
@@ -89,6 +90,7 @@ struct AddressBarState: StateType, Sendable, Equatable {
          searchTerm: String?,
          hasOnlySecureContent: Bool?,
          isWebsiteMode: Bool,
+         showsMinistryCertificate: Bool = false,
          safeListedURLImageName: String?,
          isEditing: Bool,
          shouldShowKeyboard: Bool,
@@ -107,6 +109,7 @@ struct AddressBarState: StateType, Sendable, Equatable {
         self.searchTerm = searchTerm
         self.hasOnlySecureContent = hasOnlySecureContent
         self.isWebsiteMode = isWebsiteMode
+        self.showsMinistryCertificate = showsMinistryCertificate
         self.safeListedURLImageName = safeListedURLImageName
         self.isEditing = isEditing
         self.shouldShowKeyboard = shouldShowKeyboard
@@ -136,6 +139,8 @@ struct AddressBarState: StateType, Sendable, Equatable {
             return state
                 .copy(hasOnlySecureContent: hasOnlySecureContent)
                 .copy(isWebsiteMode: isWebsiteMode)
+        case .ministryCertificateChanged(let isVerified):
+            return state.copy(showsMinistryCertificate: isVerified)
         case .searchTermDidChange(let isEmpty):
             return handleSearchTermDidChangeAction(state: state, isEmpty: isEmpty)
         case .searchTermDidClear:
@@ -205,6 +210,7 @@ struct AddressBarState: StateType, Sendable, Equatable {
             .copy(searchTerm: nil)
             .copy(hasOnlySecureContent: nil)
             .copy(isWebsiteMode: false)
+            .copy(showsMinistryCertificate: false)
             .copy(safeListedURLImageName: nil)
             .copy(isEditing: false)
             .copy(shouldShowKeyboard: false)
@@ -264,6 +270,7 @@ struct AddressBarState: StateType, Sendable, Equatable {
             .copy(searchTerm: nil)
             .copy(hasOnlySecureContent: toolbarAction.hasOnlySecureContent ?? state.hasOnlySecureContent)
             .copy(isWebsiteMode: toolbarAction.isWebsiteMode ?? state.isWebsiteMode)
+            .copy(showsMinistryCertificate: toolbarAction.showsMinistryCertificate)
             .copy(safeListedURLImageName: toolbarAction.safeListedURLImageName)
             .copy(translationConfiguration: translationConfiguration)
             .copy(isEmptySearch: isEmptySearch)
@@ -385,6 +392,7 @@ struct AddressBarState: StateType, Sendable, Equatable {
             searchTerm: state.searchTerm,
             hasOnlySecureContent: state.hasOnlySecureContent,
             isWebsiteMode: state.isWebsiteMode,
+            showsMinistryCertificate: state.showsMinistryCertificate,
             safeListedURLImageName: state.safeListedURLImageName,
             isEditing: state.isEditing,
             shouldShowKeyboard: state.shouldShowKeyboard,

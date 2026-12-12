@@ -3,6 +3,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
 import Testing
+import Common
 
 import XCTest
 
@@ -80,6 +81,19 @@ final class BrowsingSettingsViewControllerTests: XCTestCase {
         let hasBackgroundAudio = contentSection?.children.contains(where: { $0 is BackgroundAudioSetting }) ?? false
 
         XCTAssertTrue(hasBackgroundAudio)
+    }
+
+    func testGenerateSettings_onlyPersonalBuildOffersMinistryTrust() {
+        let subject = createSubject()
+        let setting = subject.generateSettings()
+            .flatMap { $0.children }
+            .compactMap { $0 as? BoolSetting }
+            .first { $0.prefKey == MinistryCertificateTrust.preferenceKey }
+
+        XCTAssertEqual(setting != nil, AppInfo.isPersonalBuild)
+        if AppInfo.isPersonalBuild {
+            XCTAssertEqual(setting?.getDefaultValue(), true)
+        }
     }
 
     // MARK: - Helper

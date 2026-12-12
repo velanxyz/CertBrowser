@@ -25,6 +25,7 @@ struct ToolbarActionConfiguration: Equatable {
         case reload
         case stopLoading
         case trackingProtection
+        case ministryCertificate
         case locationView
         case googleLens
         case googleLensPhotoLibrary
@@ -67,7 +68,7 @@ struct ToolbarActionConfiguration: Equatable {
         case .back, .forward, .reload, .newTab, .tabs, .readerMode,
              .readerModeWithSummarizer, .summarizer, .translate:
             return true
-        case .home, .search, .menu, .share, .stopLoading, .trackingProtection,
+        case .home, .search, .menu, .share, .stopLoading, .trackingProtection, .ministryCertificate,
              .locationView, .googleLens, .googleLensPhotoLibrary, .googleLensTakePhoto,
              .cancelEdit:
             return false

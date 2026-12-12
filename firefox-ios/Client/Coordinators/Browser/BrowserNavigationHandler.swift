@@ -169,6 +169,9 @@ protocol BrowserNavigationHandler: AnyObject, QRCodeNavigationHandler {
     func showCertificatesFromErrorPage(errorPageURL: URL, originalURL: URL, title: String)
 
     @MainActor
+    func showMinistryCertificate(chain: [Data], url: URL)
+
+    @MainActor
     func openLearnMoreFromNativeErrorPage(url: URL)
 
     @MainActor

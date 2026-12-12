@@ -9,6 +9,7 @@ import PhotosUI
 import SwiftUI
 import UIKit
 import WebKit
+import X509
 import Shared
 import Storage
 import Redux
@@ -1664,6 +1665,30 @@ final class BrowserCoordinator: BaseCoordinator,
         let navController = UINavigationController(rootViewController: certificatesController)
         navController.modalPresentationStyle = .pageSheet
         router.present(navController, animated: true)
+    }
+
+    func showMinistryCertificate(chain: [Data], url: URL) {
+        let certificates = chain.compactMap { try? Certificate(derEncoded: Array($0)) }
+        guard let leaf = certificates.first, certificates.count == chain.count, let host = url.host else { return }
+
+        let theme = themeManager.getCurrentTheme(for: windowUUID)
+        let content = MinistryCertificateView(host: host, leaf: leaf, chain: certificates, theme: theme) { [weak self] in
+            self?.router.dismiss(animated: true)
+        }
+        let controller = UIHostingController(rootView: content)
+        controller.overrideUserInterfaceStyle = theme.type.getInterfaceStyle()
+        controller.modalPresentationStyle = .pageSheet
+        if let sheet = controller.sheetPresentationController {
+            if browserViewController.traitCollection.preferredContentSizeCategory.isAccessibilityCategory {
+                sheet.detents = [.large()]
+            } else if #available(iOS 16.0, *) {
+                sheet.detents = [.custom { context in min(360, context.maximumDetentValue) }, .large()]
+            } else {
+                sheet.detents = [.medium(), .large()]
+            }
+            sheet.prefersGrabberVisible = true
+        }
+        router.present(controller, animated: true)
     }
 
     func openLearnMoreFromNativeErrorPage(url: URL) {
