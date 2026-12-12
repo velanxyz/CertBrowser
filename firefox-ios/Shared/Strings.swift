@@ -10045,7 +10045,8 @@ extension String {
         tableName: "Settings",
         value: "Sites receive your requests. Your search provider receives searches and, if suggestions are on, " +
             "text you type. The browser also downloads search settings, protection lists and translation " +
-            "resources.",
+            "resources. The browser downloads a list of known breaches from Mozilla Monitor and checks " +
+            "saved logins on this device. This request contains no usernames or passwords.",
         comment: "CertBrowser welcome and privacy information")
     public static let CertBrowserContinue = MZLocalizedString(
         key: "CertBrowser.Continue",
