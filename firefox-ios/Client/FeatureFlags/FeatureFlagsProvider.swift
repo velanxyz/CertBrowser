@@ -7,32 +7,41 @@ import Shared
 
 /// Protocol for checking whether a feature is enabled via Nimbus remote config.
 protocol FeatureFlagProviding: Sendable {
+    var policy: CertBrowserFeaturePolicy { get }
     func isEnabled(_ flag: FeatureFlagID) -> Bool
     func setDebugOverride(_ flag: FeatureFlagID, to value: Bool)
+}
+
+extension FeatureFlagProviding {
+    var policy: CertBrowserFeaturePolicy { .firefox }
 }
 
 /// Wraps NimbusFeatureFlagLayer with debug override support for beta/dev builds.
 /// Registered in AppContainer; accessed via `FeatureFlagProviding` protocol.
 final class FeatureFlagsProvider: FeatureFlagProviding, @unchecked Sendable {
     private let prefs: Prefs
+    let policy: CertBrowserFeaturePolicy
     private let backendLayer: NimbusFeatureFlagLayerProviding
 
     init(
         prefs: Prefs,
+        policy: CertBrowserFeaturePolicy = .firefox,
         backendLayer: NimbusFeatureFlagLayerProviding = NimbusManager.shared.featureFlagLayer
     ) {
         self.prefs = prefs
+        self.policy = policy
         self.backendLayer = backendLayer
     }
 
     /// Used for checking the status of a feature flag from the feature flag backend
     func isEnabled(_ flag: FeatureFlagID) -> Bool {
+        guard policy.allows(flag) else { return false }
         return backendLayer.checkNimbusConfigFor(flag, with: prefs)
     }
 
     /// Used specifically for overriding the status of a feature flag from the backend.
     func setDebugOverride(_ flag: FeatureFlagID, to value: Bool) {
-        guard let debugKey = flag.debugKey else { return }
+        guard policy.allows(flag), let debugKey = flag.debugKey else { return }
         prefs.setBool(value, forKey: debugKey)
     }
 }

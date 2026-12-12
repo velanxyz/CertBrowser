@@ -355,6 +355,7 @@ final class SettingsCoordinator: BaseCoordinator,
     }
 
     func pressedRelayMask() {
+        guard featureFlagsProvider.policy.allows(.relayIntegration) else { return }
         let viewController = RelayMaskSettingsViewController(profile: profile,
                                                              windowUUID: windowUUID,
                                                              tabManager: tabManager,
@@ -368,6 +369,7 @@ final class SettingsCoordinator: BaseCoordinator,
     }
 
     func pressedVPN() {
+        guard featureFlagsProvider.policy.allows(.vpnFeature) else { return }
         guard #available(iOS 17.0, *) else { return }
         let viewController = VPNSettingsViewController(windowUUID: windowUUID)
         router.push(viewController)
@@ -407,6 +409,7 @@ final class SettingsCoordinator: BaseCoordinator,
 
     // MARK: GeneralSettingsDelegate
     func pressedAIControls() {
+        guard featureFlagsProvider.policy.allows(.aiKillSwitch) else { return }
         let model = AIControlsModel(prefs: profile.prefs, windowUUID: windowUUID)
 
         let viewController = UIHostingController(
@@ -490,6 +493,7 @@ final class SettingsCoordinator: BaseCoordinator,
     }
 
     func pressedQuickAnswers() {
+        guard featureFlagsProvider.policy.allows(.quickAnswers) else { return }
         let viewController = QuickAnswersSettingsViewController(
             prefs: profile.prefs,
             windowUUID: windowUUID
@@ -498,6 +502,7 @@ final class SettingsCoordinator: BaseCoordinator,
     }
 
     func pressedSummarize() {
+        guard featureFlagsProvider.policy.allows(.hostedSummarizer) else { return }
         let viewController = SummarizeSettingsViewController(
             prefs: profile.prefs,
             windowUUID: windowUUID

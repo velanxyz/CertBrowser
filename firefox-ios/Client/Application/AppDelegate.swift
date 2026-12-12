@@ -134,7 +134,9 @@ class AppDelegate: UIResponder,
         backgroundWorkUtility = BackgroundFetchAndProcessingUtility()
         backgroundWorkUtility?.registerUtility(BackgroundSyncUtility(profile: profile, application: application))
         backgroundWorkUtility?.registerUtility(BackgroundNotificationSurfaceUtility())
-        suggestBackgroundUtility = BackgroundFirefoxSuggestIngestUtility(firefoxSuggest: profile.firefoxSuggest)
+        if featureFlagsProvider.policy.allows(.firefoxSuggestFeature) {
+            suggestBackgroundUtility = BackgroundFirefoxSuggestIngestUtility(firefoxSuggest: profile.firefoxSuggest)
+        }
 
         metricKitWrapper.beginObservingMXPayloads()
 
@@ -348,6 +350,7 @@ class AppDelegate: UIResponder,
     }
 
     private func prefetchMerinoStories() {
+        guard featureFlagsProvider.policy.allowsStories else { return }
         Task(priority: .utility) {
             let merinoManager: MerinoManagerProvider = AppContainer.shared.resolve()
             await merinoManager.prefetchStories()
@@ -355,6 +358,7 @@ class AppDelegate: UIResponder,
     }
 
     private func ingestFirefoxSuggestions(in application: UIApplication) {
+        guard featureFlagsProvider.policy.allows(.firefoxSuggestFeature) else { return }
         /// Start a background task so that the ingest task doesn't get killed
         /// immediately if the app goes to the background before ingest finishes. iOS will kill
         /// our process as soon as we hit background if we don't have a background task running.

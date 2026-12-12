@@ -88,6 +88,7 @@ struct DefaultSummarizerNimbusUtils: FeatureFlaggable, SummarizerNimbusUtils {
     }
 
     func isAppleSummarizerEnabled() -> Bool {
+        guard featureFlagsProvider.policy.allowsAppleSummarizer else { return false }
         // if the language expansion is enabled don't check the en locale cause we support multiple locales
         if isLanguageExpansionEnabled {
             return appleIntelligenceUtil.isAppleIntelligenceAvailable

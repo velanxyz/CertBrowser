@@ -70,6 +70,16 @@ private final class MockCache: CuratedRecommendationsCacheProtocol {
 }
 
 final class MerinoProviderTests: XCTestCase, @unchecked Sendable {
+    func testCertBrowserDoesNotFetchStoriesEvenWhenPreferenceIsOn() async {
+        let fetcher = MockFeedFetcher()
+        let prefs = MockProfilePrefs()
+        prefs.setBool(true, forKey: PrefsKeys.UserFeatureFlagPrefs.ASPocketStories)
+        let provider = MerinoProvider(prefs: prefs, policy: .certBrowser, fetcher: fetcher)
+        let result = try? await provider.fetchContent()
+        XCTAssertNil(result)
+        XCTAssertEqual(fetcher.callCount, 0)
+    }
+
     private let storiesFlag = PrefsKeys.UserFeatureFlagPrefs.ASPocketStories
     private var profile: MockProfile!
 
@@ -370,6 +380,7 @@ final class MerinoProviderTests: XCTestCase, @unchecked Sendable {
         let subject = MerinoProvider(
             withThresholdInHours: thresholdHours,
             prefs: prefs,
+            policy: .firefox,
             cache: cache,
             fetcher: fetcher
         )

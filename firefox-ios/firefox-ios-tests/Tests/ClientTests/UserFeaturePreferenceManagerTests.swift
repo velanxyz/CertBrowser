@@ -44,6 +44,19 @@ final class UserFeaturePreferenceManagerTests: XCTestCase {
     // MARK: - Bool preferences: user overrides
 
     @MainActor
+    func testCertBrowserIgnoresSavedPreferencesForDisabledFeatures() throws {
+        let manager = UserFeaturePreferenceManager(prefs: prefs, policy: .certBrowser, backendLayer: mockLayer)
+        for flag in [FeatureFlagID.hntSponsoredShortcuts, .vpnFeature, .quickAnswers, .googleLens, .firefoxSuggestFeature] {
+            let key = try XCTUnwrap(flag.userPrefsKey)
+            prefs.setBool(true, forKey: key)
+            XCTAssertFalse(manager.getPreferenceFor(flag))
+            manager.setPreferenceFor(flag, to: false)
+            XCTAssertEqual(prefs.boolForKey(key), true)
+        }
+        XCTAssertTrue(mockLayer.checkedFlags.isEmpty)
+    }
+
+    @MainActor
     func testFirefoxSuggest_readsUserPref() {
         let subject = createSubject(prefs: prefs, backendLayer: mockLayer, userInterfaceIdiom: .phone)
 

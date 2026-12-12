@@ -18,6 +18,7 @@ final class MerinoProvider: MerinoStoriesProviding, FeatureFlaggable, @unchecked
     }
 
     private let thresholdInHours: Double
+    private let policy: CertBrowserFeaturePolicy
     private let cache: CuratedRecommendationsCacheProtocol
     private let prefs: Prefs
     private var logger: Logger
@@ -32,11 +33,13 @@ final class MerinoProvider: MerinoStoriesProviding, FeatureFlaggable, @unchecked
     init(
         withThresholdInHours threshold: Double = 1,
         prefs: Prefs,
+        policy: CertBrowserFeaturePolicy = .current,
         cache: CuratedRecommendationsCacheProtocol = CuratedRecommendationCacheUtility(),
         logger: Logger = DefaultLogger.shared,
         fetcher: MerinoFeedFetching? = nil
     ) {
         self.thresholdInHours = threshold
+        self.policy = policy
         self.cache = cache
         self.prefs = prefs
         self.logger = logger
@@ -47,6 +50,7 @@ final class MerinoProvider: MerinoStoriesProviding, FeatureFlaggable, @unchecked
     }
 
     func fetchContent() async throws -> CuratedRecommendationsResponse {
+        guard policy.allowsStories else { throw Error.failure }
         if !AppConstants.isRunningTest && shouldUseMockData {
             return MerinoTestData().getMockDataFeed(
                 Constants.numberOfStoriesToFetchForCaching,

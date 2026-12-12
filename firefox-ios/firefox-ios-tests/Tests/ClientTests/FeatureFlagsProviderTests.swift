@@ -29,6 +29,32 @@ final class FeatureFlagsProviderTests: XCTestCase {
 
     // MARK: - isEnabled with mock layer
 
+    func testCertBrowserDisablesServicesBeforeReadingNimbusOrDebugOverrides() throws {
+        let provider = FeatureFlagsProvider(prefs: prefs, policy: .certBrowser, backendLayer: mockLayer)
+        let flags: Set<FeatureFlagID> = [
+            .vpnFeature, .quickAnswers, .hostedSummarizer, .relayIntegration, .googleLens, .foxDash,
+            .adsClient, .hntSponsoredShortcuts, .firefoxSuggestFeature, .trendingSearches, .microsurvey
+        ]
+        mockLayer.enabledFlags = flags
+        let key = try XCTUnwrap(FeatureFlagID.vpnFeature.debugKey)
+        prefs.setBool(true, forKey: key)
+        for flag in flags {
+            XCTAssertFalse(provider.isEnabled(flag), flag.rawValue)
+        }
+        XCTAssertTrue(mockLayer.checkedFlags.isEmpty)
+        provider.setDebugOverride(.vpnFeature, to: false)
+        XCTAssertEqual(prefs.boolForKey(key), true)
+    }
+
+    func testCertBrowserPreservesUnrelatedFirefoxFeatures() {
+        let provider = FeatureFlagsProvider(prefs: prefs, policy: .certBrowser, backendLayer: mockLayer)
+        mockLayer.enabledFlags = [.adBlocker, .translation, .tabGroups]
+        XCTAssertTrue(provider.isEnabled(.translation))
+        XCTAssertTrue(provider.isEnabled(.adBlocker))
+        XCTAssertTrue(provider.isEnabled(.tabGroups))
+        XCTAssertFalse(provider.isEnabled(.bookmarksSearchFeature))
+    }
+
     func testIsEnabled_layerReturnsTrue_returnsTrue() {
         mockLayer.enabledFlags = [.translation]
 

@@ -685,6 +685,7 @@ open class BrowserProfile: Profile,
     private(set) var serviceSyncCoordinator: RemoteSettingsServiceSyncCoordinator?
 
     lazy var firefoxSuggest: RustFirefoxSuggestProtocol? = {
+        guard !AppInfo.isPersonalBuild else { return nil }
         do {
             let cacheFileURL = try FileManager.default.url(
                 for: .cachesDirectory,

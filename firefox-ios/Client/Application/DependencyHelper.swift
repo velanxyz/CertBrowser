@@ -16,7 +16,7 @@ class DependencyHelper {
         let profile: Profile = appDelegate.profile
         AppContainer.shared.register(service: profile as Profile)
 
-        let featureFlagsProvider = FeatureFlagsProvider(prefs: profile.prefs)
+        let featureFlagsProvider = FeatureFlagsProvider(prefs: profile.prefs, policy: .current)
         AppContainer.shared.register(service: featureFlagsProvider as FeatureFlagProviding)
 
         AppContainer.shared.register(service: appDelegate.searchEnginesManager)
@@ -58,10 +58,10 @@ class DependencyHelper {
 
         AppContainer.shared.register(service: appDelegate.shareTelemetry)
 
-        let userFeaturePreferenceManager = UserFeaturePreferenceManager(prefs: profile.prefs)
+        let userFeaturePreferenceManager = UserFeaturePreferenceManager(prefs: profile.prefs, policy: .current)
         AppContainer.shared.register(service: userFeaturePreferenceManager as UserFeaturePreferring)
 
-        if #available(iOS 17.0, *) {
+        if #available(iOS 17.0, *), featureFlagsProvider.policy.allows(.vpnFeature) {
             let vpnManager = VPNManager(profile: profile, windowManager: windowManager)
             AppContainer.shared.register(service: vpnManager as VPNRunnable)
         }

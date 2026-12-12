@@ -6,7 +6,7 @@ import Foundation
 import Common
 import Shared
 
-final class TopSitesSettingsViewController: SettingsTableViewController, UserFeaturePreferenceProvider {
+final class TopSitesSettingsViewController: SettingsTableViewController, UserFeaturePreferenceProvider, FeatureFlaggable {
     private let logger: Logger
 
     // MARK: - Initializers
@@ -74,7 +74,10 @@ final class TopSitesSettingsViewController: SettingsTableViewController, UserFea
                     }
                 }
             ]
-            let toggleSection = SettingSection(title: nil, children: toggleSettings)
+            let toggleSection = SettingSection(title: nil, children: toggleSettings.filter {
+                $0.prefKey != PrefsKeys.FeatureFlags.SponsoredShortcuts ||
+                    featureFlagsProvider.policy.allows(.hntSponsoredShortcuts)
+            })
             sections.append(toggleSection)
         }
 

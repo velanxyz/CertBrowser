@@ -23,15 +23,18 @@ protocol UserFeaturePreferring: Sendable {
 
 final class UserFeaturePreferenceManager: UserFeaturePreferring, @unchecked Sendable {
     private let prefs: Prefs
+    private let policy: CertBrowserFeaturePolicy
     private let backendLayer: NimbusFeatureFlagLayerProviding
     private let userInterfaceIdiom: UIUserInterfaceIdiom
 
     init(
         prefs: Prefs,
+        policy: CertBrowserFeaturePolicy = .firefox,
         backendLayer: NimbusFeatureFlagLayerProviding = NimbusManager.shared.featureFlagLayer,
         userInterfaceIdiom: UIUserInterfaceIdiom = UIDeviceDetails.userInterfaceIdiom
     ) {
         self.prefs = prefs
+        self.policy = policy
         self.backendLayer = backendLayer
         self.userInterfaceIdiom = userInterfaceIdiom
     }
@@ -39,6 +42,7 @@ final class UserFeaturePreferenceManager: UserFeaturePreferring, @unchecked Send
     // MARK: - Generic bool preferences
 
     func getPreferenceFor(_ flag: FeatureFlagID) -> Bool {
+        guard policy.allows(flag) else { return false }
         guard let key = flag.userPrefsKey else {
             return checkDefaultValue(for: flag)
         }
@@ -60,7 +64,7 @@ final class UserFeaturePreferenceManager: UserFeaturePreferring, @unchecked Send
     }
 
     func setPreferenceFor(_ flag: FeatureFlagID, to value: Bool) {
-        guard let key = flag.userPrefsKey else { return }
+        guard policy.allows(flag), let key = flag.userPrefsKey else { return }
         prefs.setBool(value, forKey: key)
     }
 

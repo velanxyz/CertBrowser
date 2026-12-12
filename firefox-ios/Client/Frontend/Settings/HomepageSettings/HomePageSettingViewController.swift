@@ -17,7 +17,7 @@ final class HomePageSettingViewController: SettingsTableViewController,
     var hasHomePage = false
 
     var isPocketSectionEnabled: Bool {
-        return MerinoProvider.isLocaleSupported(Locale.current.identifier)
+        return featureFlagsProvider.policy.allowsStories && MerinoProvider.isLocaleSupported(Locale.current.identifier)
     }
 
     // MARK: - Initializers

@@ -805,6 +805,7 @@ final class BrowserCoordinator: BaseCoordinator,
     }
 
     func presentVPNSettings() {
+        guard featureFlagsProvider.policy.allows(.vpnFeature) else { return }
         guard #available(iOS 17.0, *) else { return }
         let vpnSettings = VPNSettingsViewController(windowUUID: windowUUID)
         let navigationController = DismissableNavigationViewController(rootViewController: vpnSettings)
@@ -1357,6 +1358,7 @@ final class BrowserCoordinator: BaseCoordinator,
     }
 
     func showQuickAnswers(transitionType: QuickAnswersTransitionType) {
+        guard featureFlagsProvider.policy.allows(.quickAnswers) else { return }
         guard !childCoordinators.contains(where: { $0 is QuickAnswersCoordinator }) else { return }
         switch transitionType {
         case .sourceReveal:
@@ -1415,6 +1417,7 @@ final class BrowserCoordinator: BaseCoordinator,
     }
 
     func showFoxDash() {
+        guard featureFlagsProvider.policy.allows(.foxDash) else { return }
         let foxDash = FoxDashViewController(
             windowUUID: windowUUID,
             bestScoreStore: FoxDashBestScoreStore(prefs: profile.prefs)
@@ -1426,6 +1429,7 @@ final class BrowserCoordinator: BaseCoordinator,
     }
 
     func showGoogleLensPhotoPicker() {
+        guard featureFlagsProvider.policy.allows(.googleLens) else { return }
         guard !childCoordinators.contains(where: { $0 is PhotoPickerCoordinator }) else { return }
         let coordinator = PhotoPickerCoordinator(
             parentCoordinatorDelegate: self,
@@ -1442,6 +1446,7 @@ final class BrowserCoordinator: BaseCoordinator,
     }
 
     func showGoogleLensCamera() {
+        guard featureFlagsProvider.policy.allows(.googleLens) else { return }
         guard !childCoordinators.contains(where: { $0 is CameraCoordinator }) else { return }
         let coordinator = CameraCoordinator(
             parentCoordinatorDelegate: self,

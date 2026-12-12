@@ -52,7 +52,7 @@ final class RelayController: RelayControllerProtocol, Notifiable {
     static let isFeatureEnabled = {
         if AppConstants.isRunningUnitTest { return true }
 #if targetEnvironment(simulator) && MOZ_CHANNEL_developer
-        return true
+        return CertBrowserFeaturePolicy.current.allows(.relayIntegration)
 #else
         return (AppContainer.shared.resolve() as FeatureFlagProviding).isEnabled(.relayIntegration)
 #endif
