@@ -142,6 +142,22 @@ final class SearchViewModelTests: XCTestCase {
         XCTAssertEqual(mockDelegate.didReloadTableViewCount, 1)
     }
 
+    func testDisabledAccountsExcludeCachedRemoteTabs() {
+        let subject = createSubject(supportsFirefoxAccounts: false)
+        let tab = RemoteTab(clientGUID: "1",
+                            URL: URL(string: "https://example.com")!,
+                            title: "Example",
+                            history: [],
+                            lastUsed: 1,
+                            icon: nil)
+        subject.searchQuery = "example.com/"
+        subject.remoteClientTabs = [ClientTabsSearchWrapper(client: remoteClient, tab: tab)]
+        subject.filteredRemoteClientTabs = subject.remoteClientTabs
+        subject.searchRemoteTabs(for: "Example")
+        XCTAssertTrue(subject.filteredRemoteClientTabs.isEmpty)
+        XCTAssertFalse(subject.shouldShowSyncedTabsSuggestions)
+    }
+
     func testSyncedTabsAreFilteredWhenShowSponsoredSuggestionsIsTrue() {
         searchEnginesManager.shouldShowSponsoredSuggestions = true
         let remoteTab1 = RemoteTab(
@@ -549,6 +565,7 @@ final class SearchViewModelTests: XCTestCase {
         isBottomSearchBar: Bool = false,
         mockTrendingClient: TrendingSearchClientProvider = MockTrendingSearchClient(),
         mockRecentSearchProvider: RecentSearchProvider = MockRecentSearchProvider(),
+        supportsFirefoxAccounts: Bool = true,
         file: StaticString = #filePath,
         line: UInt = #line
     ) -> SearchViewModel {
@@ -559,7 +576,8 @@ final class SearchViewModelTests: XCTestCase {
             model: searchEnginesManager,
             tabManager: MockTabManager(),
             trendingSearchClient: mockTrendingClient,
-            recentSearchProvider: mockRecentSearchProvider
+            recentSearchProvider: mockRecentSearchProvider,
+            supportsFirefoxAccounts: supportsFirefoxAccounts
         )
         subject.delegate = mockDelegate
         return subject

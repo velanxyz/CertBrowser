@@ -32,7 +32,8 @@ class SearchViewControllerTest: XCTestCase {
             model: searchEnginesManager,
             tabManager: MockTabManager(),
             trendingSearchClient: MockTrendingSearchClient(),
-            recentSearchProvider: MockRecentSearchProvider()
+            recentSearchProvider: MockRecentSearchProvider(),
+            supportsFirefoxAccounts: true
         )
 
         searchViewController = SearchViewController(

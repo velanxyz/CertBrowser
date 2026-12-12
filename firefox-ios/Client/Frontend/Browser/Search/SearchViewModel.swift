@@ -25,6 +25,7 @@ class SearchViewModel: FeatureFlaggable,
     private var tabManager: TabManager
     private var suggestClient: SearchSuggestClient?
     private let recentSearchProvider: RecentSearchProvider
+    let supportsFirefoxAccounts: Bool
     private let trendingSearchClient: TrendingSearchClientProvider
     private let logger: Logger
 
@@ -127,7 +128,7 @@ class SearchViewModel: FeatureFlaggable,
     }
 
     var shouldShowSyncedTabsSuggestions: Bool {
-        guard AppInfo.supportsFirefoxAccounts, !isZeroSearchState else { return false }
+        guard supportsFirefoxAccounts, !isZeroSearchState else { return false }
         return shouldShowFirefoxSuggestions(
             model.shouldShowSyncedTabsSuggestions
         )
@@ -210,6 +211,7 @@ class SearchViewModel: FeatureFlaggable,
         tabManager: TabManager,
         trendingSearchClient: TrendingSearchClientProvider,
         recentSearchProvider: RecentSearchProvider,
+        supportsFirefoxAccounts: Bool = AppInfo.supportsFirefoxAccounts,
         logger: Logger = DefaultLogger.shared,
         featureConfig: FeatureHolder<Search> = FxNimbus.shared.features.search
     ) {
@@ -220,6 +222,7 @@ class SearchViewModel: FeatureFlaggable,
         self.tabManager = tabManager
         self.trendingSearchClient = trendingSearchClient
         self.recentSearchProvider = recentSearchProvider
+        self.supportsFirefoxAccounts = supportsFirefoxAccounts
         self.logger = logger
         self.searchFeature = featureConfig
         self.searchTelemetry = SearchTelemetry(tabManager: tabManager)
@@ -474,6 +477,7 @@ class SearchViewModel: FeatureFlaggable,
     @MainActor
     func searchRemoteTabs(for searchString: String) {
         filteredRemoteClientTabs.removeAll()
+        guard supportsFirefoxAccounts else { return }
         for remoteClientTab in remoteClientTabs where remoteClientTab.tab.title.lowercased().contains(searchQuery) {
             filteredRemoteClientTabs.append(remoteClientTab)
         }

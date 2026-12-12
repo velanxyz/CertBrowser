@@ -460,7 +460,7 @@ final class SearchViewController: SiteTableViewController,
 
     private func getCachedTabs() {
         // Short circuit if the user is not logged in
-        guard profile.hasSyncableAccount() else { return }
+        guard viewModel.supportsFirefoxAccounts, profile.hasSyncableAccount() else { return }
 
         ensureMainThread {
             // Get cached tabs
