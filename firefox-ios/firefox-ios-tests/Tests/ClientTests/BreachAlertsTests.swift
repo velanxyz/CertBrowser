@@ -36,18 +36,23 @@ let breachedLogin = LoginRecord(
 )
 
 class MockBreachAlertsClient: BreachAlertsClientProtocol {
+    private(set) var etagRequests = 0
+    private(set) var dataRequests = 0
+
     func fetchEtag(
         endpoint: BreachAlertsClient.Endpoint,
         profile: Client.Profile,
         completion: @escaping (String?) -> Void
     ) {
-        completion("33a64df551425fcc55e4d42a148795d9f25f89d4")
+        etagRequests += 1
+        completion(etag ?? "33a64df551425fcc55e4d42a148795d9f25f89d4")
     }
     func fetchData(
         endpoint: BreachAlertsClient.Endpoint,
         profile: Client.Profile,
         completion: @escaping (Maybe<Data>) -> Void
     ) {
+        dataRequests += 1
         guard let mockData = try? JSONEncoder().encode([blockbusterBreach, longBreach, lipsumBreach].self) else {
             completion(Maybe(failure: BreachAlertsError(description: "failed to encode mockRecord")))
             return
@@ -70,6 +75,37 @@ class BreachAlertsTests: XCTestCase {
     override func tearDown() {
         breachAlertsManager = nil
         super.tearDown()
+    }
+
+    func testBreachListUsesDiskCacheForThreeDaysThenChecksForChanges() {
+        let client = MockBreachAlertsClient()
+        let profile = makeProfile()
+        let hour: UInt64 = 60 * 60 * 1000
+        let now: UInt64 = Date.now()
+        client.etag = "original"
+        BreachAlertsManager(client, profile: profile).loadBreaches { _ in }
+        XCTAssertEqual(client.dataRequests, 1)
+        profile.prefs.setString("original", forKey: BreachAlertsClient.etagKey)
+
+        profile.prefs.setTimestamp(now - 71 * hour, forKey: BreachAlertsClient.etagDateKey)
+        let cached = BreachAlertsManager(client, profile: profile)
+        cached.loadBreaches { _ in }
+        XCTAssertEqual(cached.breachRecordForLogin(breachedLogin), blockbusterBreach)
+        XCTAssertEqual(client.etagRequests, 0)
+        XCTAssertEqual(client.dataRequests, 1)
+
+        profile.prefs.setTimestamp(now - 73 * hour, forKey: BreachAlertsClient.etagDateKey)
+        let unchanged = BreachAlertsManager(client, profile: profile)
+        unchanged.loadBreaches { _ in }
+        XCTAssertEqual(unchanged.breachRecordForLogin(breachedLogin), blockbusterBreach)
+        XCTAssertEqual(client.etagRequests, 1)
+        XCTAssertEqual(client.dataRequests, 1)
+
+        profile.prefs.setTimestamp(now - 73 * hour, forKey: BreachAlertsClient.etagDateKey)
+        client.etag = "updated"
+        BreachAlertsManager(client, profile: profile).loadBreaches { _ in }
+        XCTAssertEqual(client.etagRequests, 2)
+        XCTAssertEqual(client.dataRequests, 2)
     }
 
     func testDataRequest() {
