@@ -67,6 +67,8 @@ class TrackingProtectionTests: BaseTestCase {
         waitForTabsButton()
         let bank = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Т-Банк")).firstMatch
         mozWaitForElementToExist(bank)
+        let logo = app.images[AccessibilityIdentifiers.FirefoxHomepage.OtherButtons.logoID]
+        XCTAssertEqual(logo.label, "CertBrowser")
         let home = XCTAttachment(screenshot: app.screenshot())
         home.name = "CertBrowser home"
         home.lifetime = .keepAlways

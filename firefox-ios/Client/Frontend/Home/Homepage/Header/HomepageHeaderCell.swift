@@ -59,11 +59,23 @@ class HomepageHeaderCell: UICollectionViewCell, ReusableCell, ThemeApplicable, F
         imageView.contentMode = .scaleAspectFit
     }
 
-    private lazy var logoTextImage: UIImageView = .build { imageView in
+    private lazy var logoText: UIView = {
+        if AppInfo.isPersonalBuild {
+            let label = UILabel()
+            label.text = AppName.shortName.rawValue
+            label.font = .systemFont(ofSize: 26, weight: .bold)
+            label.adjustsFontSizeToFitWidth = true
+            label.minimumScaleFactor = 0.7
+            return label
+        }
+
+        let imageView = UIImageView()
         imageView.image = UIImage(imageLiteralResourceName: ImageIdentifiers.homeHeaderLogoText)
             .withRenderingMode(.alwaysTemplate)
         imageView.contentMode = .scaleAspectFit
-    }
+        imageView.widthAnchor.constraint(equalToConstant: UX.firefoxTextImageSize.width).isActive = true
+        return imageView
+    }()
 
     private lazy var quickAnswersButton: QuickAnswersEntryPointButton = {
         let button = QuickAnswersEntryPointButton { [weak self] in
@@ -101,7 +113,7 @@ class HomepageHeaderCell: UICollectionViewCell, ReusableCell, ThemeApplicable, F
         contentView.backgroundColor = .clear
 
         logoStackView.addArrangedSubview(logoImage)
-        logoStackView.addArrangedSubview(logoTextImage)
+        logoStackView.addArrangedSubview(logoText)
         logoContainerView.addSubview(logoStackView)
 
         contentView.addSubview(logoContainerView)
@@ -117,8 +129,7 @@ class HomepageHeaderCell: UICollectionViewCell, ReusableCell, ThemeApplicable, F
         NSLayoutConstraint.activate([
             logoImageWidthConstraint,
             logoImageHeightConstraint,
-            logoTextImage.widthAnchor.constraint(equalToConstant: UX.firefoxTextImageSize.width),
-            logoTextImage.heightAnchor.constraint(equalToConstant: UX.firefoxTextImageSize.height),
+            logoText.heightAnchor.constraint(equalToConstant: UX.firefoxTextImageSize.height),
 
             logoContainerView.topAnchor.constraint(equalTo: contentView.topAnchor),
             logoContainerView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
@@ -147,7 +158,7 @@ class HomepageHeaderCell: UICollectionViewCell, ReusableCell, ThemeApplicable, F
         let logoSize = isNovaPrivate ? UX.privateNovaLogoImageSize : UX.firefoxLogoImageSize
         logoImageWidthConstraint.constant = logoSize.width
         logoImageHeightConstraint.constant = logoSize.height
-        logoTextImage.isHidden = isNovaPrivate
+        logoText.isHidden = isNovaPrivate
 
         logoImage.image = isNovaPrivate
             ? UIImage(named: StandardImageIdentifiers.ExtraExtraExtraLarge.privateModeCircleFillMulticolor)
@@ -268,7 +279,9 @@ class HomepageHeaderCell: UICollectionViewCell, ReusableCell, ThemeApplicable, F
     // MARK: - ThemeApplicable
     func applyTheme(theme: Theme) {
         self.theme = theme
-        logoTextImage.tintColor = logoTextColor ?? theme.colors.textPrimary
+        let color = logoTextColor ?? theme.colors.textPrimary
+        logoText.tintColor = color
+        (logoText as? UILabel)?.textColor = color
 
         updateQuickAnswersButton()
     }
