@@ -65,8 +65,11 @@ class TrackingProtectionTests: BaseTestCase {
         add(welcome)
         start.waitAndTap()
         waitForTabsButton()
-        let bank = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Т-Банк")).firstMatch
-        mozWaitForElementToExist(bank)
+        let links = app.descendants(matching: .any)
+        for bank in ["ВТБ", "Т-Банк", "Сбербанк"] {
+            mozWaitForElementToExist(links.matching(NSPredicate(format: "label == %@", "Закреплено: \(bank)")).firstMatch)
+        }
+        let bank = links.matching(NSPredicate(format: "label == %@", "Закреплено: Т-Банк")).firstMatch
         let logo = app.images[AccessibilityIdentifiers.FirefoxHomepage.OtherButtons.logoID]
         XCTAssertEqual(logo.label, "CertBrowser")
         let home = XCTAttachment(screenshot: app.screenshot())
@@ -80,7 +83,7 @@ class TrackingProtectionTests: BaseTestCase {
     func testSberShortcutUsesVerifiedCertificate() {
         app.launch()
         waitForTabsButton()
-        let bank = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Сбер")).firstMatch
+        let bank = app.descendants(matching: .any).matching(NSPredicate(format: "label ENDSWITH %@", "Сбербанк")).firstMatch
         bank.waitAndTap()
         let seal = app.buttons[AccessibilityIdentifiers.Toolbar.ministryCertificateButton]
         mozWaitForElementToExist(seal, timeout: 25)

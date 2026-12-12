@@ -102,6 +102,22 @@ extension BrowserDBSQLite: PinnedSites {
         return database.runQueryConcurrently(sql, args: [], factory: BrowserDBSQLite.historyMetadataColumnFactory)
     }
 
+    public func appendMissingPinnedSites(_ sites: [Site]) -> Success {
+        let sql = """
+            INSERT OR IGNORE INTO pinned_top_sites (url, pinDate, title, domain)
+            SELECT ?, COALESCE((SELECT MIN(pinDate) - 1 FROM pinned_top_sites), ?), ?, ?
+            WHERE NOT EXISTS (SELECT 1 FROM pinned_top_sites WHERE domain = ?)
+            """
+        var commands: [(String, Args?)] = []
+        for site in sites {
+            guard let host = site.url.asURL?.normalizedHost else {
+                return deferMaybe(DatabaseError(description: "Invalid pinned site"))
+            }
+            commands.append((sql, [site.url, Date.now(), site.title, host, host]))
+        }
+        return database.run(commands)
+    }
+
     public func addPinnedTopSite(_ site: Site) -> Success { // needs test
         let now = Date.now()
         guard let host = (site.url as String).asURL?.normalizedHost else {

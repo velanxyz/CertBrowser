@@ -38,9 +38,11 @@ extension TopSitesProvider {
 }
 
 final class TopSitesProviderImplementation: TopSitesProvider, FeatureFlaggable {
-    static let personalBankSites: [(title: String, url: String)] = [
-        ("Т-Банк", "https://www.tbank.ru/auth/login/"),
-        ("Сбер", "https://online.sberbank.ru/")
+    private static let installedPinsKey = "certBrowser.initialBankPins.v1"
+    private static let initialPins = [
+        Site.createBasicSite(url: "https://online.vtb.ru/", title: "ВТБ"),
+        Site.createBasicSite(url: "https://www.tbank.ru/auth/login/", title: "Т-Банк"),
+        Site.createBasicSite(url: "https://online.sberbank.ru/", title: "Сбербанк")
     ]
 
     private let pinnedSiteFetcher: PinnedSites
@@ -90,9 +92,8 @@ final class TopSitesProviderImplementation: TopSitesProvider, FeatureFlaggable {
     }
 
     func defaultTopSites(_ prefs: Prefs) -> [Site] {
-        var suggested = personalBuild ? Self.personalBankSites.map {
-            Site.createSuggestedSite(url: $0.url, title: $0.title, trackingId: 0)
-        } : DefaultSuggestedSites.defaultSites()
+        guard !personalBuild else { return [] }
+        var suggested = DefaultSuggestedSites.defaultSites()
 
         if shouldExcludeFirefoxJpGuide {
             // Remove the Firefox Japanese Guide from the list of default sites
@@ -130,10 +131,25 @@ final class TopSitesProviderImplementation: TopSitesProvider, FeatureFlaggable {
         }
     }
 
+    private func loadPinnedSites() -> Deferred<Maybe<Cursor<Site>>> {
+        guard personalBuild, prefs.boolForKey(Self.installedPinsKey) != true,
+              let store = pinnedSiteFetcher as? BrowserDBSQLite else {
+            return pinnedSiteFetcher.getPinnedTopSites()
+        }
+
+        let removed = prefs.arrayForKey(defaultSuggestedSitesKey) as? [String] ?? []
+        let pins = Self.initialPins.filter { !removed.contains($0.url) }
+        return store.appendMissingPinnedSites(pins).bind { [prefs] result in
+            if result.isSuccess {
+                prefs.setBool(true, forKey: Self.installedPinsKey)
+            }
+            return store.getPinnedTopSites()
+        }
+    }
+
     private func getPinnedSites(group: DispatchGroup) {
         group.enter()
-        pinnedSiteFetcher
-            .getPinnedTopSites()
+        loadPinnedSites()
             .uponQueue(.main) { [weak self] result in
                 MainActor.assumeIsolated {
                     if let sites = result.successValue?.asArray() {

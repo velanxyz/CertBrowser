@@ -53,34 +53,41 @@ class TopSitesHelperTests: XCTestCase {
         return subject
     }
 
-    func testPersonalShortcutKeepsLoginPathAndRespectsRemoval() throws {
-        let subject = createSubject(mockPinnedSites: true, personalBuild: true)
-        let suggested = subject.defaultTopSites(profile.prefs)
-        XCTAssertEqual(suggested.map { $0.tileURL.absoluteString }, [
-            "https://www.tbank.ru/auth/login/", "https://online.sberbank.ru/"
-        ])
-        let bank = try XCTUnwrap(suggested.first)
-        XCTAssertEqual(bank.tileURL.absoluteString, "https://www.tbank.ru/auth/login/")
-        profile.prefs.setObject([bank.url], forKey: subject.defaultSuggestedSitesKey)
-        let relaunched = createSubject(mockPinnedSites: true, personalBuild: true)
-        let remaining = relaunched.defaultTopSites(profile.prefs)
-        XCTAssertEqual(remaining.map(\.url), ["https://online.sberbank.ru/"])
-        profile.prefs.setObject(suggested.map(\.url), forKey: subject.defaultSuggestedSitesKey)
-        XCTAssertTrue(relaunched.defaultTopSites(profile.prefs).isEmpty)
+    @MainActor
+    private func loadPersonalShortcuts() async -> [Site] {
+        let subject = createSubject(mockPinnedSites: false, personalBuild: true)
+        XCTAssertTrue(subject.defaultTopSites(profile.prefs).isEmpty)
+        return await withCheckedContinuation { continuation in
+            subject.getTopSites { [subject] sites in
+                withExtendedLifetime(subject) { continuation.resume(returning: sites ?? []) }
+            }
+        }
     }
 
     @MainActor
-    func testPersonalShortcutKeepsPinnedSiteOnSameHost() {
-        let pinned = Site.createBasicSite(url: "https://www.tbank.ru/", title: "My bank")
-        let subject = createSubject(mockPinnedSites: true, pinnedSites: [pinned], personalBuild: true)
-        let done = expectation(description: "Personal shortcuts")
-        subject.getTopSites { sites in
-            XCTAssertEqual(sites?.count, 2)
-            XCTAssertTrue(sites?.first?.isPinnedSite == true)
-            XCTAssertEqual(sites?.first?.url, "https://www.tbank.ru/")
-            done.fulfill()
+    func testPersonalPinsAreOrdinaryShortcutsAndStayUnpinnedAfterRemoval() async throws {
+        let pins = await loadPersonalShortcuts()
+        XCTAssertEqual(pins.map(\.url), [
+            "https://online.vtb.ru/", "https://www.tbank.ru/auth/login/", "https://online.sberbank.ru/"
+        ])
+        XCTAssertEqual(pins.map(\.title), ["ВТБ", "Т-Банк", "Сбербанк"])
+        XCTAssertTrue(pins.allSatisfy { $0.isPinnedSite && $0.faviconResource == nil })
+        try await profile.pinnedSites.remove(pinnedSite: XCTUnwrap(pins.first))
+        let restored = await loadPersonalShortcuts()
+        XCTAssertEqual(restored.map(\.url), pins.dropFirst().map(\.url))
+    }
+
+    @MainActor
+    func testPersonalPinsPreserveUserChoiceAndRemovedSuggestions() async throws {
+        let existing = Site.createBasicSite(url: "https://www.tbank.ru/", title: "My bank")
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            profile.pinnedSites.addPinnedTopSite(existing) { continuation.resume(with: $0) }
         }
-        waitForExpectations(timeout: 3)
+        let subject = createSubject(mockPinnedSites: false, personalBuild: true)
+        profile.prefs.setObject(["https://online.sberbank.ru/"], forKey: subject.defaultSuggestedSitesKey)
+        let pins = await loadPersonalShortcuts()
+        XCTAssertEqual(pins.map(\.url), [existing.url, "https://online.vtb.ru/"])
+        XCTAssertEqual(pins.first?.title, existing.title)
     }
 
     @MainActor
