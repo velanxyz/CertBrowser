@@ -13,7 +13,7 @@ extension TermsOfUseContentOption {
         case .value1:
             return TermsOfUse.TitleValue1
         case .value2:
-            return String.localizedStringWithFormat(TermsOfUse.TitleValue2, AppName.shortName.rawValue)
+            return String.localizedStringWithFormat(TermsOfUse.TitleValue2, AppName.firefox.rawValue)
         }
     }
 
@@ -36,7 +36,7 @@ enum TermsOfUseLinkType: CaseIterable {
     var localizedText: String {
         switch self {
         case .termsOfUse:
-            return String.localizedStringWithFormat(TermsOfUse.LinkTermsOfUse, AppName.shortName.rawValue)
+            return String.localizedStringWithFormat(TermsOfUse.LinkTermsOfUse, AppName.firefox.rawValue)
         case .privacyNotice:
             return TermsOfUse.LinkPrivacyNotice
         case .learnMore:
@@ -85,7 +85,7 @@ struct TermsOfUseStrings {
     }
 
     var descriptionText: String {
-        return String.localizedStringWithFormat(TermsOfUse.Description, AppName.shortName.rawValue)
+        return String.localizedStringWithFormat(TermsOfUse.Description, AppName.firefox.rawValue)
     }
 
     var reviewAndAcceptText: String {

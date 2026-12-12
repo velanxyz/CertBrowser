@@ -5,6 +5,7 @@
 import XCTest
 @testable import Client
 import Shared
+import Localizations
 
 final class TermsOfUseLinkTypeTests: XCTestCase {
     func testAllCases_ContainsAllLinkTypes() {
@@ -14,6 +15,11 @@ final class TermsOfUseLinkTypeTests: XCTestCase {
         XCTAssertTrue(allCases.contains(.privacyNotice))
         XCTAssertTrue(allCases.contains(.learnMore))
         XCTAssertTrue(allCases.contains(.here))
+    }
+
+    func testTermsLinkNamesTheProductCoveredByMozillaTerms() {
+        let expected = String.localizedStringWithFormat(TermsOfUse.LinkTermsOfUse, "Firefox")
+        XCTAssertEqual(TermsOfUseLinkType.termsOfUse.localizedText, expected)
     }
 
     func testURLs_AreNotNil() {

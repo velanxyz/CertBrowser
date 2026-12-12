@@ -1,5 +1,7 @@
 #include "Fennec.xcconfig"
 
+MOZ_PRODUCT_NAME = CertBrowser
+MOZ_BUNDLE_DISPLAY_NAME = $(MOZ_PRODUCT_NAME)
 MOZ_BUNDLE_ID = io.github.velanxyz.certbrowser
 MOZ_PUBLIC_URL_SCHEME = certbrowser
 MOZ_INTERNAL_URL_SCHEME = certbrowser-internal

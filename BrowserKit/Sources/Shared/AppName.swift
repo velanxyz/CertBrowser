@@ -2,10 +2,14 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import Common
 import UIKit
 
-public enum AppName: String, CustomStringConvertible {
-    case shortName = "Firefox"
+public enum AppName: String, CustomStringConvertible, Sendable {
+    case firefox = "Firefox"
+    case certBrowser = "CertBrowser"
+
+    public static let shortName: AppName = AppInfo.isPersonalBuild ? .certBrowser : .firefox
 
     public var description: String {
         return self.rawValue

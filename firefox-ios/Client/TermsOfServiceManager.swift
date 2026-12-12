@@ -49,7 +49,7 @@ struct TermsOfServiceManager: FeatureFlaggable, Sendable {
     static var brandRefreshTermsOfUseConfiguration: OnboardingKitCardInfoModel {
         let termsOfUseLink = String(
             format: .Onboarding.Modern.BrandRefresh.TermsOfUse.TermsOfUseLink,
-            AppName.shortName.rawValue
+            AppName.firefox.rawValue
         )
         let termsOfUseAgreement = String(
             format: .Onboarding.Modern.BrandRefresh.TermsOfUse.TermsOfUseAgreement,
@@ -58,7 +58,7 @@ struct TermsOfServiceManager: FeatureFlaggable, Sendable {
         let privacyNoticeLink = String.Onboarding.Modern.BrandRefresh.TermsOfUse.PrivacyNoticeLink
         let privacyAgreement = String(
             format: .Onboarding.Modern.BrandRefresh.TermsOfUse.PrivacyNoticeAgreement,
-            AppName.shortName.rawValue,
+            AppName.firefox.rawValue,
             privacyNoticeLink
         )
         let manageLink = String.Onboarding.TermsOfService.ManageLink
