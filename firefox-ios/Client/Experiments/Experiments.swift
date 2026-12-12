@@ -151,6 +151,11 @@ enum Experiments {
     /// The `NimbusApi` object. This is the entry point to do anything with the Nimbus SDK on device.
     /// TODO FXIOS-12602 This global property is not concurrency safe
     nonisolated(unsafe) static var shared: NimbusInterface = {
+        if AppInfo.isPersonalBuild {
+            FxNimbus.shared.initialize(with: { NimbusDisabled.shared })
+            return NimbusDisabled.shared
+        }
+
         let defaults = UserDefaults.standard
         let isFirstRun: Bool = defaults.object(forKey: NIMBUS_IS_FIRST_RUN_KEY) == nil
         if isFirstRun {
@@ -318,7 +323,7 @@ enum Experiments {
 
         // This does its work on another thread, downloading the experiment recipes
         // for the next run. It should be the last thing we do before returning.
-        nimbus.fetchExperiments()
+        if !AppInfo.isPersonalBuild { nimbus.fetchExperiments() }
     }
 
     /// Maps each feature ID to the branch slug the user is enrolled in. Features the user is not enrolled in are

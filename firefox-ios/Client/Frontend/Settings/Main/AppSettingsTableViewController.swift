@@ -217,7 +217,7 @@ class AppSettingsTableViewController: SettingsTableViewController,
     // MARK: Data settings setup
 
     private func setupDataSettings() {
-        guard let profile else { return }
+        guard !AppInfo.isPersonalBuild, let profile else { return }
 
         let studiesSetting = SendDataSetting(
             prefs: profile.prefs,
@@ -490,21 +490,13 @@ class AppSettingsTableViewController: SettingsTableViewController,
             )
         }
 
-        guard let sendTechnicalDataSetting,
-              let sendDailyUsagePingSetting,
-              let studiesToggleSetting,
-              let rolloutsToggleSetting,
-              let sendCrashReportsSetting else {
-            return []
-        }
-
         supportSettings.append(contentsOf: [
             sendTechnicalDataSetting,
             studiesToggleSetting,
             rolloutsToggleSetting,
             sendDailyUsagePingSetting,
             sendCrashReportsSetting
-        ])
+        ].compactMap { $0 })
 
         supportSettings.append(contentsOf: [
             OpenSupportPageSetting(delegate: settingsDelegate,
@@ -576,9 +568,11 @@ class AppSettingsTableViewController: SettingsTableViewController,
         hiddenDebugOptions.append(SimulateVPNConnectionFailureSetting(settings: self))
         hiddenDebugOptions.append(SimulateVPNLocationFallbackSetting(settings: self))
         hiddenDebugOptions.append(DeleteAppAttestKeySetting(settings: self))
-        hiddenDebugOptions.append(InstallationDetailsSetting(settings: self))
-        hiddenDebugOptions.append(ResetInstallationHistorySetting(settings: self))
-        hiddenDebugOptions.append(PrivacyNoticeUpdate(settings: self))
+        if !AppInfo.isPersonalBuild {
+            hiddenDebugOptions.append(InstallationDetailsSetting(settings: self))
+            hiddenDebugOptions.append(ResetInstallationHistorySetting(settings: self))
+            hiddenDebugOptions.append(PrivacyNoticeUpdate(settings: self))
+        }
         if featureFlagsProvider.isEnabled(.multiDayOnboarding) {
             hiddenDebugOptions.append(AdvanceOnboardingDripSetting(settings: self, settingsDelegate: self))
             hiddenDebugOptions.append(ResetOnboardingDripSetting(settings: self, settingsDelegate: self))
@@ -592,6 +586,11 @@ class AppSettingsTableViewController: SettingsTableViewController,
         hiddenDebugOptions.append(MockBreachAlertsSetting(settings: self, settingsDelegate: self))
         #endif
 
+        if AppInfo.isPersonalBuild {
+            hiddenDebugOptions.removeAll {
+                $0 is ExperimentsSettings || $0 is SentryIDSetting || $0 is TermsOfUseTimeout || $0 is ForceCrashSetting
+            }
+        }
         hiddenDebugOptions.append(SafeAreaGuidesSetting(settings: self))
 
         return [SettingSection(title: NSAttributedString(string: "Debug"), children: hiddenDebugOptions)]

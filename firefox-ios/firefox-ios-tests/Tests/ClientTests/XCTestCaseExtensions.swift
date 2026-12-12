@@ -27,7 +27,7 @@ extension XCTestCase {
         TelemetryWrapper.hasTelemetryOverride = true
 
         DependencyHelperMock().bootstrapDependencies()
-        TelemetryWrapper().initGlean(profile, sendUsageData: false)
+        TelemetryWrapper().initGlean(profile, sendUsageData: false, personalBuild: false)
 
         // Due to changes allow certain custom pings to implement their own opt-out
         // independent of Glean, custom pings may need to be registered manually in

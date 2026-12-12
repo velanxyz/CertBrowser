@@ -4,6 +4,7 @@
 
 @testable import Client
 
+import Common
 import Glean
 import XCTest
 
@@ -43,9 +44,9 @@ class TelemetryContextualIdentifierTests: XCTestCase {
     }
 
     @MainActor
-    func testTelemetryWrapper_setsContextId() {
+    func testTelemetryWrapper_respectsBuildWhenCreatingContextId() {
         TelemetryWrapper.shared.setup(profile: makeProfile())
-        XCTAssertNotNil(TelemetryContextualIdentifier.contextId)
+        XCTAssertEqual(TelemetryContextualIdentifier.contextId != nil, !AppInfo.isPersonalBuild)
     }
 
     // MARK: Helper methods

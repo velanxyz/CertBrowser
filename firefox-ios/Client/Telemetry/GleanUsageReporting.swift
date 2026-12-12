@@ -143,12 +143,14 @@ class GleanUsageReportingMetricsService {
     }
 
     func start() {
+        guard !AppInfo.isPersonalBuild else { return }
         lifecycleObserver.gleanUsageReportingApi.setEnabled(true)
         checkAndSetUsageProfileId()
         lifecycleObserver.startObserving()
     }
 
     func stop() {
+        guard !AppInfo.isPersonalBuild else { return }
         lifecycleObserver.gleanUsageReportingApi.setEnabled(false)
         lifecycleObserver.stopObserving()
         lifecycleObserver.gleanUsageReportingApi.requestDataDeletion()

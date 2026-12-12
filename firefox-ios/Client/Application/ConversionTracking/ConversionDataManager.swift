@@ -15,36 +15,36 @@ struct ConversionDataManager: Sendable {
         static let lastCoarseValueByWindow = "com.moz.conversion.lastCoarseValueByWindow"
     }
 
-    private let defaults: UserDefaultsInterface
+    private let defaults: UserDefaultsInterface?
 
-    init(defaults: UserDefaultsInterface = UserDefaults.standard) {
-        self.defaults = defaults
+    init(defaults: UserDefaultsInterface = UserDefaults.standard, personalBuild: Bool = AppInfo.isPersonalBuild) {
+        self.defaults = personalBuild ? nil : defaults
     }
 
     var firstDayAfterInstallTimestamp: Timestamp? {
-        get { defaults.object(forKey: Keys.firstDayAfterInstallTimestamp) as? Timestamp }
+        get { defaults?.object(forKey: Keys.firstDayAfterInstallTimestamp) as? Timestamp }
         set {
             if let newValue {
-                defaults.set(newValue, forKey: Keys.firstDayAfterInstallTimestamp)
+                defaults?.set(newValue, forKey: Keys.firstDayAfterInstallTimestamp)
             } else {
-                defaults.removeObject(forKey: Keys.firstDayAfterInstallTimestamp)
+                defaults?.removeObject(forKey: Keys.firstDayAfterInstallTimestamp)
             }
         }
     }
 
     var activeDayIndices: Set<Int> {
-        get { Set(defaults.array(forKey: Keys.activeDayIndices) as? [Int] ?? []) }
-        set { defaults.set(Array(newValue), forKey: Keys.activeDayIndices) }
+        get { Set(defaults?.array(forKey: Keys.activeDayIndices) as? [Int] ?? []) }
+        set { defaults?.set(Array(newValue), forKey: Keys.activeDayIndices) }
     }
 
     var searchedDayIndices: Set<Int> {
-        get { Set(defaults.array(forKey: Keys.searchedDayIndices) as? [Int] ?? []) }
-        set { defaults.set(Array(newValue), forKey: Keys.searchedDayIndices) }
+        get { Set(defaults?.array(forKey: Keys.searchedDayIndices) as? [Int] ?? []) }
+        set { defaults?.set(Array(newValue), forKey: Keys.searchedDayIndices) }
     }
 
     /// Last coarse value raw value sent, keyed by conversion window raw value
     var lastCoarseValueByWindow: [String: Int] {
-        get { defaults.object(forKey: Keys.lastCoarseValueByWindow) as? [String: Int] ?? [:] }
-        nonmutating set { defaults.set(newValue, forKey: Keys.lastCoarseValueByWindow) }
+        get { defaults?.object(forKey: Keys.lastCoarseValueByWindow) as? [String: Int] ?? [:] }
+        nonmutating set { defaults?.set(newValue, forKey: Keys.lastCoarseValueByWindow) }
     }
 }

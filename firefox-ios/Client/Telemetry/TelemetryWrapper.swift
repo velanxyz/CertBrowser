@@ -100,7 +100,8 @@ class TelemetryWrapper: TelemetryWrapperProtocol,
     }
 
     /// Never follows `prefSendUsageData`: `usage-reporting` is `follows_collection_enabled: false`.
-    func shouldSendDailyUsagePing(prefs: Prefs) -> Bool {
+    func shouldSendDailyUsagePing(prefs: Prefs, personalBuild: Bool = AppInfo.isPersonalBuild) -> Bool {
+        guard !personalBuild else { return false }
         return prefs.boolForKey(AppConstants.prefSendDailyUsagePing) ?? AppConstants.defaultSendDailyUsagePing
     }
 
@@ -108,8 +109,11 @@ class TelemetryWrapper: TelemetryWrapperProtocol,
     func initGlean(
         _ profile: Profile,
         searchEnginesManager: SearchEnginesManager = AppContainer.shared.resolve(),
-        sendUsageData: Bool
+        sendUsageData: Bool,
+        personalBuild: Bool = AppInfo.isPersonalBuild
     ) {
+        guard !personalBuild else { return }
+
         // Record default search engine setting to avoid sending a `null` value.
         // If there's no default search engine, (there's not, at this point), we will
         // send "unavailable" in order not to send `null`, but still differentiate
@@ -770,7 +774,7 @@ extension TelemetryWrapper {
     // swiftlint:disable:next function_body_length
     static func gleanRecordEvent(category: EventCategory, method: EventMethod, object: EventObject, value: EventValue? = nil, extras: [String: Any]? = nil) {
         // Disabled for unit tests so we're not calling telemetry events as a side-effect, see PR #29799
-        guard !AppConstants.isRunningTest || hasTelemetryOverride else { return }
+        guard (!AppInfo.isPersonalBuild && !AppConstants.isRunningTest) || hasTelemetryOverride else { return }
 
         switch (category, method, object, value, extras) {
         // MARK: Bookmarks

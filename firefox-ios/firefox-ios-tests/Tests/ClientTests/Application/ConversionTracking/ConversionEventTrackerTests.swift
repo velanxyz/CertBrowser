@@ -17,7 +17,7 @@ final class ConversionEventTrackerTests: XCTestCase {
     override func setUp() {
         super.setUp()
         userDefaults = MockUserDefaults()
-        dataManager = ConversionDataManager(defaults: userDefaults)
+        dataManager = ConversionDataManager(defaults: userDefaults, personalBuild: false)
         mockUpdater = MockConversionValueUpdater()
     }
 
@@ -41,6 +41,25 @@ final class ConversionEventTrackerTests: XCTestCase {
     }
 
     // MARK: - record
+
+    func testPersonalBuildIgnoresExistingInstallAndDoesNotRecordActivity() {
+        dataManager.firstDayAfterInstallTimestamp = installTimestamp
+        let disabled = ConversionDataManager(defaults: userDefaults, personalBuild: true)
+        let logger = ConversionActivityLogger(dataManager: disabled)
+        let subject = ConversionEventTracker(dataManager: disabled, conversionValueUpdater: mockUpdater)
+
+        logger.recordFirstDayAfterInstallTimestampIfNeeded(now: timestamp(onDay: 1))
+        logger.recordActiveToday(now: installTimestamp)
+        logger.recordSearchedToday(now: installTimestamp)
+        subject.recordActivityEvents(now: installTimestamp)
+        subject.record(.setAsDefault, now: installTimestamp)
+        subject.recordURILoadConversionEvent(now: timestamp(onDay: 1))
+
+        XCTAssertEqual(dataManager.firstDayAfterInstallTimestamp, installTimestamp)
+        XCTAssertTrue(dataManager.activeDayIndices.isEmpty)
+        XCTAssertTrue(dataManager.searchedDayIndices.isEmpty)
+        XCTAssertTrue(mockUpdater.receivedConversionValues.isEmpty)
+    }
 
     func testRecord_isNoOpWhenInstallTimestampMissing() {
         let subject = createSubject()

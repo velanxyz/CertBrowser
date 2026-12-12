@@ -2,12 +2,21 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import Common
 import TestKit
+import class MozillaAppServices.NimbusDisabled
 import XCTest
 import struct MozillaAppServices.EnrolledExperiment
 @testable import Client
 
 final class ExperimentsTests: XCTestCase {
+    func testPersonalBuildUsesDisabledNimbus() throws {
+        try XCTSkipUnless(AppInfo.isPersonalBuild)
+        XCTAssertTrue(Experiments.shared is NimbusDisabled)
+        XCTAssertFalse(Experiments.shared.isFetchEnabled())
+        XCTAssertTrue(Experiments.shared.getActiveExperiments().isEmpty)
+    }
+
     func testFeatureBranches_noActiveExperiments_isEmpty() {
         XCTAssertEqual(Experiments.featureBranches(from: []), [:])
     }

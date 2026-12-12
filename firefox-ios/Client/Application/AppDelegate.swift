@@ -138,7 +138,9 @@ class AppDelegate: UIResponder,
             suggestBackgroundUtility = BackgroundFirefoxSuggestIngestUtility(firefoxSuggest: profile.firefoxSuggest)
         }
 
-        metricKitWrapper.beginObservingMXPayloads()
+        if !AppInfo.isPersonalBuild {
+            metricKitWrapper.beginObservingMXPayloads()
+        }
 
         let topSitesProvider = TopSitesProviderImplementation(
             placesFetcher: profile.places,
@@ -199,21 +201,21 @@ class AppDelegate: UIResponder,
             profile.removeAccount()
         }
 
-        installationTelemetryService.update()
-
         profile.syncManager?.applicationDidBecomeActive()
         webServerUtil?.setUpWebServer()
         dispatchVPNAction(.appDidBecomeActive)
 
-        // Process any pending app extension telemetry events (e.g., from Share Extension)
-        TelemetryWrapper.shared.processPendingAppExtensionTelemetry(profile: profile)
+        if !AppInfo.isPersonalBuild {
+            installationTelemetryService.update()
+            // Process any pending app extension telemetry events (e.g., from Share Extension)
+            TelemetryWrapper.shared.processPendingAppExtensionTelemetry(profile: profile)
 
-        TelemetryWrapper.recordEvent(category: .action, method: .foreground, object: .app)
+            TelemetryWrapper.recordEvent(category: .action, method: .foreground, object: .app)
+            ConversionActivityLogger().recordActiveToday()
+            ConversionEventTracker().recordActivityEvents()
+        }
 
         refreshVPNUsageIfResetDue()
-
-        ConversionActivityLogger().recordActiveToday()
-        ConversionEventTracker().recordActivityEvents()
 
         // update top sites widget
         updateTopSitesWidget()

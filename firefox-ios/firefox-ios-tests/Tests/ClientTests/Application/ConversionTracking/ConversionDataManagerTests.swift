@@ -89,6 +89,6 @@ final class ConversionDataManagerTests: XCTestCase {
     // MARK: - Helper
 
     private func createSubject() -> ConversionDataManager {
-        return ConversionDataManager(defaults: userDefaults)
+        return ConversionDataManager(defaults: userDefaults, personalBuild: false)
     }
 }

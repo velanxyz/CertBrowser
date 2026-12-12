@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import Common
 import XCTest
 @testable import Client
 
@@ -88,6 +89,22 @@ final class GleanLifecycleObserverTests: XCTestCase {
         mockGleanUsageReportingApi = nil
         gleanLifecycleObserver = nil
         super.tearDown()
+    }
+
+    @MainActor
+    func testPersonalBuildNeverStartsUsageOrRequestsDeletion() throws {
+        try XCTSkipUnless(AppInfo.isPersonalBuild)
+        DependencyHelperMock().bootstrapDependencies()
+        defer { DependencyHelperMock().reset() }
+        let service = GleanUsageReportingMetricsService(profile: makeProfile(), lifecycleObserver: gleanLifecycleObserver)
+        service.start()
+        notificationCenter.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+        notificationCenter.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+        service.stop()
+
+        XCTAssertFalse(mockGleanUsageReportingApi.setEnabledCalled)
+        XCTAssertFalse(mockGleanUsageReportingApi.submitPingCalled)
+        XCTAssertFalse(mockGleanUsageReportingApi.requestDataDeletionCalled)
     }
 
     func testSetEnabled() {

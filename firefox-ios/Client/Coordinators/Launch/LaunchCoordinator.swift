@@ -111,6 +111,10 @@ final class LaunchCoordinator: BaseCoordinator,
             },
             onComplete: { [weak self] in
                 guard let self = self else { return }
+                guard !AppInfo.isPersonalBuild else {
+                    self.parentCoordinator?.didFinishTermsOfService(from: self)
+                    return
+                }
                 let acceptedDate = Date()
                 manager.setAccepted(acceptedDate: acceptedDate)
                 TermsOfServiceTelemetry().termsOfServiceAcceptButtonTapped(acceptedDate: acceptedDate)

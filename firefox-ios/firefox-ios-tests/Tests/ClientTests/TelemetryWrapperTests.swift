@@ -123,7 +123,7 @@ class TelemetryWrapperTests: XCTestCase {
 
     @MainActor
     func test_backgroundWallpaperMetric_defaultBackgroundIsNotSent() {
-        TelemetryWrapper.shared.setup(profile: profile)
+        TelemetryWrapper.shared.initGlean(profile, sendUsageData: false, personalBuild: false)
 
         let defaultWallpaper = Wallpaper(id: "fxDefault",
                                          textColor: nil,
@@ -142,7 +142,7 @@ class TelemetryWrapperTests: XCTestCase {
 
     @MainActor
     func test_backgroundWallpaperMetric_themedWallpaperIsSent() {
-        TelemetryWrapper.shared.setup(profile: profile)
+        TelemetryWrapper.shared.initGlean(profile, sendUsageData: false, personalBuild: false)
 
         let themedWallpaper = Wallpaper(id: "amethyst",
                                         textColor: nil,
@@ -728,7 +728,7 @@ class TelemetryWrapperTests: XCTestCase {
 
     // MARK: - Nimbus Calls
 
-    func test_appForeground_NimbusIsCalled() throws {
+    func test_appForeground_NimbusRecordingRespectsBuild() throws {
         XCTAssertFalse(
             try Experiments.createJexlHelper()!.evalJexl(
                 expression: "'app_cycle.foreground'|eventSum('Days', 1, 0) > 0"
@@ -741,14 +741,15 @@ class TelemetryWrapperTests: XCTestCase {
             value: nil
         )
         Experiments.shared.waitForDbQueue()
-        XCTAssertTrue(
+        XCTAssertEqual(
+            !AppInfo.isPersonalBuild,
             try Experiments.createJexlHelper()!.evalJexl(
                 expression: "'app_cycle.foreground'|eventSum('Days', 1, 0) > 0"
             )
         )
     }
 
-    func test_syncLogin_NimbusIsCalled() {
+    func test_syncLogin_NimbusRecordingRespectsBuild() {
         XCTAssertFalse(
             try Experiments.createJexlHelper()!.evalJexl(
                 expression: "'sync.login_completed_view'|eventSum('Days', 1, 0) > 0"
@@ -761,7 +762,8 @@ class TelemetryWrapperTests: XCTestCase {
             value: nil
         )
         Experiments.shared.waitForDbQueue()
-        XCTAssertTrue(
+        XCTAssertEqual(
+            !AppInfo.isPersonalBuild,
             try Experiments.createJexlHelper()!.evalJexl(
                 expression: "'sync.login_completed_view'|eventSum('Days', 1, 0) > 0"
             )
@@ -861,11 +863,19 @@ class TelemetryWrapperTests: XCTestCase {
 
     // MARK: - Daily usage ping
 
+    func testPersonalBuildSuppressesDailyUsageEvenWithPreviousOptIn() {
+        let prefs = MockProfilePrefs()
+        let subject = TelemetryWrapper()
+        XCTAssertFalse(subject.shouldSendDailyUsagePing(prefs: prefs, personalBuild: true))
+        prefs.setBool(true, forKey: AppConstants.prefSendDailyUsagePing)
+        XCTAssertFalse(subject.shouldSendDailyUsagePing(prefs: prefs, personalBuild: true))
+    }
+
     func testShouldSendDailyUsagePing_whenTechnicalDataIsOptedOut_staysEnabled() {
         let prefs = MockProfilePrefs()
         prefs.setBool(false, forKey: AppConstants.prefSendUsageData)
 
-        let result = TelemetryWrapper().shouldSendDailyUsagePing(prefs: prefs)
+        let result = TelemetryWrapper().shouldSendDailyUsagePing(prefs: prefs, personalBuild: false)
 
         XCTAssertTrue(result, "Opting out of technical data must not disable the daily usage ping")
     }
@@ -873,7 +883,7 @@ class TelemetryWrapperTests: XCTestCase {
     func testShouldSendDailyUsagePing_whenUnset_defaultsToEnabled() {
         let prefs = MockProfilePrefs()
 
-        let result = TelemetryWrapper().shouldSendDailyUsagePing(prefs: prefs)
+        let result = TelemetryWrapper().shouldSendDailyUsagePing(prefs: prefs, personalBuild: false)
 
         XCTAssertEqual(result, AppConstants.defaultSendDailyUsagePing)
         XCTAssertNil(prefs.boolForKey(AppConstants.prefSendDailyUsagePing), "Reading must not write a default")
@@ -883,7 +893,7 @@ class TelemetryWrapperTests: XCTestCase {
         let prefs = MockProfilePrefs()
         prefs.setBool(false, forKey: AppConstants.prefSendDailyUsagePing)
 
-        let result = TelemetryWrapper().shouldSendDailyUsagePing(prefs: prefs)
+        let result = TelemetryWrapper().shouldSendDailyUsagePing(prefs: prefs, personalBuild: false)
 
         XCTAssertFalse(result)
     }

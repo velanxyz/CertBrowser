@@ -112,7 +112,7 @@ class AppSettingsTableViewControllerTests: XCTestCase {
 
         XCTAssertEqual(delegate.didFinishShowingSettingsCalled, 1)
         XCTAssertEqual(applicationHelper.lastOpenURL,
-                       URL(string: "fennec://deep-link?url=/action/show-intro-onboarding")!)
+                       URL(string: URL.mozInternalScheme + "://deep-link?url=/action/show-intro-onboarding")!)
     }
 
     func testShowExperiments_openExperiments() {
@@ -131,6 +131,14 @@ class AppSettingsTableViewControllerTests: XCTestCase {
         // duration, or else they will deallocate before the following assertion checks.
         XCTAssertNotNil(subject.settingsDelegate)
         XCTAssertNotNil(subject.parentCoordinator)
+    }
+
+    func testDataCollectionSettingsRespectBuildAndKeepSupport() {
+        let subject = createSubject()
+        let settings = subject.generateSettings().flatMap { $0.children }
+
+        XCTAssertTrue(settings.contains { $0 is OpenSupportPageSetting })
+        XCTAssertEqual(settings.filter { $0 is SendDataSetting }.count, AppInfo.isPersonalBuild ? 0 : 5)
     }
 
     func testGenerateSettings_whenRetainedBySubject_subjectDeallocates() {

@@ -16,7 +16,8 @@ enum CertBrowserFeaturePolicy: Sendable {
     func allows(_ flag: FeatureFlagID) -> Bool {
         guard self == .certBrowser else { return true }
         switch flag {
-        case .vpnFeature, .vpnLeakGuardToast, .vpnOnboardingSheet, .relayIntegration,
+        case .tosFeature, .touFeature, .touNotificationRedesign, .checkForReinstalls,
+             .vpnFeature, .vpnLeakGuardToast, .vpnOnboardingSheet, .relayIntegration,
              .quickAnswers, .quickAnswersOptInRedesign, .quickAnswersFollowUp, .quickAnswersReturnToAnswer,
              .aiKillSwitch, .hostedSummarizer, .hostedSummarizerShakeGesture, .hostedSummarizerToolbarEntrypoint,
              .summarizerAppAttestAuth, .summarizerLanguageExpansion, .summarizerPermissiveGuardrails,

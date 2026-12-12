@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import Common
 import Shared
 import XCTest
 
@@ -27,30 +28,43 @@ final class AppLaunchUtilTests: XCTestCase {
 
     // MARK: Telemetry contextual identifier setup
 
-    func testGivenTosEnabled_WhenTosAccepted_ThenContextIdIsSet() {
+    func testGivenTosEnabled_WhenTosAccepted_ThenContextIdRespectsBuild() {
         profile.prefs.setInt(1, forKey: PrefsKeys.TermsOfServiceAccepted)
         setupNimbusToSForTesting(isEnabled: true)
         let subject = createSubject()
         subject.setUpPreLaunchDependencies()
 
-        XCTAssertNotNil(TelemetryContextualIdentifier.contextId)
+        XCTAssertEqual(TelemetryContextualIdentifier.contextId != nil, !AppInfo.isPersonalBuild)
     }
 
-    func testGivenTosEnabled_WhenTosNotAccepted_ThenContextIdIsSet() {
+    func testGivenTosEnabled_WhenTosNotAccepted_ThenContextIdRespectsBuild() {
         profile.prefs.setInt(0, forKey: PrefsKeys.TermsOfServiceAccepted)
         setupNimbusToSForTesting(isEnabled: true)
         let subject = createSubject()
         subject.setUpPreLaunchDependencies()
 
-        XCTAssertNotNil(TelemetryContextualIdentifier.contextId)
+        XCTAssertEqual(TelemetryContextualIdentifier.contextId != nil, !AppInfo.isPersonalBuild)
     }
 
-    func testGivenTosDisabled_ThenContextIdIsSet() {
+    func testGivenTosDisabled_ThenContextIdRespectsBuild() {
         setupNimbusToSForTesting(isEnabled: false)
         let subject = createSubject()
         subject.setUpPreLaunchDependencies()
 
-        XCTAssertNotNil(TelemetryContextualIdentifier.contextId)
+        XCTAssertEqual(TelemetryContextualIdentifier.contextId != nil, !AppInfo.isPersonalBuild)
+    }
+
+    func testPersonalBuildClearsPreviousContextIdDespiteStoredConsent() throws {
+        try XCTSkipUnless(AppInfo.isPersonalBuild)
+        profile.prefs.setBool(true, forKey: PrefsKeys.TermsOfUseAccepted)
+        profile.prefs.setBool(true, forKey: AppConstants.prefSendUsageData)
+        profile.prefs.setBool(true, forKey: AppConstants.prefSendDailyUsagePing)
+        TelemetryContextualIdentifier.contextId = UUID().uuidString
+
+        createSubject().setUpPreLaunchDependencies()
+
+        XCTAssertNil(TelemetryContextualIdentifier.contextId)
+        XCTAssertFalse(TelemetryWrapper().shouldSendDailyUsagePing(prefs: profile.prefs))
     }
 
     // MARK: Helper methods

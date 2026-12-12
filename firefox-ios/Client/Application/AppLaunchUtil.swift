@@ -61,8 +61,10 @@ final class AppLaunchUtil: FeatureFlaggable, Sendable {
         // In particular this must run before telemetry setup.
         MozillaAppServices.initialize()
 
-        logger.setup(sendCrashReports: sendCrashReports && canInitializeTelemetry)
-        if canInitializeTelemetry {
+        logger.setup(sendCrashReports: !AppInfo.isPersonalBuild && sendCrashReports && canInitializeTelemetry)
+        if AppInfo.isPersonalBuild {
+            TelemetryContextualIdentifier.clearUserDefaults()
+        } else if canInitializeTelemetry {
             TelemetryWrapper.shared.setup(profile: profile)
             installationTelemetryService.update()
             TelemetryWrapper.shared.recordStartUpTelemetry()
@@ -78,18 +80,20 @@ final class AppLaunchUtil: FeatureFlaggable, Sendable {
 
         setMenuItems()
 
-        // Active days and conversion events are recorded when the app becomes active
-        ConversionActivityLogger().recordFirstDayAfterInstallTimestampIfNeeded()
+        if !AppInfo.isPersonalBuild {
+            // Active days and conversion events are recorded when the app becomes active
+            ConversionActivityLogger().recordFirstDayAfterInstallTimestampIfNeeded()
 
-        /// Migrate TermsOfService prefs to TermsOfUse prefs
-        /// before Nimbus is initialized (should be available for experiments)
-        /// and backfill accept date/version if needed - after telemetry set up
-        TermsOfUseMigration(prefs: profile.prefs).migrateTermsOfService()
+            /// Migrate TermsOfService prefs to TermsOfUse prefs
+            /// before Nimbus is initialized (should be available for experiments)
+            /// and backfill accept date/version if needed - after telemetry set up
+            TermsOfUseMigration(prefs: profile.prefs).migrateTermsOfService()
 
-        // Enable cache_not_ready_for_feature metric (disabled by default in application-services)
-        Glean.shared.applyServerKnobsConfig(
-            "{\"metrics_enabled\":{\"nimbus_health.cache_not_ready_for_feature\":true}}"
-        )
+            // Enable cache_not_ready_for_feature metric (disabled by default in application-services)
+            Glean.shared.applyServerKnobsConfig(
+                "{\"metrics_enabled\":{\"nimbus_health.cache_not_ready_for_feature\":true}}"
+            )
+        }
 
         // Start initializing the Nimbus SDK. This should be done after Glean
         // has been started.

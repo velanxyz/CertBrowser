@@ -32,7 +32,8 @@ final class FeatureFlagsProviderTests: XCTestCase {
     func testCertBrowserDisablesServicesBeforeReadingNimbusOrDebugOverrides() throws {
         let provider = FeatureFlagsProvider(prefs: prefs, policy: .certBrowser, backendLayer: mockLayer)
         let flags: Set<FeatureFlagID> = [
-            .vpnFeature, .quickAnswers, .hostedSummarizer, .relayIntegration, .googleLens, .foxDash,
+            .vpnFeature, .tosFeature, .touFeature, .touNotificationRedesign, .checkForReinstalls,
+            .quickAnswers, .hostedSummarizer, .relayIntegration, .googleLens, .foxDash,
             .adsClient, .hntSponsoredShortcuts, .firefoxSuggestFeature, .trendingSearches, .microsurvey
         ]
         mockLayer.enabledFlags = flags

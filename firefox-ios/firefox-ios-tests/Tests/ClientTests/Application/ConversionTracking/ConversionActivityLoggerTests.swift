@@ -17,7 +17,7 @@ final class ConversionActivityLoggerTests: XCTestCase {
     override func setUp() async throws {
         try await super.setUp()
         userDefaults = MockUserDefaults()
-        dataManager = ConversionDataManager(defaults: userDefaults)
+        dataManager = ConversionDataManager(defaults: userDefaults, personalBuild: false)
     }
 
     override func tearDown() async throws {
