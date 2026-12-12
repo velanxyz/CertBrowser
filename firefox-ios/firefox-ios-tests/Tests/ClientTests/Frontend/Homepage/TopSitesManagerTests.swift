@@ -76,6 +76,12 @@ final class TopSitesManagerTests: XCTestCase {
 
     // MARK: Sponsored Top Site
 
+    func testDisabledAdsProviderReturnsNoSitesEvenWhenPreferencesAllowThem() async throws {
+        let subject = try createSubject(unifiedAdsProvider: nil)
+        let sites = await subject.fetchSponsoredSites()
+        XCTAssertTrue(sites.isEmpty)
+    }
+
     func test_fetchSponsoredSites_forUnifiedAds_withSuccessData_returnSponsoredSites() async throws {
         let subject = try createSubject(
             unifiedAdsProvider: MockUnifiedAdsProvider(
@@ -415,7 +421,7 @@ final class TopSitesManagerTests: XCTestCase {
     private func createSubject(
         injectedProfile: Profile? = nil,
         googleTopSiteManager: GoogleTopSiteManagerProvider = MockGoogleTopSiteManager(mockSiteData: nil),
-        unifiedAdsProvider: UnifiedAdsProviderInterface = MockUnifiedAdsProvider(
+        unifiedAdsProvider: UnifiedAdsProviderInterface? = MockUnifiedAdsProvider(
             result: .success(MockSponsoredTileData.defaultSuccessData)
         ),
         topSiteHistoryManager: TopSiteHistoryManagerProvider = MockTopSiteHistoryManager(sites: []),

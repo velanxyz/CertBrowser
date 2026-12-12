@@ -50,7 +50,7 @@ final class TopSitesManager: TopSitesManagerInterface, UserFeaturePreferenceProv
     private let googleTopSiteManager: GoogleTopSiteManagerProvider
     private let topSiteHistoryManager: TopSiteHistoryManagerProvider
     private let searchEnginesManager: SearchEnginesManagerProvider
-    private let unifiedAdsProvider: UnifiedAdsProviderInterface
+    private let unifiedAdsProvider: UnifiedAdsProviderInterface?
     private let notification: NotificationProtocol
     private let sponsoredTilesFetchTimeoutNanoseconds: UInt64
 
@@ -60,7 +60,8 @@ final class TopSitesManager: TopSitesManagerInterface, UserFeaturePreferenceProv
 
     init(
         profile: Profile,
-        unifiedAdsProvider: UnifiedAdsProviderInterface = UnifiedAdsProvider(),
+        unifiedAdsProvider: UnifiedAdsProviderInterface? = CertBrowserFeaturePolicy.current.allows(.adsClient)
+            ? UnifiedAdsProvider() : nil,
         googleTopSiteManager: GoogleTopSiteManagerProvider,
         topSiteHistoryManager: TopSiteHistoryManagerProvider,
         searchEnginesManager: SearchEnginesManagerProvider,
@@ -122,11 +123,11 @@ final class TopSitesManager: TopSitesManagerInterface, UserFeaturePreferenceProv
 
     // MARK: Sponsored tiles (Unified Tiles)
     func fetchSponsoredSites() async -> [Site] {
-        guard shouldLoadSponsoredTiles else { return [] }
-        return await fetchSponsoredSitesWithTimeout()
+        guard shouldLoadSponsoredTiles, let unifiedAdsProvider else { return [] }
+        return await fetchSponsoredSitesWithTimeout(using: unifiedAdsProvider)
     }
 
-    private func fetchSponsoredSitesWithTimeout() async -> [Site] {
+    private func fetchSponsoredSitesWithTimeout(using unifiedAdsProvider: UnifiedAdsProviderInterface) async -> [Site] {
         await withCheckedContinuation { continuation in
             let fetchState = SponsoredTilesFetchState()
             let timeoutTask = startSponsoredTilesTimeout(

@@ -13,7 +13,7 @@ final class TopSitesMiddleware {
     private let topSitesManager: TopSitesManagerInterface
     private let homepageTelemetry: HomepageTelemetry
     private let bookmarksTelemetry: BookmarksTelemetry
-    private let unifiedAdsTelemetry: UnifiedAdsCallbackTelemetry
+    private let unifiedAdsTelemetry: UnifiedAdsCallbackTelemetry?
     private let featureFlagsProvider: FeatureFlagProviding
     private let logger: Logger
     private let profile: Profile
@@ -24,7 +24,8 @@ final class TopSitesMiddleware {
         topSitesManager: TopSitesManagerInterface? = nil,
         homepageTelemetry: HomepageTelemetry = HomepageTelemetry(),
         bookmarksTelemetry: BookmarksTelemetry = BookmarksTelemetry(),
-        unifiedAdsTelemetry: UnifiedAdsCallbackTelemetry = DefaultUnifiedAdsCallbackTelemetry(),
+        unifiedAdsTelemetry: UnifiedAdsCallbackTelemetry? = CertBrowserFeaturePolicy.current.allows(.adsClient)
+            ? DefaultUnifiedAdsCallbackTelemetry() : nil,
         featureFlagsProvider: FeatureFlagProviding = AppContainer.shared.resolve(),
         searchEnginesManager: SearchEnginesManager = AppContainer.shared.resolve(),
         logger: Logger = DefaultLogger.shared
@@ -188,7 +189,7 @@ final class TopSitesMiddleware {
         }
 
         guard telemetryMetadata.topSiteConfiguration.site.isSponsoredSite else { return }
-        unifiedAdsTelemetry.sendImpressionTelemetry(
+        unifiedAdsTelemetry?.sendImpressionTelemetry(
             tileSite: telemetryMetadata.topSiteConfiguration.site,
             position: telemetryMetadata.position
         )
@@ -196,7 +197,7 @@ final class TopSitesMiddleware {
 
     private func sendSponsoredTappedTracking(with topSiteConfig: TopSiteConfiguration, and position: Int) {
         guard topSiteConfig.site.isSponsoredSite else { return }
-        unifiedAdsTelemetry.sendClickTelemetry(tileSite: topSiteConfig.site, position: position)
+        unifiedAdsTelemetry?.sendClickTelemetry(tileSite: topSiteConfig.site, position: position)
     }
 
     private func sendOpenInPrivateTelemetry(for action: Action) {
