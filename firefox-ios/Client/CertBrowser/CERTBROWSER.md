@@ -15,7 +15,7 @@
 |---|---|
 | Название | CertBrowser. В личной сборке имя задано для iOS и текстов с подстановкой названия приложения. Иконка пока исходная. |
 | Интерфейс | Сохраняем главную страницу, вкладки, адресную строку, меню и темы Firefox. Шапка главной страницы показывает название CertBrowser рядом с исходной иконкой. Приветствие и уведомление о конфиденциальности используют [локальный экран](CertBrowserInfo.swift). В разделе «О приложении» оставлены версия и лицензии. |
-| Тексты | Заменяем Firefox там, где так называется само приложение. Сохраняем имена сторонних продуктов, авторство и лицензии. Для собственных экранов есть русский и английский тексты. Внешняя справка остаётся справкой Mozilla. |
+| Тексты | Заменяем Firefox там, где так называется само приложение. Сохраняем имена сторонних продуктов, авторство и лицензии. Для собственных экранов есть русский и английский тексты. В личной сборке [скрипт](permission-prompts.py) подставляет имя из приложения в системные запросы разрешений перед подписью. Исходные переводы Mozilla не меняются. Внешняя справка остаётся справкой Mozilla. |
 | Поиск | Google по умолчанию, если он входит в список региона и у профиля нет сохранённого порядка. Сохраняем стандартный выбор поисковиков и выбор пользователя после обновления. |
 | Языки | Пока оставляем все локализации. Избегаем ручной правки каждого перевода. |
 | Личные данные | Сохраняем локальный менеджер паролей, автозаполнение, карты и адреса. Отключаем вход в аккаунт Mozilla и облачную синхронизацию. |
@@ -23,7 +23,7 @@
 
 ### Стартовые ярлыки
 
-[TopSitesProvider](../../Providers/TopSitesProvider.swift) предлагает [вход в Т-Банк](https://www.tbank.ru/auth/login/) вместо региональной подборки сайтов. Для ярлыка используем локальный символ банка, чтобы не запрашивать иконку сайта при открытии главной страницы. На симуляторе вход открылся на `id.tbank.ru`. Для следующих сайтов сначала проверяем официальный адрес, перенаправления и работу с включённым и выключенным доверием.
+[TopSitesProvider](../../Providers/TopSitesProvider.swift) предлагает [Т-Банк](https://www.tbank.ru/auth/login/) и [Сбер](https://online.sberbank.ru/) вместо региональной подборки сайтов. Оба ярлыка используют локальный символ банка. На симуляторе страницы входа открылись на `id.tbank.ru` и `online.sberbank.ru`. Адрес Сбера указан в [справке банка](https://www.sberbank.ru/retail/ru/person/help/dist_services_faq/1602). Для следующих сайтов сначала проверяем официальный адрес, перенаправления и работу с включённым и выключенным доверием.
 
 Закреплённые сайты имеют приоритет. Удалённый ярлык исключается из списка предложенных сайтов. Сайт может появиться в истории посещений. Ярлыки не влияют на доверие к сертификатам.
 
@@ -48,10 +48,20 @@
 | VPN, Quick Answers, пересказ, Relay, Google Lens, FoxDash | [Политика функций](CertBrowserFeaturePolicy.swift) проверяется до чтения флагов и сохранённых предпочтений. Отдельно ограничены прямые пути запуска. |
 | Firefox Suggest, популярные запросы, спонсорские ярлыки, рекомендованные статьи, опросы | Отключены в личной сборке. Подсказки выбранного поисковика, история и закладки остаются. |
 | Удалённые эксперименты | [Experiments](../Experiments/Experiments.swift) использует NimbusDisabled с локальными значениями. |
-| Mozilla Account и Sync | [AppLaunchUtil](../Application/AppLaunchUtil.swift) завершает этап запуска без входа. [Profile](../../Providers/Profile.swift) открывает локальные хранилища без RustSyncManager. |
+| Mozilla Account и Sync | [AppLaunchUtil](../Application/AppLaunchUtil.swift) завершает этап запуска без входа. [Profile](../../Providers/Profile.swift) открывает локальные хранилища без RustSyncManager. Поиск пропускает чтение и фильтрацию вкладок с других устройств. |
 | Телеметрия и маркетинг | В личной сборке не запускаем Glean, отправку ежедневных отчётов, автоматические отчёты о сбоях и отслеживание конверсий. Отдельные вызовы метрик в исходниках Firefox остаются. |
 
-Браузер может обращаться к сервисам поиска, спискам защиты и ресурсам переводчика. Проверки логики запуска не заменяют полный анализ сетевого трафика на устройстве.
+## Сеть и фоновые задачи
+
+- При запуске [браузер](../Frontend/Browser/BrowserViewController/Views/BrowserViewController.swift) сохраняет штатную загрузку общего списка утечек Mozilla Monitor. В личной сборке для этого не собираем статистику о паролях, картах, адресах и закладках.
+- [Клиент Monitor](../Frontend/PasswordManagement/BreachAlertsClient.swift) обращается к `/hibp/breaches` без логинов и паролей. [Менеджер](../Frontend/PasswordManagement/BreachAlertsManager.swift) использует локальный файл `breaches.json` в течение трёх дней, затем сверяет ETag. При отсутствии пригодного кэша список может понадобиться раньше. Сравнение домена и даты смены пароля с записями об утечках выполняется на устройстве.
+- [AppDelegate](../Application/AppDelegate.swift) пропускает подготовку данных для отсутствующего виджета и отменяет запланированное обновление сообщений Mozilla. Обычные запросы сайтов, настройки поиска, списки защиты, обновление обоев и загрузка ресурсов переводчика остаются доступны.
+
+12 декабря 2026 года на отдельном симуляторе iOS 27.2 проверили запуск, уход в фон и возврат в приложение. На экране приветствия в системном журнале видны обращения к сетевой подсистеме для `firefox.settings.services.mozilla.com` и `firefox-settings-attachments.cdn.mozilla.net`.
+
+На главной странице запрос к `monitor.firefox.com/hibp/breaches` получил перенаправление HTTP 301 на `monitor.mozilla.org`. Сервер вернул HTTP 429 при первом и повторном запуске. Файл списка на чистом профиле не появился. В такой ситуации нельзя рассчитывать на предупреждения об утечках.
+
+После изменения фоновых задач журнал показывает отмену запланированного обновления сообщений без новой заявки. Одно упоминание домена не подтверждает передачу данных. В Instruments использовали журнал процесса Client. Экспорт HAR оказался пустым, отдельные процессы WebKit и трафик реального iPhone полностью не проверены.
 
 ## Обновление Firefox
 
@@ -90,11 +100,19 @@ MOZ_BUNDLE_ID = YOUR_UNIQUE_BUNDLE_ID
 
 ## Проверка личной сборки
 
-На отдельном симуляторе iPhone с iOS 27.2 проверили обычный запуск на русском языке. В расширенном прогоне 755 модульных тестов прошли без ошибок. Ниже приведён короткий набор для повторной проверки ключевых изменений. Для интерфейсных тестов нужны сеть и доступные страницы Т-Банка и example.com. Тесты сбрасывают профиль на выбранном симуляторе. Платёжные и личные данные не вводятся.
+На отдельном симуляторе iPhone с iOS 27.2 проверили обычный запуск на русском языке. В предыдущем расширенном прогоне прошли 755 модульных тестов. После изменений запуска, поиска и ярлыков прошли 250 модульных и 4 интерфейсных теста из набора ниже. Тест кэша Monitor использует локальные данные. Через 71 час запросов нет, через 73 часа браузер проверяет ETag и скачивает список при его изменении. Для интерфейсных тестов нужны сеть и доступные страницы Т-Банка, Сбера и example.com. Тесты сбрасывают профиль на выбранном симуляторе. Платёжные и личные данные не вводятся.
 
 ```sh
 xcodebuild test -project firefox-ios/Client.xcodeproj -scheme Fennec \
   -destination "platform=iOS Simulator,id=$UDID" -testPlan UnitTest \
+  -only-testing:ClientTests/BrowserViewControllerTests/testPersonalStartupUpdatesBreachesWithoutUsageCounts \
+  -only-testing:ClientTests/BreachAlertsTests \
+  -only-testing:ClientTests/StringExtensionsTests \
+  -only-testing:ClientTests/SearchSettingsTableViewControllerTests \
+  -only-testing:ClientTests/SearchViewControllerTest \
+  -only-testing:ClientTests/SearchViewModelTests \
+  -only-testing:ClientTests/TopSitesManagerTests \
+  -only-testing:ClientTests/NotificationSurfaceManagerTests \
   -only-testing:ClientTests/FeatureFlagsProviderTests \
   -only-testing:ClientTests/UserFeaturePreferenceManagerTests \
   -only-testing:ClientTests/AppLaunchUtilTests \
@@ -110,11 +128,12 @@ xcodebuild test -project firefox-ios/Client.xcodeproj -scheme Fennec \
 xcodebuild test -project firefox-ios/Client.xcodeproj -scheme Fennec \
   -destination "platform=iOS Simulator,id=$UDID" -testPlan FullFunctionalTestPlan \
   -parallel-testing-enabled NO \
+  -only-testing:XCUITests/TrackingProtectionTests/testSberShortcutUsesVerifiedCertificate \
   -only-testing:XCUITests/TrackingProtectionTests/testPersonalWelcomeAndCertificateShortcut \
   -only-testing:XCUITests/TrackingProtectionTests/testMinistryCertificateSealOpensDetailsAndClearsAfterNavigation \
   -only-testing:XCUITests/TrackingProtectionTests/testMinistryCertificateTrustCanBeDisabledOnRelaunch
 ```
 
-Проверили открытие страницы входа Т-Банка, сведения о цепочке и исчезновение значка при переходе на обычный HTTPS-сайт. После выключения доверия и перезапуска на странице банка появилось предупреждение TLS. Проверка на физическом iPhone и анализ трафика за полный сеанс остаются отдельными задачами.
+Проверили открытие обеих страниц входа, сведения о цепочке и исчезновение значка при переходе на обычный HTTPS-сайт. После выключения доверия и перезапуска оба банка показали предупреждение TLS. Проверка на физическом iPhone и анализ трафика за полный сеанс остаются отдельными задачами.
 
 Сборку для устройства проверили командой `xcodebuild build -project firefox-ios/Client.xcodeproj -scheme Fennec -destination 'generic/platform=iOS'`. Подпись прошла `codesign --verify --deep --strict`. Файл корневого сертификата в собранном приложении совпал с проверенным DER. Для повторной подписи используйте тот же локальный идентификатор приложения.
