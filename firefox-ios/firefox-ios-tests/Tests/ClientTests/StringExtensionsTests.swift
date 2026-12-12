@@ -8,6 +8,18 @@ import XCTest
 @testable import Client
 
 class StringExtensionsTests: XCTestCase {
+    func testPersonalAppLabelsUseCertBrowserAndPreserveFormatArguments() throws {
+        try XCTSkipUnless(AppInfo.isPersonalBuild)
+        let warning = String(format: .ErrorPagesCertWarningDescription, "example.com")
+        XCTAssertTrue(warning.contains("example.com"))
+        for label in [String.FirefoxHomePage, .SettingsNewTabTopSites, .MenuHelperSearchWithFirefox,
+                      .ScanQRCodePermissionErrorMessage, .LoginsPasscodeRequirementWarning, warning] {
+            XCTAssertFalse(label.contains("Firefox"), label)
+        }
+        XCTAssertTrue(String.MenuHelperSearchWithFirefox.contains("CertBrowser"))
+        XCTAssertTrue(String.Search.SuggestSectionTitle.contains("Firefox Suggest"))
+    }
+
     func testStringByTrimmingLeadingCharactersInSet() {
         XCTAssertEqual("foo   ", "   foo   ".stringByTrimmingLeadingCharactersInSet(.whitespaces))
         XCTAssertEqual("foo456", "123foo456".stringByTrimmingLeadingCharactersInSet(.decimalDigits))

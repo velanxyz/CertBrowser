@@ -602,7 +602,7 @@ final class SearchViewController: SiteTableViewController,
             }
 
         case SearchListSection.firefoxSuggestions.rawValue:
-            title = .Search.SuggestSectionTitle
+            title = AppInfo.isPersonalBuild ? .Settings.AddressBar.AddressBarMenuTitle : .Search.SuggestSectionTitle
         case SearchListSection.searchSuggestions.rawValue:
             title = viewModel.searchEnginesManager?.defaultEngine?.headerSearchTitle ?? ""
         default:  title = ""

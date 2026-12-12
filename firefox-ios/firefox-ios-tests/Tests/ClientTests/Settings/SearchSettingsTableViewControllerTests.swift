@@ -43,6 +43,9 @@ final class SearchSettingsTableViewControllerTests: XCTestCase, StoreTestUtility
         let subject = createSubject()
         let last = subject.numberOfSections(in: subject.tableView) - 1
         XCTAssertEqual(subject.tableView(subject.tableView, numberOfRowsInSection: last), 2)
+        let header = try XCTUnwrap(subject.tableView(subject.tableView, viewForHeaderInSection: last)
+            as? ThemedTableSectionHeaderFooterView)
+        XCTAssertEqual(header.titleLabel.text, String.Settings.AddressBar.AddressBarMenuTitle)
     }
 
     func testDidToggleGoogleLens_savesPreferenceAndDispatchesToolbarAction() throws {

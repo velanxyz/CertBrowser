@@ -4,6 +4,7 @@
 
 // swiftlint:disable line_length
 import Foundation
+import Shared
 
 // MARK: - Localization bundle setup
 class BundleClass {}
@@ -34,11 +35,24 @@ private func MZLocalizedString(
     value: String?,
     comment: StaticString
 ) -> String {
-    return String(localized: key,
-                  defaultValue: String.LocalizationValue(value ?? ""),
-                  table: tableName,
-                  bundle: Strings.bundle,
-                  comment: comment)
+    let text = String(localized: key,
+                      defaultValue: String.LocalizationValue(value ?? ""),
+                      table: tableName,
+                      bundle: Strings.bundle,
+                      comment: comment)
+    guard AppName.shortName == .certBrowser, text.contains("Firefox") else { return text }
+    switch key.description {
+    case "ErrorPages.CertWarning.Description", "Firefox.HomePage.Title", "FxHomepage.Wallpaper.ButtonLabel.v99",
+         "Logins.PasscodeRequirement.Warning", "Logins.WelcomeView.Title2", "PhotoLibrary.FirefoxWouldLikeAccessTitle",
+         "ScanQRCode.PermissionError.Message.v100", "CameraAccess.DisabledAlertMessage.v153",
+         "Settings.Home.Option.Description.v101", "Settings.Home.Option.StartAtHome.Description",
+         "Settings.Home.Option.Wallpaper.SwitchTitle.v99", "Settings.NewTab.Option.FirefoxHome",
+         "Settings.Siri.SectionDescription", "UIMenuItem.SearchWithFirefox",
+         "Firefox won’t remember any of your history or cookies, but new bookmarks will be saved.":
+        return text.replacingOccurrences(of: "Firefox", with: AppName.shortName.rawValue)
+    default:
+        return text
+    }
 }
 
 // This file contains all strings for Firefox iOS.

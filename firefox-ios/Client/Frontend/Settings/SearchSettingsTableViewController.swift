@@ -50,6 +50,7 @@ final class SearchSettingsTableViewController: ThemedTableViewController,
             case .searchEnginesSuggestions:
                 return .Settings.Search.EnginesSuggestionsTitle
             case .firefoxSuggestSettings:
+                if AppInfo.isPersonalBuild { return .Settings.AddressBar.AddressBarMenuTitle }
                 return String.localizedStringWithFormat(
                     .Settings.Search.Suggest.AddressBarSettingsTitle,
                     AppName.shortName.rawValue
