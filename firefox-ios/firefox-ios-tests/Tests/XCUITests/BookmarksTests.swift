@@ -62,6 +62,20 @@ class BookmarksTests: FeatureFlaggedTestBase {
         try await super.tearDown()
     }
 
+    func testPersonalBookmarkAndTabSurviveRelaunch() {
+        app.launchArguments.append(LaunchArguments.EnableSessionRestore)
+        app.launch()
+        navigator.openURL(path(forTestPage: TestPages.exampleHTML))
+        browserScreen.assertExampleDomainPageDisplayed()
+        bookmark()
+        XCTAssertTrue(browserScreen.bookmarkSavedToastExists())
+        forceCloseAndRelaunchApp()
+        browserScreen.assertExampleDomainPageDisplayed()
+        toolbarScreen.tapSettingsMenuButton()
+        mainMenu.tapBookmarks()
+        libraryScreen.assertBookmarkExists(named: TestLabels.exampleDomain)
+    }
+
     private func checkBookmarked() {
         navigator.goto(LibraryPanel_Bookmarks)
         app.buttons["Done"].waitAndTap()
