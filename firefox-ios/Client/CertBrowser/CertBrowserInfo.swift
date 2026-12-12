@@ -12,10 +12,10 @@ struct CertBrowserInfo: View {
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: 20) {
                     if onContinue != nil {
                         Image(systemName: "globe.europe.africa.fill")
-                            .font(.system(size: 60))
+                            .font(.system(size: 48))
                             .foregroundStyle(.indigo)
                             .accessibilityHidden(true)
                         Text("CertBrowser")
