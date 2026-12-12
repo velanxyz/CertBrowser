@@ -10,6 +10,8 @@ protocol HTMLDataRequest: Sendable {
 }
 
 struct DefaultHTMLDataRequest: HTMLDataRequest {
+    var delegate: URLSessionDelegate?
+
     enum RequestConstants {
         static let timeout: TimeInterval = 5
 
@@ -29,7 +31,8 @@ struct DefaultHTMLDataRequest: HTMLDataRequest {
         configuration.timeoutIntervalForRequest = RequestConstants.timeout
         configuration.multipathServiceType = .handover
 
-        let urlSession = URLSession(configuration: configuration)
+        let urlSession = URLSession(configuration: configuration, delegate: delegate, delegateQueue: nil)
+        defer { urlSession.finishTasksAndInvalidate() }
 
         do {
             let (data, _) = try await urlSession.data(from: url)

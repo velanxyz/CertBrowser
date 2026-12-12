@@ -80,6 +80,19 @@ class TrackingProtectionTests: BaseTestCase {
         mozWaitForElementToExist(app.buttons[AccessibilityIdentifiers.Toolbar.ministryCertificateButton], timeout: 25)
     }
 
+    func testVTBShortcutUsesVerifiedCertificate() {
+        app.launch()
+        waitForTabsButton()
+        let bank = app.descendants(matching: .any).matching(NSPredicate(format: "label ENDSWITH %@", "ВТБ")).firstMatch
+        bank.waitAndTap()
+        let seal = app.buttons[AccessibilityIdentifiers.Toolbar.ministryCertificateButton]
+        mozWaitForElementToExist(seal, timeout: 25)
+        seal.waitAndTap()
+        let host = app.staticTexts[AccessibilityIdentifiers.MinistryCertificateSheet.host]
+        mozWaitForElementToExist(host)
+        XCTAssertTrue(host.label.hasSuffix(".vtb.ru"))
+    }
+
     func testSberShortcutUsesVerifiedCertificate() {
         app.launch()
         waitForTabsButton()

@@ -20,6 +20,23 @@ final class FaviconFetcherTests: XCTestCase {
         self.mockImageDownloader = nil
     }
 
+    func testFaviconTrustDefersPasswordChallengesToTheSystem() {
+        let subject = FaviconServerTrust { _ in
+            XCTFail("Password challenges must not evaluate server trust")
+            return nil
+        }
+        let space = URLProtectionSpace(
+            host: "example.com",
+            port: 443,
+            protocol: "https",
+            realm: nil,
+            authenticationMethod: NSURLAuthenticationMethodHTTPBasic
+        )
+        let (disposition, credential) = subject.response(for: space)
+        XCTAssertEqual(disposition, .performDefaultHandling)
+        XCTAssertNil(credential)
+    }
+
     func testReturnsFailure_onAnyError() async {
         mockImageDownloader.error = KingfisherError.requestError(reason: .emptyRequest)
         let subject = DefaultFaviconFetcher()

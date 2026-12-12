@@ -12,6 +12,13 @@ import UIKit
 class TopSiteCell: UICollectionViewCell, ReusableCell {
     // MARK: - Variables
 
+    private static let defaultIcons = DefaultSiteImageHandler.factory()
+    private static let pinnedIcons: DefaultSiteImageHandler = {
+        guard let trust = (UIApplication.shared.delegate as? AppDelegate)?.ministryCertificateTrust,
+              trust.isEnabled else { return defaultIcons }
+        return DefaultSiteImageHandler(faviconCredential: { trust.credential(for: $0) })
+    }()
+
     private var homeTopSite: TopSiteConfiguration?
 
     enum UX {
@@ -181,7 +188,7 @@ class TopSiteCell: UICollectionViewCell, ReusableCell {
         let viewModel = FaviconImageViewModel(siteURLString: siteURLString,
                                               siteResource: imageResource,
                                               faviconCornerRadius: UX.faviconCornerRadius)
-        imageView.setFavicon(viewModel)
+        imageView.setFavicon(viewModel, using: topSite.isPinned ? Self.pinnedIcons : Self.defaultIcons)
         self.textColor = textColor
 
         configurePinnedSite(topSite)
