@@ -38,7 +38,10 @@ extension TopSitesProvider {
 }
 
 final class TopSitesProviderImplementation: TopSitesProvider, FeatureFlaggable {
-    static let tBankURL = "https://www.tbank.ru/auth/login/"
+    static let personalBankSites: [(title: String, url: String)] = [
+        ("Т-Банк", "https://www.tbank.ru/auth/login/"),
+        ("Сбер", "https://online.sberbank.ru/")
+    ]
 
     private let pinnedSiteFetcher: PinnedSites
     private let placesFetcher: RustPlaces
@@ -87,9 +90,9 @@ final class TopSitesProviderImplementation: TopSitesProvider, FeatureFlaggable {
     }
 
     func defaultTopSites(_ prefs: Prefs) -> [Site] {
-        var suggested = personalBuild ? [
-            Site.createSuggestedSite(url: Self.tBankURL, title: "Т-Банк", trackingId: 0)
-        ] : DefaultSuggestedSites.defaultSites()
+        var suggested = personalBuild ? Self.personalBankSites.map {
+            Site.createSuggestedSite(url: $0.url, title: $0.title, trackingId: 0)
+        } : DefaultSuggestedSites.defaultSites()
 
         if shouldExcludeFirefoxJpGuide {
             // Remove the Firefox Japanese Guide from the list of default sites

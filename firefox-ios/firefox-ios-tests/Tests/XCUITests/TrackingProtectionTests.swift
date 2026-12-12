@@ -77,6 +77,20 @@ class TrackingProtectionTests: BaseTestCase {
         mozWaitForElementToExist(app.buttons[AccessibilityIdentifiers.Toolbar.ministryCertificateButton], timeout: 25)
     }
 
+    func testSberShortcutUsesVerifiedCertificate() {
+        app.launch()
+        waitForTabsButton()
+        let bank = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Сбер")).firstMatch
+        bank.waitAndTap()
+        let seal = app.buttons[AccessibilityIdentifiers.Toolbar.ministryCertificateButton]
+        mozWaitForElementToExist(seal, timeout: 25)
+        seal.waitAndTap()
+        let host = app.staticTexts[AccessibilityIdentifiers.MinistryCertificateSheet.host]
+        mozWaitForElementToExist(host)
+        XCTAssertEqual(host.label, "online.sberbank.ru")
+        XCTAssertTrue(app.staticTexts["Russian Trusted Root CA"].exists)
+    }
+
     func testMinistryCertificateSealOpensDetailsAndClearsAfterNavigation() throws {
         app.launchArguments += ["-AppleLanguages", "(ru-RU)", "-AppleLocale", "ru_RU"]
         launchOpening("https://www.tbank.ru/auth/login/")
@@ -150,6 +164,13 @@ class TrackingProtectionTests: BaseTestCase {
 
         browserScreen.navigateToURL("https://www.tbank.ru/auth/login/")
         SSLWarningScreen(app: app).waitForWarning()
+        XCTAssertFalse(app.buttons[AccessibilityIdentifiers.Toolbar.ministryCertificateButton].exists)
+
+        let warning = SSLWarningScreen(app: app)
+        warning.tapGoBack()
+        warning.waitForWarningToDisappear()
+        browserScreen.navigateToURL("https://online.sberbank.ru/")
+        warning.waitForWarning()
         XCTAssertFalse(app.buttons[AccessibilityIdentifiers.Toolbar.ministryCertificateButton].exists)
     }
 

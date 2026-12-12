@@ -181,7 +181,8 @@ class TopSiteCell: UICollectionViewCell, ReusableCell {
         let viewModel = FaviconImageViewModel(siteURLString: siteURLString,
                                               siteResource: imageResource,
                                               faviconCornerRadius: UX.faviconCornerRadius)
-        if AppInfo.isPersonalBuild, topSite.isSuggested, siteURLString == TopSitesProviderImplementation.tBankURL,
+        if AppInfo.isPersonalBuild, topSite.isSuggested,
+           TopSitesProviderImplementation.personalBankSites.contains(where: { $0.url == siteURLString }),
            let bankIcon = UIImage(systemName: "building.columns.fill") {
             imageView.manuallySetImage(bankIcon)
         } else {

@@ -56,11 +56,16 @@ class TopSitesHelperTests: XCTestCase {
     func testPersonalShortcutKeepsLoginPathAndRespectsRemoval() throws {
         let subject = createSubject(mockPinnedSites: true, personalBuild: true)
         let suggested = subject.defaultTopSites(profile.prefs)
-        XCTAssertEqual(suggested.count, 1)
+        XCTAssertEqual(suggested.map { $0.tileURL.absoluteString }, [
+            "https://www.tbank.ru/auth/login/", "https://online.sberbank.ru/"
+        ])
         let bank = try XCTUnwrap(suggested.first)
         XCTAssertEqual(bank.tileURL.absoluteString, "https://www.tbank.ru/auth/login/")
         profile.prefs.setObject([bank.url], forKey: subject.defaultSuggestedSitesKey)
         let relaunched = createSubject(mockPinnedSites: true, personalBuild: true)
+        let remaining = relaunched.defaultTopSites(profile.prefs)
+        XCTAssertEqual(remaining.map(\.url), ["https://online.sberbank.ru/"])
+        profile.prefs.setObject(suggested.map(\.url), forKey: subject.defaultSuggestedSitesKey)
         XCTAssertTrue(relaunched.defaultTopSites(profile.prefs).isEmpty)
     }
 
@@ -70,7 +75,7 @@ class TopSitesHelperTests: XCTestCase {
         let subject = createSubject(mockPinnedSites: true, pinnedSites: [pinned], personalBuild: true)
         let done = expectation(description: "Personal shortcuts")
         subject.getTopSites { sites in
-            XCTAssertEqual(sites?.count, 1)
+            XCTAssertEqual(sites?.count, 2)
             XCTAssertTrue(sites?.first?.isPinnedSite == true)
             XCTAssertEqual(sites?.first?.url, "https://www.tbank.ru/")
             done.fulfill()
