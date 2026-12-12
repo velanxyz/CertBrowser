@@ -91,6 +91,28 @@ class TrackingProtectionTests: BaseTestCase {
         XCTAssertTrue(app.staticTexts["Russian Trusted Root CA"].exists)
     }
 
+    func testPersonalPrivateBankNavigation() {
+        launchOpening("https://online.sberbank.ru/", isPrivate: true)
+        let seal = app.buttons[AccessibilityIdentifiers.Toolbar.ministryCertificateButton]
+        mozWaitForElementToExist(seal, timeout: 25)
+        seal.waitAndTap()
+        typealias Sheet = AccessibilityIdentifiers.MinistryCertificateSheet
+        let host = app.staticTexts[Sheet.host]
+        mozWaitForElementToExist(host)
+        XCTAssertEqual(host.label, "online.sberbank.ru")
+        app.buttons[Sheet.close].waitAndTap()
+
+        browserScreen.navigateToURL("https://www.tbank.ru/auth/login/")
+        mozWaitForElementToExist(app.webViews.textFields.firstMatch, timeout: 25)
+        seal.waitAndTap()
+        mozWaitForElementToExist(host)
+        XCTAssertTrue(host.label.hasSuffix(".tbank.ru"))
+        app.buttons[Sheet.close].waitAndTap()
+        browserScreen.navigateToURL("https://example.com/")
+        browserScreen.assertAddressBarValueEquals("example.com", timeout: TIMEOUT_LONG)
+        mozWaitForElementToNotExist(seal)
+    }
+
     func testMinistryCertificateSealOpensDetailsAndClearsAfterNavigation() throws {
         app.launchArguments += ["-AppleLanguages", "(ru-RU)", "-AppleLocale", "ru_RU"]
         launchOpening("https://www.tbank.ru/auth/login/")
