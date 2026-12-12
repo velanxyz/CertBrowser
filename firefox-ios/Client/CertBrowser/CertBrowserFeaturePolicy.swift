@@ -10,6 +10,8 @@ enum CertBrowserFeaturePolicy: Sendable {
 
     static let current: Self = AppInfo.isPersonalBuild ? .certBrowser : .firefox
 
+    var allowsMessagingRefresh: Bool { self == .firefox }
+    var allowsTopSitesWidget: Bool { self == .firefox }
     var allowsStories: Bool { self == .firefox }
     var allowsAppleSummarizer: Bool { self == .firefox }
 

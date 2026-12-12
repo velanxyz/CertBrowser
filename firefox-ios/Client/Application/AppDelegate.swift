@@ -140,7 +140,11 @@ class AppDelegate: UIResponder,
         if AppInfo.supportsFirefoxAccounts {
             backgroundWorkUtility?.registerUtility(BackgroundSyncUtility(profile: profile, application: application))
         }
-        backgroundWorkUtility?.registerUtility(BackgroundNotificationSurfaceUtility())
+        if featureFlagsProvider.policy.allowsMessagingRefresh {
+            backgroundWorkUtility?.registerUtility(BackgroundNotificationSurfaceUtility())
+        } else {
+            BackgroundNotificationSurfaceUtility.disableRefresh()
+        }
         if featureFlagsProvider.policy.allows(.firefoxSuggestFeature) {
             suggestBackgroundUtility = BackgroundFirefoxSuggestIngestUtility(firefoxSuggest: profile.firefoxSuggest)
         }
@@ -149,13 +153,15 @@ class AppDelegate: UIResponder,
             metricKitWrapper.beginObservingMXPayloads()
         }
 
-        let topSitesProvider = TopSitesProviderImplementation(
-            placesFetcher: profile.places,
-            pinnedSiteFetcher: profile.pinnedSites,
-            prefs: profile.prefs
-        )
+        if featureFlagsProvider.policy.allowsTopSitesWidget {
+            let topSitesProvider = TopSitesProviderImplementation(
+                placesFetcher: profile.places,
+                pinnedSiteFetcher: profile.pinnedSites,
+                prefs: profile.prefs
+            )
 
-        widgetManager = TopSitesWidgetManager(topSitesProvider: topSitesProvider)
+            widgetManager = TopSitesWidgetManager(topSitesProvider: topSitesProvider)
+        }
 
         if featureFlagsProvider.isEnabled(.backgroundAudio) {
             BackgroundAudioHelper.shared.configure(prefs: profile.prefs)

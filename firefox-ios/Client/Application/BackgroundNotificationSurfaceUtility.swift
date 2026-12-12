@@ -10,7 +10,15 @@ import Shared
 
 // TODO: FXIOS-13582 - BackgroundNotificationSurfaceUtility should be concurrency safe
 class BackgroundNotificationSurfaceUtility: BackgroundUtilityProtocol, @unchecked Sendable {
-    let taskIdentifier = "org.mozilla.ios.surface.notification.refresh"
+    private static let taskIdentifier = "org.mozilla.ios.surface.notification.refresh"
+
+    static func disableRefresh() {
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: taskIdentifier, using: nil) { task in
+            task.setTaskCompleted(success: true)
+        }
+        BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: taskIdentifier)
+    }
+
     var surfaceManager: NotificationSurfaceManager
     var notificationManager: NotificationManagerProtocol
     private var logger: Logger
@@ -33,7 +41,7 @@ class BackgroundNotificationSurfaceUtility: BackgroundUtilityProtocol, @unchecke
             return
         }
 
-        let request = BGAppRefreshTaskRequest(identifier: taskIdentifier)
+        let request = BGAppRefreshTaskRequest(identifier: Self.taskIdentifier)
 
         // Fetch no earlier than 4 hours from now.
         request.earliestBeginDate = Date(timeIntervalSinceNow: 4 * 60 * 60)
@@ -57,7 +65,7 @@ class BackgroundNotificationSurfaceUtility: BackgroundUtilityProtocol, @unchecke
 
     // MARK: Private
     private func setUp() {
-        BGTaskScheduler.shared.register(forTaskWithIdentifier: taskIdentifier, using: nil) { task in
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.taskIdentifier, using: nil) { task in
             guard let backgroundRefreshTask = task as? BGAppRefreshTask else {
                 self.logger.log("Failed to cast task to BGAppRefreshTask",
                                 level: .fatal,

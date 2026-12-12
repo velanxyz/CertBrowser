@@ -47,6 +47,13 @@ final class FeatureFlagsProviderTests: XCTestCase {
         XCTAssertEqual(prefs.boolForKey(key), true)
     }
 
+    func testOnlyFirefoxRefreshesMessagingAndWritesWidgetData() {
+        XCTAssertFalse(CertBrowserFeaturePolicy.certBrowser.allowsMessagingRefresh)
+        XCTAssertFalse(CertBrowserFeaturePolicy.certBrowser.allowsTopSitesWidget)
+        XCTAssertTrue(CertBrowserFeaturePolicy.firefox.allowsMessagingRefresh)
+        XCTAssertTrue(CertBrowserFeaturePolicy.firefox.allowsTopSitesWidget)
+    }
+
     func testCertBrowserPreservesUnrelatedFirefoxFeatures() {
         let provider = FeatureFlagsProvider(prefs: prefs, policy: .certBrowser, backendLayer: mockLayer)
         mockLayer.enabledFlags = [.adBlocker, .translation, .tabGroups]
