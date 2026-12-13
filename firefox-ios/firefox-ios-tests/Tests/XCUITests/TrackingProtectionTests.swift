@@ -80,6 +80,27 @@ class TrackingProtectionTests: BaseTestCase {
         mozWaitForElementToExist(app.buttons[AccessibilityIdentifiers.Toolbar.ministryCertificateButton], timeout: 25)
     }
 
+    func testPersonalDownloadWithBundledRoot() {
+        launchOpening(path(forTestPage: "test-certbrowser-download.html"))
+        requestBankPDF()
+        app.tables["Context Menu"].buttons[StandardImageIdentifiers.Large.download].waitAndTap()
+
+        let downloads = app.buttons["Downloads"]
+        mozWaitForElementToExist(downloads, timeout: 25)
+        downloads.tap()
+        let files = app.tables["DownloadsTable"].staticTexts
+        let pdf = files.matching(NSPredicate(format: "label BEGINSWITH %@", "spisok-gorodov-dostavka")).firstMatch
+        mozWaitForElementToExist(pdf)
+    }
+
+    private func requestBankPDF() {
+        let link = app.webViews.links["VTB PDF"]
+        mozWaitForElementToExist(link)
+        XCTAssertTrue(link.waitForFrameToSettle())
+        link.press(forDuration: 2)
+        app.buttons["Download Link"].waitAndTap()
+    }
+
     func testVTBShortcutUsesVerifiedCertificate() {
         app.launch()
         waitForTabsButton()
@@ -170,6 +191,29 @@ class TrackingProtectionTests: BaseTestCase {
     }
 
     func testMinistryCertificateTrustCanBeDisabledOnRelaunch() {
+        disableMinistryTrustAndRelaunch()
+        browserScreen.navigateToURL("https://www.tbank.ru/auth/login/")
+        SSLWarningScreen(app: app).waitForWarning()
+        XCTAssertFalse(app.buttons[AccessibilityIdentifiers.Toolbar.ministryCertificateButton].exists)
+
+        let warning = SSLWarningScreen(app: app)
+        warning.tapGoBack()
+        warning.waitForWarningToDisappear()
+        browserScreen.navigateToURL("https://online.sberbank.ru/")
+        warning.waitForWarning()
+        XCTAssertFalse(app.buttons[AccessibilityIdentifiers.Toolbar.ministryCertificateButton].exists)
+    }
+
+    func testPersonalDownloadWithDisabledRoot() {
+        disableMinistryTrustAndRelaunch()
+        browserScreen.navigateToURL(path(forTestPage: "test-certbrowser-download.html"))
+        waitUntilPageLoad()
+        requestBankPDF()
+        SSLWarningScreen(app: app).waitForWarning()
+        XCTAssertFalse(app.tables["Context Menu"].buttons[StandardImageIdentifiers.Large.download].exists)
+    }
+
+    private func disableMinistryTrustAndRelaunch() {
         app.launch()
         waitForTabsButton()
         app.launchArguments.append(LaunchArguments.ClearWebData)
@@ -199,17 +243,6 @@ class TrackingProtectionTests: BaseTestCase {
         XCTAssertEqual(trustSwitch.value as? String, "0")
         settingsScreen.tapBackToSettings()
         settingsScreen.closeSettingsWithDoneButton()
-
-        browserScreen.navigateToURL("https://www.tbank.ru/auth/login/")
-        SSLWarningScreen(app: app).waitForWarning()
-        XCTAssertFalse(app.buttons[AccessibilityIdentifiers.Toolbar.ministryCertificateButton].exists)
-
-        let warning = SSLWarningScreen(app: app)
-        warning.tapGoBack()
-        warning.waitForWarningToDisappear()
-        browserScreen.navigateToURL("https://online.sberbank.ru/")
-        warning.waitForWarning()
-        XCTAssertFalse(app.buttons[AccessibilityIdentifiers.Toolbar.ministryCertificateButton].exists)
     }
 
     private func disableEnableTrackingProtectionForSite() {
