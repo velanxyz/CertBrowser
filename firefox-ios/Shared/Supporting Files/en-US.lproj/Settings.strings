@@ -154,7 +154,7 @@
 "Settings.Browsing.TrustMinistryCertificates" = "Trust Russian Ministry of Digital Development certificates";
 "Settings.Browsing.TrustMinistryCertificates.Description" = "Applies to all websites in CertBrowser. Restart the app to apply changes.";
 
-"CertBrowser.Trust" = "CertBrowser includes the Russian Trusted Root CA. Trust applies to all sites by default. Change it in Settings under Browsing, then restart the app.";
+"CertBrowser.Trust" = "CertBrowser includes the Russian Trusted Root CA. Trust applies to all sites by default. Change it in Settings under CertBrowser, then restart the app.";
 "CertBrowser.LocalTitle" = "Data on this iPhone";
 "CertBrowser.Local" = "The browser stores your passwords, bookmarks and history on this device. Sync and automatic usage and crash reports are off.";
 "CertBrowser.NetworkTitle" = "Network connections";
@@ -166,4 +166,5 @@
 "CertBrowser.WelcomeSearch" = "When suggestions are on, your search provider sees what you type.";
 "CertBrowser.More" = "More about privacy";
 "CertBrowser.Base" = "Based on Firefox %@";
+"CertBrowser.Expiry" = "Valid until %@";
 "CertBrowser.Continue" = "Start browsing";

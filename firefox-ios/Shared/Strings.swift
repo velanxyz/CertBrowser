@@ -10022,7 +10022,7 @@ extension String {
         key: "CertBrowser.Trust",
         tableName: "Settings",
         value: "CertBrowser includes the Russian Trusted Root CA. Trust applies to all sites by default. Change " +
-            "it in Settings under Browsing, then restart the app.",
+            "it in Settings under CertBrowser, then restart the app.",
         comment: "CertBrowser welcome and privacy information")
     public static let CertBrowserLocalTitle = MZLocalizedString(
         key: "CertBrowser.LocalTitle",
@@ -10082,6 +10082,11 @@ extension String {
         key: "CertBrowser.Base",
         tableName: "Settings",
         value: "Based on Firefox %@",
+        comment: "CertBrowser personal build")
+    public static let CertBrowserExpiry = MZLocalizedString(
+        key: "CertBrowser.Expiry",
+        tableName: "Settings",
+        value: "Valid until %@",
         comment: "CertBrowser personal build")
     public static let CertBrowserContinue = MZLocalizedString(
         key: "CertBrowser.Continue",

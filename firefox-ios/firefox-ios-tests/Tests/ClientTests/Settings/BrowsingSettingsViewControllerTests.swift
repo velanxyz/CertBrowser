@@ -83,17 +83,14 @@ final class BrowsingSettingsViewControllerTests: XCTestCase {
         XCTAssertTrue(hasBackgroundAudio)
     }
 
-    func testGenerateSettings_onlyPersonalBuildOffersMinistryTrust() {
+    func testGenerateSettings_omitsTrustFromBrowsing() {
         let subject = createSubject()
         let setting = subject.generateSettings()
             .flatMap { $0.children }
             .compactMap { $0 as? BoolSetting }
             .first { $0.prefKey == MinistryCertificateTrust.preferenceKey }
 
-        XCTAssertEqual(setting != nil, AppInfo.isPersonalBuild)
-        if AppInfo.isPersonalBuild {
-            XCTAssertEqual(setting?.getDefaultValue(), true)
-        }
+        XCTAssertNil(setting)
     }
 
     // MARK: - Helper

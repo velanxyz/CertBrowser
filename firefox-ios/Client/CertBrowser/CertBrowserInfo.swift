@@ -129,19 +129,7 @@ private struct CertBrowserNotice: View {
 
     private func rootDetails(_ root: MinistryCertificateTrust.RootDetails) -> some View {
         DisclosureGroup {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(verbatim: .AddressToolbar.MinistryCertificateValidUntil)
-                    .foregroundStyle(.secondary)
-                Text(root.expiry, format: .dateTime.day().month(.wide).year().hour().minute())
-                Text(verbatim: "SHA-256")
-                    .foregroundStyle(.secondary)
-                Text(verbatim: root.fingerprint)
-                    .font(.system(.footnote, design: .monospaced))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .textSelection(.enabled)
-                    .accessibilityIdentifier("CertBrowser.RootFingerprint")
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            CertBrowserRootDetails(root: root)
             .padding(.top, 8)
         } label: {
             Text(verbatim: root.name)
@@ -158,5 +146,51 @@ private struct CertBrowserNotice: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+}
+
+private struct CertBrowserRootDetails: View {
+    let root: MinistryCertificateTrust.RootDetails
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(verbatim: .AddressToolbar.MinistryCertificateValidUntil)
+                .foregroundStyle(.secondary)
+            Text(root.expiry, format: .dateTime.day().month(.wide).year().hour().minute())
+            Text(verbatim: "SHA-256")
+                .foregroundStyle(.secondary)
+            Text(verbatim: root.fingerprint)
+                .font(.system(.footnote, design: .monospaced))
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+                .accessibilityIdentifier("CertBrowser.RootFingerprint")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+final class CertBrowserRootSetting: Setting {
+    private let root: MinistryCertificateTrust.RootDetails
+
+    init(root: MinistryCertificateTrust.RootDetails) {
+        self.root = root
+        super.init(title: NSAttributedString(string: root.name))
+    }
+
+    override var accessibilityIdentifier: String? { "CertBrowser.Root" }
+    override var accessoryType: UITableViewCell.AccessoryType { .disclosureIndicator }
+
+    override var status: NSAttributedString? {
+        let expiry = root.expiry.formatted(date: .abbreviated, time: .omitted)
+        return NSAttributedString(string: String(format: .CertBrowserExpiry, expiry))
+    }
+
+    override func onClick(_ navigationController: UINavigationController?) {
+        let screen = ScrollView {
+            CertBrowserRootDetails(root: root).padding(24)
+        }
+        let controller = UIHostingController(rootView: screen)
+        controller.title = root.name
+        navigationController?.pushViewController(controller, animated: true)
     }
 }

@@ -148,6 +148,20 @@ class AppSettingsTableViewControllerTests: XCTestCase {
         #endif
     }
 
+    func testPersonalSettingsGroupCertificateControlsAndVersion() throws {
+        try XCTSkipUnless(AppInfo.isPersonalBuild)
+        let subject = createSubject()
+        let sections = subject.generateSettings()
+        let group = try XCTUnwrap(sections.first { $0.title?.string == "CertBrowser" })
+        let controls = group.children.compactMap { $0 as? BoolSetting }
+        XCTAssertEqual(controls.first?.prefKey, MinistryCertificateTrust.preferenceKey)
+        XCTAssertEqual(controls.first?.getDefaultValue(), true)
+        XCTAssertTrue(group.children.contains { $0 is CertBrowserRootSetting })
+        XCTAssertTrue(group.children.contains { $0 is VersionSetting })
+        XCTAssertTrue(group.children.contains { $0 is PrivacyPolicySetting })
+        XCTAssertEqual(sections.flatMap { $0.children }.filter { $0 is PrivacyPolicySetting }.count, 1)
+    }
+
     func testPersonalSettingsShowLocalNoticeAndKeepLicenses() throws {
         try XCTSkipUnless(AppInfo.isPersonalBuild)
         let subject = createSubject()

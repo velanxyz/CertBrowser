@@ -62,6 +62,8 @@ class SettingsTests: FeatureFlaggedTestBase {
             scrollToElement(settingsTableView.cells[ids.Licenses.title])
             mozWaitForElementToExist(settingsTableView.cells[ids.Licenses.title])
             XCTAssertTrue(settingsTableView.cells[ids.ShowIntroduction.title].exists)
+            XCTAssertTrue(settingsTableView.cells["CertBrowser.Root"].exists)
+            XCTAssertTrue(settingsTableView.cells[ids.Version.title].label.contains("Firefox"))
             XCTAssertFalse(settingsTableView.cells[ids.Help.title].exists)
             XCTAssertFalse(settingsTableView.cells[ids.SendFeedback.title].exists)
             return

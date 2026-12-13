@@ -469,19 +469,20 @@ class AppSettingsTableViewController: SettingsTableViewController,
                                                         settingsDelegate: parentCoordinator))
         }
 
-        privacySettings.append(PrivacyPolicySetting(theme: currentTheme(),
-                                                    settingsDelegate: parentCoordinator))
+        if !AppInfo.isPersonalBuild {
+            privacySettings.append(PrivacyPolicySetting(theme: currentTheme(), settingsDelegate: parentCoordinator))
+        }
 
         return [SettingSection(title: NSAttributedString(string: .AppSettingsPrivacyTitle),
                                children: privacySettings)]
     }
 
     private func getSupportSettings() -> [SettingSection] {
-        let introduction = ShowIntroductionSetting(settings: self, settingsDelegate: self)
-        guard CertBrowserFeaturePolicy.current.allowsMozillaSupport else {
-            return [SettingSection(title: nil, children: [introduction])]
-        }
-        var supportSettings: [Setting] = [introduction, SendFeedbackSetting(settingsDelegate: parentCoordinator)]
+        guard CertBrowserFeaturePolicy.current.allowsMozillaSupport else { return [] }
+        var supportSettings: [Setting] = [
+            ShowIntroductionSetting(settings: self, settingsDelegate: self),
+            SendFeedbackSetting(settingsDelegate: parentCoordinator)
+        ]
 
         // Only add this toggle to the Settings if Sent from Firefox feature flag is enabled from Nimbus
         if featureFlagsProvider.isEnabled(.sentFromFirefox), let profile {
@@ -513,12 +514,32 @@ class AppSettingsTableViewController: SettingsTableViewController,
                                children: supportSettings)]
     }
 
-    private func getAboutSettings() -> [SettingSection] {
-        if AppInfo.isPersonalBuild {
-            return [SettingSection(title: NSAttributedString(string: .AppSettingsAbout),
-                                   children: [VersionSetting(settingsDelegate: self),
-                                              LicenseAndAcknowledgementsSetting(settingsDelegate: parentCoordinator)])]
+    private func getCertBrowserSettings() -> [SettingSection] {
+        var items = [Setting]()
+        if let profile {
+            items.append(BoolSetting(
+                prefs: profile.prefs,
+                theme: currentTheme(),
+                prefKey: MinistryCertificateTrust.preferenceKey,
+                defaultValue: MinistryCertificateTrust.defaultEnabled,
+                titleText: .Settings.Browsing.TrustMinistryCertificates,
+                statusText: .Settings.Browsing.TrustMinistryCertificatesDescription
+            ))
         }
+        if let root = MinistryCertificateTrust.rootDetails {
+            items.append(CertBrowserRootSetting(root: root))
+        }
+        items += [
+            PrivacyPolicySetting(theme: currentTheme(), settingsDelegate: parentCoordinator),
+            ShowIntroductionSetting(settings: self, settingsDelegate: self),
+            VersionSetting(settingsDelegate: self),
+            LicenseAndAcknowledgementsSetting(settingsDelegate: parentCoordinator)
+        ]
+        return [SettingSection(title: NSAttributedString(string: AppName.shortName.rawValue), children: items)]
+    }
+
+    private func getAboutSettings() -> [SettingSection] {
+        if AppInfo.isPersonalBuild { return getCertBrowserSettings() }
 
         let aboutSettings = [
             AppStoreReviewSetting(settingsDelegate: parentCoordinator),

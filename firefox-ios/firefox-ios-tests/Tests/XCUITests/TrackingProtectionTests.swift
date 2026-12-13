@@ -225,14 +225,12 @@ class TrackingProtectionTests: BaseTestCase {
         let settingsScreen = SettingScreen(app: app)
         ToolbarScreen(app: app).tapSettingsMenuButton()
         MainMenuScreen(app: app).tapSettings()
-        settingsScreen.openBrowsingSettings()
         let trustSwitch = app.switches["trustMinistryCertificates"]
         scrollToElement(trustSwitch)
         mozWaitForElementToExist(trustSwitch)
         XCTAssertEqual(trustSwitch.value as? String, "1")
         trustSwitch.waitAndTap()
         XCTAssertEqual(trustSwitch.value as? String, "0")
-        settingsScreen.tapBackToSettings()
         settingsScreen.closeSettingsWithDoneButton()
 
         XCUIDevice.shared.press(.home)
@@ -241,10 +239,8 @@ class TrackingProtectionTests: BaseTestCase {
         app.launch()
         ToolbarScreen(app: app).tapSettingsMenuButton()
         MainMenuScreen(app: app).tapSettings()
-        settingsScreen.openBrowsingSettings()
         scrollToElement(trustSwitch)
         XCTAssertEqual(trustSwitch.value as? String, "0")
-        settingsScreen.tapBackToSettings()
         settingsScreen.closeSettingsWithDoneButton()
     }
 
