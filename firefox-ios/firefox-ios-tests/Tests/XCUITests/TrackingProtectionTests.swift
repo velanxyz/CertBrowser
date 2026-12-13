@@ -63,6 +63,9 @@ class TrackingProtectionTests: BaseTestCase {
         welcome.name = "CertBrowser welcome"
         welcome.lifetime = .keepAlways
         add(welcome)
+        app.buttons["CertBrowser.Privacy"].waitAndTap()
+        mozWaitForElementToExist(app.buttons["Russian Trusted Root CA"])
+        app.buttons["CertBrowser.CloseNotice"].waitAndTap()
         start.waitAndTap()
         waitForTabsButton()
         let links = app.descendants(matching: .any)

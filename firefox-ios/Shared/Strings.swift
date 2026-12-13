@@ -10048,6 +10048,36 @@ extension String {
             "resources. The browser downloads a list of known breaches from Mozilla Monitor and checks " +
             "saved logins on this device. This request contains no usernames or passwords.",
         comment: "CertBrowser welcome and privacy information")
+    public static let CertBrowserWelcome = MZLocalizedString(
+        key: "CertBrowser.Welcome",
+        tableName: "Settings",
+        value: "Welcome!",
+        comment: "CertBrowser personal build")
+    public static let CertBrowserWelcomeTrust = MZLocalizedString(
+        key: "CertBrowser.WelcomeTrust",
+        tableName: "Settings",
+        value: "Trust is on by default for all sites in this browser. You can turn it off in Settings.",
+        comment: "CertBrowser personal build")
+    public static let CertBrowserWelcomeLocal = MZLocalizedString(
+        key: "CertBrowser.WelcomeLocal",
+        tableName: "Settings",
+        value: "Passwords, bookmarks and history are stored on your iPhone. Sync is off.",
+        comment: "CertBrowser personal build")
+    public static let CertBrowserSearchTitle = MZLocalizedString(
+        key: "CertBrowser.SearchTitle",
+        tableName: "Settings",
+        value: "Search and suggestions",
+        comment: "CertBrowser personal build")
+    public static let CertBrowserWelcomeSearch = MZLocalizedString(
+        key: "CertBrowser.WelcomeSearch",
+        tableName: "Settings",
+        value: "When suggestions are on, your search provider sees what you type.",
+        comment: "CertBrowser personal build")
+    public static let CertBrowserMore = MZLocalizedString(
+        key: "CertBrowser.More",
+        tableName: "Settings",
+        value: "More about privacy",
+        comment: "CertBrowser personal build")
     public static let CertBrowserContinue = MZLocalizedString(
         key: "CertBrowser.Continue",
         tableName: "Settings",
