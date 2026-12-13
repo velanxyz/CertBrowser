@@ -666,6 +666,22 @@ class BrowserViewControllerWebViewDelegateTests: XCTestCase {
     }
 
     @MainActor
+    func testFailedDownloadClearsOnlyItsOwnTabBeforeLoadingErrorPage() throws {
+        let subject = createSubject()
+        let tab = createTab()
+        let otherTab = createTab()
+        tabManager.tabs = [tab, otherTab]
+        let webView = try XCTUnwrap(tab.webView)
+        subject.assignWebView(webView)
+        let failure = URLError(.serverCertificateUntrusted)
+
+        subject.webView(try XCTUnwrap(otherTab.webView), didFailProvisionalNavigation: nil, withError: failure)
+        XCTAssertTrue(subject.pendingDownloadWebView === webView)
+        subject.webView(webView, didFailProvisionalNavigation: nil, withError: failure)
+        XCTAssertNil(subject.pendingDownloadWebView)
+    }
+
+    @MainActor
     func testWebViewDidFailProvisionalNavigation_clearsPendingGoogleLensSearch() {
         let gleanWrapper = MockGleanWrapper()
         let subject = createSubject(gleanWrapper: gleanWrapper)

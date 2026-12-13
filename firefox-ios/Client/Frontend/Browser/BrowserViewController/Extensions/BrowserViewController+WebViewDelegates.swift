@@ -1342,6 +1342,10 @@ extension BrowserViewController: WKNavigationDelegate {
             return
         }
 
+        if webView === pendingDownloadWebView {
+            pendingDownloadWebView = nil
+        }
+
         if let url = error.userInfo[NSURLErrorFailingURLErrorKey] as? URL {
             guard var errorPageURLComponents = URLComponents(
                 string: "\(InternalURL.baseUrl)/\(ErrorPageHandler.path)") else {
