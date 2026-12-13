@@ -198,6 +198,15 @@ final class HTTPDownload: Download, URLSessionTaskDelegate, URLSessionDownloadDe
 
     // MARK: - URLSessionTaskDelegate
 
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        didReceive challenge: URLAuthenticationChallenge,
+        completionHandler: @escaping @Sendable (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
+    ) {
+        MinistryCertificateTrust.handleDownloadChallenge(challenge, completion: completionHandler)
+    }
+
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         // Don't bubble up cancellation as an error if the
         // error is `.cancelled` and we have resume data.

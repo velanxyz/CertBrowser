@@ -33,6 +33,44 @@ final class TemporaryDocumentTests: XCTestCase, @unchecked Sendable {
         try await super.tearDown()
     }
 
+    func testPersonalDocumentsUseSeparateConnections() throws {
+        try XCTSkipUnless(AppInfo.isPersonalBuild)
+        XCTAssertFalse(MinistryCertificateTrust.documentSession === URLSession.sharedWithVPNProxy)
+    }
+
+    func testDocumentAuthenticationOnlyReusesPasswordForOriginalHost() async throws {
+        let saved = URLCredential(user: "user", password: "example", persistence: .none)
+        let document = DefaultTemporaryDocument(filename: filename, request: request, credential: saved)
+        let task = mockURLSession.downloadTask(with: request)
+        defer { task.cancel() }
+
+        for host in ["example.com", "other.example"] {
+            let space = URLProtectionSpace(
+                host: host,
+                port: 443,
+                protocol: "https",
+                realm: nil,
+                authenticationMethod: NSURLAuthenticationMethodHTTPBasic
+            )
+            let challenge = URLAuthenticationChallenge(
+                protectionSpace: space,
+                proposedCredential: nil,
+                previousFailureCount: 0,
+                failureResponse: nil,
+                error: nil,
+                sender: MockURLAuthenticationChallengeSender()
+            )
+            let sameHost = host == request.url?.host
+            let handled = expectation(description: "HTTP authentication for \(host)")
+            document.urlSession(mockURLSession, task: task, didReceive: challenge) { action, credential in
+                XCTAssertEqual(action, sameHost ? .useCredential : .performDefaultHandling)
+                XCTAssertEqual(credential, sameHost ? saved : nil)
+                handled.fulfill()
+            }
+            await fulfillment(of: [handled], timeout: 2)
+        }
+    }
+
     func testInit_appliesCookiesToRequest() async {
         let expectation = XCTestExpectation(description: "Response should be called")
         let cookie = HTTPCookie(

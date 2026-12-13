@@ -6,6 +6,7 @@ import Foundation
 import Common
 import Security
 import CryptoKit
+import UIKit
 
 struct MinistryCertificateTrust: Sendable {
     // SecTrustCopyCertificateChain is thread-safe. Page trust is read here and evaluated on a new trust object.
@@ -51,7 +52,7 @@ struct MinistryCertificateTrust: Sendable {
               CFErrorGetDomain(failure) == kCFErrorDomainOSStatus,
               [Int(errSecNotTrusted), Int(errSecCreateChainFailed)].contains(CFErrorGetCode(failure)) else { return nil }
 
-        // Keep the TLS policies that WebKit supplied for this connection.
+        // Keep the TLS policies supplied for this connection.
         guard setAnchor(anchor, on: trust) else { return nil }
         if SecTrustEvaluateWithError(trust, nil) {
             return URLCredential(trust: trust)
@@ -83,5 +84,37 @@ struct MinistryCertificateTrust: Sendable {
             return false
         }
         return true
+    }
+}
+
+extension MinistryCertificateTrust {
+    private static let isolatedDocuments = URLSession(configuration: .default.withVPNProxy())
+
+    static var documentSession: URLSession {
+        AppInfo.isPersonalBuild ? isolatedDocuments : .sharedWithVPNProxy
+    }
+
+    static func handleDownloadChallenge(
+        _ challenge: URLAuthenticationChallenge,
+        completion: @escaping @Sendable (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
+    ) {
+        let space = challenge.protectionSpace
+        guard AppInfo.isPersonalBuild, challenge.previousFailureCount == 0,
+              space.authenticationMethod == NSURLAuthenticationMethodServerTrust,
+              space.serverTrust != nil else {
+            completion(.performDefaultHandling, nil)
+            return
+        }
+
+        Task.detached(priority: .userInitiated) {
+            let policy = await MainActor.run {
+                (UIApplication.shared.delegate as? AppDelegate)?.ministryCertificateTrust
+            }
+            guard let trust = space.serverTrust, let credential = policy?.credential(for: trust) else {
+                completion(.performDefaultHandling, nil)
+                return
+            }
+            completion(.useCredential, credential)
+        }
     }
 }

@@ -131,7 +131,7 @@ final class DefaultTemporaryDocument: NSObject,
         mimeType: String? = nil,
         cookies: [HTTPCookie] = [],
         credential: URLCredential? = nil,
-        sessionProvider: @escaping () -> URLSession = { .sharedWithVPNProxy },
+        sessionProvider: @escaping () -> URLSession = { MinistryCertificateTrust.documentSession },
         logger: Logger = DefaultLogger.shared
     ) {
         self.request = Self.applyCookiesToRequest(request, cookies: cookies)
@@ -149,7 +149,7 @@ final class DefaultTemporaryDocument: NSObject,
         preflightResponse: URLResponse,
         request: URLRequest? = nil,
         mimeType: String? = nil,
-        sessionProvider: @escaping () -> URLSession = { .sharedWithVPNProxy },
+        sessionProvider: @escaping () -> URLSession = { MinistryCertificateTrust.documentSession },
         logger: Logger = DefaultLogger.shared
     ) {
         self.request = request
@@ -208,7 +208,8 @@ final class DefaultTemporaryDocument: NSObject,
             return tempFile
         }
         guard let request else { return nil }
-        let response = try? await sessionProvider().download(for: request)
+        let delegate = AppInfo.isPersonalBuild ? WeakURLSessionDelegate(delegate: self) : nil
+        let response = try? await sessionProvider().download(for: request, delegate: delegate)
         guard let location = response?.0, let tempFileURL = storeTempDownloadFile(at: location) else { return nil }
 
         return tempFileURL
@@ -323,6 +324,10 @@ final class DefaultTemporaryDocument: NSObject,
         completionHandler: @escaping @Sendable (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
     ) {
         let method = challenge.protectionSpace.authenticationMethod
+        if method == NSURLAuthenticationMethodServerTrust {
+            MinistryCertificateTrust.handleDownloadChallenge(challenge, completion: completionHandler)
+            return
+        }
         let isHTTPAuthChallenge = method == NSURLAuthenticationMethodHTTPBasic
             || method == NSURLAuthenticationMethodHTTPDigest
             || method == NSURLAuthenticationMethodNTLM
