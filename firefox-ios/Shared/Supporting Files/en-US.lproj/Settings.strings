@@ -156,7 +156,7 @@
 
 "CertBrowser.Trust" = "CertBrowser includes the Russian Trusted Root CA. Trust applies to all sites by default. Change it in Settings under Browsing, then restart the app.";
 "CertBrowser.LocalTitle" = "Data on this iPhone";
-"CertBrowser.Local" = "The browser stores your passwords, bookmarks and history on this device. Mozilla Sync and automatic usage and crash reports are off.";
+"CertBrowser.Local" = "The browser stores your passwords, bookmarks and history on this device. Sync and automatic usage and crash reports are off.";
 "CertBrowser.NetworkTitle" = "Network connections";
 "CertBrowser.Network" = "Sites receive your requests. Your search provider receives searches and, if suggestions are on, text you type. The browser also downloads search settings, protection lists and translation resources. The browser downloads a list of known breaches from Mozilla Monitor and checks saved logins on this device. This request contains no usernames or passwords.";
 "CertBrowser.Continue" = "Start browsing";

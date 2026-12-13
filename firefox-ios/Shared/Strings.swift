@@ -10032,7 +10032,7 @@ extension String {
     public static let CertBrowserLocal = MZLocalizedString(
         key: "CertBrowser.Local",
         tableName: "Settings",
-        value: "The browser stores your passwords, bookmarks and history on this device. Mozilla Sync and " +
+        value: "The browser stores your passwords, bookmarks and history on this device. Sync and " +
             "automatic usage and crash reports are off.",
         comment: "CertBrowser welcome and privacy information")
     public static let CertBrowserNetworkTitle = MZLocalizedString(
