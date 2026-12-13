@@ -268,7 +268,10 @@ class NavigationTest: FeatureFlaggedTestSuite {
         navigator.goto(HomePanelsScreen)
         navigator.openURL(path(forTestPage: TestPages.exampleHTML))
         waitUntilPageLoad()
-        app.webViews.links[website_2["link"]!].press(forDuration: 2)
+        let link = app.webViews.links[website_2["link"]!]
+        mozWaitForElementToExist(link)
+        XCTAssertTrue(link.waitForFrameToSettle())
+        link.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 2)
         app.buttons[optionSelected].waitAndTap()
     }
 
