@@ -157,7 +157,11 @@ class AppSettingsTableViewControllerTests: XCTestCase {
         XCTAssertEqual(controls.first?.prefKey, MinistryCertificateTrust.preferenceKey)
         XCTAssertEqual(controls.first?.getDefaultValue(), true)
         XCTAssertTrue(group.children.contains { $0 is CertBrowserRootSetting })
-        XCTAssertTrue(group.children.contains { $0 is VersionSetting })
+        let version = try XCTUnwrap(group.children.compactMap { $0 as? VersionSetting }.first)
+        let display = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+        XCTAssertEqual(AppInfo.displayVersion, display)
+        XCTAssertEqual(AppInfo.appVersion, Bundle.main.object(forInfoDictionaryKey: "FirefoxBaseVersion") as? String)
+        XCTAssertTrue(version.status?.string.contains("Firefox \(AppInfo.appVersion)") == true)
         XCTAssertTrue(group.children.contains { $0 is PrivacyPolicySetting })
         XCTAssertEqual(sections.flatMap { $0.children }.filter { $0 is PrivacyPolicySetting }.count, 1)
     }

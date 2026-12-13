@@ -20,6 +20,26 @@ class SettingsTests: FeatureFlaggedTestBase {
         try await super.tearDown()
     }
 
+    func testPersonalCertificateSettings() {
+        app.launchArguments += ["-AppleLanguages", "(ru-RU)", "-AppleLocale", "ru_RU"]
+        app.launch()
+        waitForTabsButton()
+        ToolbarScreen(app: app).tapSettingsMenuButton()
+        MainMenuScreen(app: app).tapSettings()
+        scrollToElement(app.cells[AccessibilityIdentifiers.Settings.Licenses.title])
+        let root = app.cells["CertBrowser.Root"]
+        mozWaitForElementToExist(root)
+        XCTAssertTrue(root.label.contains("Russian Trusted Root CA"))
+        let settings = XCTAttachment(screenshot: app.screenshot())
+        settings.name = "CertBrowser settings"
+        settings.lifetime = .keepAlways
+        add(settings)
+        root.waitAndTap()
+        let fingerprint = app.staticTexts["CertBrowser.RootFingerprint"]
+        mozWaitForElementToExist(fingerprint)
+        XCTAssertTrue(fingerprint.label.hasPrefix("D2:6D:2D:02:31:B7:"))
+    }
+
     func testPersonalPrivacyShowsBundledRoot() {
         app.launchArguments += ["-AppleLanguages", "(ru-RU)", "-AppleLocale", "ru_RU"]
         app.launch()
