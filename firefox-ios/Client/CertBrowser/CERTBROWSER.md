@@ -15,7 +15,7 @@
 |---|---|
 | Название | CertBrowser. В личной сборке имя задано для iOS и текстов с подстановкой названия приложения. Иконка пока исходная. |
 | Интерфейс | Сохраняем главную страницу, вкладки, адресную строку, меню и темы Firefox. Шапка главной страницы показывает название CertBrowser рядом с исходной иконкой. Приветствие и уведомление о конфиденциальности используют [локальный экран](CertBrowserInfo.swift). В разделе «О приложении» оставлены версия и лицензии. |
-| Тексты | Заменяем Firefox там, где так называется само приложение. Сохраняем имена сторонних продуктов, авторство и лицензии. Для собственных экранов есть русский и английский тексты. В личной сборке [скрипт](permission-prompts.py) подставляет имя из приложения в системные запросы разрешений перед подписью. Исходные переводы Mozilla не меняются. Внешняя справка остаётся справкой Mozilla. |
+| Тексты | Заменяем Firefox там, где так называется само приложение. Сохраняем имена сторонних продуктов, авторство и лицензии. Для собственных экранов есть русский и английский тексты. В личной сборке [скрипт](permission-prompts.py) подставляет имя из приложения в системные запросы разрешений перед подписью. Исходные переводы Mozilla не меняются. В настройках убраны отправка отзывов и переход в справку Mozilla. Убраны ссылки на неё в приватных вкладках, подсказках менеджера паролей, защите от отслеживания, блокировке рекламы и предупреждении о сертификате. |
 | Поиск | Google по умолчанию, если он входит в список региона и у профиля нет сохранённого порядка. Сохраняем стандартный выбор поисковиков и выбор пользователя после обновления. |
 | Языки | Пока оставляем все локализации. Избегаем ручной правки каждого перевода. |
 | Личные данные | Сохраняем локальный менеджер паролей, автозаполнение, карты и адреса. Отключаем вход в аккаунт Mozilla и облачную синхронизацию. |
@@ -37,6 +37,8 @@
 
 Переключатель «Доверять сертификатам Минцифры» находится в настройках в разделе «Просмотр сайтов». Изменение вступает в силу после полного перезапуска приложения. Проверку выполняет [MinistryCertificateTrust](MinistryCertificateTrust.swift).
 
+[Загрузчик файлов](../Frontend/Browser/DownloadHelper/Download.swift) и [временные документы](../TabManagement/Document/TemporaryDocument.swift) используют тот же переключатель при запросе доверия серверу. Для временных документов выделена отдельная сессия URLSession, чтобы соединения с дополнительным доверием не использовались другими службами приложения. Правила доверия iOS за пределами браузера не меняются.
+
 - Корневой сертификат поставляется с приложением. Устанавливать профиль доверия на iPhone не требуется.
 - По умолчанию доверие включено. В настройках есть переключатель. Дополнительное доверие действует для любого домена, если его цепочка корректно проверяется до встроенного корня.
 - Сначала используем системную проверку. Дополнительный корень пробуем только при ошибках доверия к корню или построения цепочки. Сохраняем проверки имени хоста и срока действия. Точка интеграции — [handleServerTrust](../Frontend/Browser/BrowserViewController/Extensions/BrowserViewController+WebViewDelegates.swift).
@@ -55,7 +57,7 @@
 
 | Компонент | Реализация |
 |---|---|
-| VPN, Quick Answers, пересказ, Relay, Google Lens, FoxDash | [Политика функций](CertBrowserFeaturePolicy.swift) проверяется до чтения флагов и сохранённых предпочтений. Отдельно ограничены прямые пути запуска. |
+| VPN, Quick Answers, пересказ, Relay, Google Lens, FoxDash | [Политика функций](CertBrowserFeaturePolicy.swift) проверяется до чтения флагов и сохранённых предпочтений. При запуске и возврате в приложение пропускаем проверку модели Apple Intelligence для пересказа. Настройку языка пересказа не переносим. В меню разработчика скрыты инструменты VPN, Quick Answers и Firefox Suggest. |
 | Firefox Suggest, популярные запросы, спонсорские ярлыки, рекомендованные статьи, опросы | Отключены в личной сборке. Подсказки выбранного поисковика, история и закладки остаются. |
 | Удалённые эксперименты | [Experiments](../Experiments/Experiments.swift) использует NimbusDisabled с локальными значениями. |
 | Mozilla Account и Sync | [AppLaunchUtil](../Application/AppLaunchUtil.swift) завершает этап запуска без входа. [Profile](../../Providers/Profile.swift) открывает локальные хранилища без RustSyncManager. Поиск пропускает чтение и фильтрацию вкладок с других устройств. |
@@ -116,6 +118,8 @@ MOZ_BUNDLE_ID = YOUR_UNIQUE_BUNDLE_ID
 
 В универсальной сборке для `generic/platform=iOS` сумма размеров файлов составила 407,79 МиБ. Из них 178,13 МиБ занимает Assets.car, 110,39 МиБ — Frameworks и 93,08 МиБ — Client.debug.dylib. Состав ресурсов зависит от целевого устройства. Для прямого сравнения размеров выбирайте одинаковый destination. Локализации и альтернативные иконки сохранены.
 
+13 декабря 2026 года по карте линковки `Client.debug.dylib` для arm64 суммарный размер символов QuickAnswersKit, VPNKit и LLMKit составил около 0,99 МиБ (677 629, 201 599 и 160 750 байт соответственно). Эта оценка охватывает символы трёх объектных файлов. Реальную экономию места можно измерить только сравнением двух сборок. Зависимости оставляем для совместимости с обновлениями Firefox.
+
 На симуляторе iPhone SE 3 с iOS 27.2 в Debug замерили время от команды запуска до обнаружения обоих банковских ярлыков на снимке экрана. Первый запуск с пропуском приветствия занял 3,74 с. После завершения процесса повторные запуски заняли 5,16, 3,59 и 4,02 с. Через 4 с после появления ярлыков RSS основного процесса при повторных запусках был в пределах 484–486 МиБ. В замер времени вошли расходы на simctl и снимки экрана. Для оценки на физическом iPhone нужны отдельные замеры, включая WebKit и расход энергии.
 
 ## Проверка личной сборки
@@ -146,6 +150,16 @@ xcodebuild test -project firefox-ios/Client.xcodeproj -scheme Fennec \
   -only-testing:ClientTests/SearchEnginesManagerTests \
   -only-testing:ClientTests/PasswordManagerViewModelTests \
   -only-testing:ClientTests/TopSitesHelperTests \
+  -only-testing:ClientTests/BrowserViewControllerWebViewDelegateTests/testFailedDownloadClearsOnlyItsOwnTabBeforeLoadingErrorPage \
+  -only-testing:ClientTests/HTTPDownloadTests \
+  -only-testing:ClientTests/DownloadTests \
+  -only-testing:ClientTests/DownloadHelperTests \
+  -only-testing:ClientTests/TemporaryDocumentTests \
+  -only-testing:ClientTests/AppleIntelligenceUtilTests \
+  -only-testing:ClientTests/SummarizerPrefsMigrationTests \
+  -only-testing:ClientTests/AdBlockerSettingTests \
+  -only-testing:ClientTests/BlockedTrackersTableViewControllerTests \
+  -only-testing:ClientTests/BlockedTrackersFooterViewTests \
   -only-testing:ClientTests/MinistryCertificateTrustTests
 
 xcodebuild test -project firefox-ios/Client.xcodeproj -scheme Fennec \
@@ -157,6 +171,10 @@ xcodebuild test -project firefox-ios/Client.xcodeproj -scheme Fennec \
   -only-testing:XCUITests/NavigationTest/testDownloadLink \
   -only-testing:XCUITests/PrivateBrowsingTest/testPrivateTabDoesNotTrackHistory \
   -only-testing:XCUITests/SettingsTests/testPersonalPrivacyShowsBundledRoot \
+  -only-testing:XCUITests/SettingsTests/testHelpOpensSUMOInTab \
+  -only-testing:XCUITests/PrivateBrowsingTest/testWhoMightSeeMyActivityLink \
+  -only-testing:XCUITests/TrackingProtectionTests/testPersonalDownloadWithBundledRoot \
+  -only-testing:XCUITests/TrackingProtectionTests/testPersonalDownloadWithDisabledRoot \
   -only-testing:XCUITests/TrackingProtectionTests/testPersonalPrivateBankNavigation \
   -only-testing:XCUITests/TrackingProtectionTests/testVTBShortcutUsesVerifiedCertificate \
   -only-testing:XCUITests/TrackingProtectionTests/testSberShortcutUsesVerifiedCertificate \
@@ -167,7 +185,9 @@ xcodebuild test -project firefox-ios/Client.xcodeproj -scheme Fennec \
 
 После полного завершения приложения восстановилась вкладка с локальной страницей Example Domain, в библиотеке сохранилась закладка. Для этого сценария в UI-тестах Firefox включаем `LaunchArguments.EnableSessionRestore` с первого запуска, иначе тестовое приложение пропускает сохранение вкладок. Отдельно проверили открытие сайта по закреплённому ярлыку. В светлом и тёмном режиме проверили доступ к отпечатку из настроек, в том числе с увеличенным размером текста.
 
-Скачали локальную тестовую HTML-страницу через контекстное меню и открыли её из списка загрузок. После посещения страницы в приватной вкладке число записей в истории не изменилось. На симуляторе iPhone 16 с iOS 27.2 [общедоступный PDF ВТБ](https://www.vtb.ru/media-files/vtb.ru/sitepages/personal/karty/debetovye/multikarta/spisok-gorodov-dostavka.pdf) открылся во вкладке. Для того же файла команда Download Link завершилась сообщением Download Cancelled и ошибкой доверия `-1202`. Проверка сертификатов для иконок закреплений не распространяется на загрузчик файлов.
+Скачали локальную тестовую HTML-страницу через контекстное меню и открыли её из списка загрузок. После посещения страницы в приватной вкладке число записей в истории не изменилось. На симуляторе iPhone 16 с iOS 27.2 [общедоступный PDF ВТБ](https://www.vtb.ru/media-files/vtb.ru/sitepages/personal/karty/debetovye/multikarta/spisok-gorodov-dostavka.pdf) открылся во вкладке. 13 декабря 2026 года после исправления ошибки доверия `-1202` этот файл сохранился через Download Link и появился в списке загрузок. Проверили размер 401 825 байт, заголовок `%PDF-1.5` и маркер `%%EOF`. При отключённом доверии после перезапуска тот же пункт меню вызвал предупреждение о сертификате до подтверждения загрузки. [Обработчик ошибки](../Frontend/Browser/BrowserViewController/Extensions/BrowserViewController+WebViewDelegates.swift) сбрасывает признак принудительной загрузки для затронутой вкладки перед открытием страницы ошибки.
+
+На локальном HTTP-сервере проверили оба способа загрузки временных документов. При возобновлении загрузки файла размером 3 МиБ сервер вернул HTTP 206 со смещения 65 536 байт. Содержимое совпало с исходным файлом побайтно.
 
 В приватной вкладке проверили переход из Сбера в Т-Банк и на example.com. Домен в карточке обновился, на example.com значок исчез. В обычной вкладке проверили открытие обеих страниц входа, сведения о цепочке и исчезновение значка при переходе на обычный HTTPS-сайт. После выключения доверия и перезапуска оба банка показали предупреждение TLS. Проверка на физическом iPhone и анализ трафика за полный сеанс остаются отдельными задачами.
 
