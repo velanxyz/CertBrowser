@@ -286,6 +286,8 @@ class UITestAppDelegate: AppDelegate {
                     // Couldn't delete some document contents.
                 }
             }
+        } catch CocoaError.fileReadNoSuchFile {
+            return
         } catch {
             fatalError("Could not retrieve documents at \(rootPath): \(error)")
         }
