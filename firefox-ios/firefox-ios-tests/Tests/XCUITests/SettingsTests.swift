@@ -470,7 +470,6 @@ class SettingsTests: FeatureFlaggedTestBase {
             table.cells[settingsQuery.Homepage.homeSettings],
             table.cells[settingsQuery.Browsing.title],
             table.cells[settingsQuery.Theme.title],
-            table.cells[settingsQuery.AppIconSelection.settingsRowTitle],
             table.cells[settingsQuery.Siri.title],
             table.cells[settingsQuery.AutofillsPasswords.title],
             table.cells[settingsQuery.ClearData.title],
@@ -483,6 +482,7 @@ class SettingsTests: FeatureFlaggedTestBase {
             table.cells[settingsQuery.Licenses.title]
         ]
         if isFennec {
+            XCTAssertFalse(table.cells[settingsQuery.AppIconSelection.settingsRowTitle].exists)
             XCTAssertFalse(table.cells[settingsQuery.SendFeedback.title].exists)
             XCTAssertFalse(table.cells[settingsQuery.Help.title].exists)
         } else {
@@ -491,6 +491,7 @@ class SettingsTests: FeatureFlaggedTestBase {
             settingsElements += [
                 defaultBrowser,
                 table.cells[settingsQuery.ConnectSetting.title],
+                table.cells[settingsQuery.AppIconSelection.settingsRowTitle],
                 table.cells[settingsQuery.SendFeedback.title],
                 table.cells[settingsQuery.SendData.sendTechnicalDataTitle],
                 table.cells[settingsQuery.SendData.sendDailyUsagePingTitle],

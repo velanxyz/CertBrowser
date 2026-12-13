@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import Common
 import Foundation
 
 /// This struct defines all the non-standard image identifiers of icons and images used in the app.
@@ -10,13 +11,13 @@ import Foundation
 /// Sing the song if you must.
 enum ImageIdentifiers {
     public static let badgeMask = "badge-mask"
-    public static let firefoxFavicon = "faviconFox"
+    public static let firefoxFavicon = AppInfo.isPersonalBuild ? "OrbitMark" : "faviconFox"
     public static let foxConfirmation = "foxConfirmation"
     public static let foxDefaultBrowser = "foxDefaultBrowser"
     public static let foxWithStars = "foxWithStars"
-    public static let homeHeaderLogoBall = "fxHomeHeaderLogoBall"
+    public static let homeHeaderLogoBall = AppInfo.isPersonalBuild ? "OrbitMark" : "fxHomeHeaderLogoBall"
     public static let homeHeaderLogoText = "fxHomeHeaderLogoText"
-    public static let logo = "splash"
+    public static let logo = AppInfo.isPersonalBuild ? "OrbitMark" : "splash"
     public static let logoAmex = "logo_amex"
     public static let logoDiners = "logo_diners"
     public static let logoDiscover = "logo_discover"

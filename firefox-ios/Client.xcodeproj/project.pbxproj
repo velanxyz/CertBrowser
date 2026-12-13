@@ -2278,6 +2278,7 @@
 		E4CD9F541A71506400318571 /* Reader.html in Resources */ = {isa = PBXBuildFile; fileRef = E4CD9F531A71506400318571 /* Reader.html */; };
 		E4CD9F6D1A77DD2800318571 /* ReaderModeStyleViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4CD9F6C1A77DD2800318571 /* ReaderModeStyleViewController.swift */; };
 		E4D6BEB91A0930EC00F538BD /* LaunchScreen.xib in Resources */ = {isa = PBXBuildFile; fileRef = E4D6BEB81A0930EC00F538BD /* LaunchScreen.xib */; };
+		CB1620000000000000000011 /* CertBrowserLaunch.xib in Resources */ = {isa = PBXBuildFile; fileRef = CB1620000000000000000010 /* CertBrowserLaunch.xib */; };
 		E4E25CCB1CA99E7400D0F088 /* HexExtensionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4E25CCA1CA99E7400D0F088 /* HexExtensionsTests.swift */; };
 		E4E7EB6D1C4AED5E0094275D /* SupportUtilsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4E7EB6C1C4AED5E0094275D /* SupportUtilsTests.swift */; };
 		E51E24932EF1743D004F7785 /* ShareExtensionTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = E51E24922EF1743D004F7785 /* ShareExtensionTelemetry.swift */; };
@@ -2413,6 +2414,7 @@
 		ED6F82FB2D6E6C3400FC1098 /* AppIconView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED6F82FA2D6E6C3400FC1098 /* AppIconView.swift */; };
 		ED70CD812CE3BD2C0018761B /* MockStoreForMiddleware.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED70CD802CE3BD2C0018761B /* MockStoreForMiddleware.swift */; };
 		ED73684C2E4E61CD00DAF88E /* AppIcon_Developer.icon in Resources */ = {isa = PBXBuildFile; fileRef = ED73684B2E4E61CD00DAF88E /* AppIcon_Developer.icon */; };
+		CB1620000000000000000009 /* CertBrowser.icon in Resources */ = {isa = PBXBuildFile; fileRef = CB1620000000000000000008 /* CertBrowser.icon */; };
 		ED73684D2E4E61CD00DAF88E /* AppIcon_Beta.icon in Resources */ = {isa = PBXBuildFile; fileRef = ED73684A2E4E61CD00DAF88E /* AppIcon_Beta.icon */; };
 		ED7A08DB2CF674730035EC8F /* ShareMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED7A08DA2CF674730035EC8F /* ShareMessage.swift */; };
 		ED7A08DD2CF6749B0035EC8F /* ShareType.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED7A08DC2CF6749B0035EC8F /* ShareType.swift */; };
@@ -12579,6 +12581,7 @@
 		E4CD9F5A1A71506C00318571 /* Reader.css */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.css; path = Reader.css; sourceTree = "<group>"; };
 		E4CD9F6C1A77DD2800318571 /* ReaderModeStyleViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ReaderModeStyleViewController.swift; sourceTree = "<group>"; };
 		E4D6BEB81A0930EC00F538BD /* LaunchScreen.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = LaunchScreen.xib; sourceTree = "<group>"; };
+		CB1620000000000000000010 /* CertBrowserLaunch.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = CertBrowserLaunch.xib; sourceTree = "<group>"; };
 		E4D749219953D78CDF92E3C0 /* zh-CN */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-CN"; path = "zh-CN.lproj/ClearHistoryConfirm.strings"; sourceTree = "<group>"; };
 		E4E0BB151AFBC9E4008D6260 /* Shared-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "Shared-Bridging-Header.h"; path = "../Shared-Bridging-Header.h"; sourceTree = "<group>"; };
 		E4E0BB171AFBC9E4008D6260 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -12771,6 +12774,7 @@
 		ED70CD802CE3BD2C0018761B /* MockStoreForMiddleware.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockStoreForMiddleware.swift; sourceTree = "<group>"; };
 		ED73684A2E4E61CD00DAF88E /* AppIcon_Beta.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon_Beta.icon; sourceTree = "<group>"; };
 		ED73684B2E4E61CD00DAF88E /* AppIcon_Developer.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon_Developer.icon; sourceTree = "<group>"; };
+		CB1620000000000000000008 /* CertBrowser.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = CertBrowser.icon; sourceTree = "<group>"; };
 		ED7A08DA2CF674730035EC8F /* ShareMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareMessage.swift; sourceTree = "<group>"; };
 		ED7A08DC2CF6749B0035EC8F /* ShareType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareType.swift; sourceTree = "<group>"; };
 		ED7A08DE2CF674BA0035EC8F /* ShareTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareTab.swift; sourceTree = "<group>"; };
@@ -18267,6 +18271,7 @@
 				ED287B722E4D4C0500527204 /* AppIcon.icon */,
 				ED73684A2E4E61CD00DAF88E /* AppIcon_Beta.icon */,
 				ED73684B2E4E61CD00DAF88E /* AppIcon_Developer.icon */,
+				CB1620000000000000000008 /* CertBrowser.icon */,
 			);
 			path = LiquidGlassAppIcons;
 			sourceTree = "<group>";
@@ -18674,6 +18679,7 @@
 				96C11E972864BA1700840E7C /* DependencyInjection */,
 				8A9F0B5527C595F300FE09AE /* ImageIdentifiers.swift */,
 				E4D6BEB81A0930EC00F538BD /* LaunchScreen.xib */,
+				CB1620000000000000000010 /* CertBrowserLaunch.xib */,
 				D3BE7B251B054D4400641031 /* main.swift */,
 				F9DC95BA30E84DB19BF67B6B /* MergeWindowsManager.swift */,
 				AE2D5A86C71A4185990D0296 /* MergeWindowsQuickActionController.swift */,
@@ -19954,6 +19960,7 @@
 				E69922171B94E3EF007C480D /* Licenses.html in Resources */,
 				8A1F6C2F2BC5A62400DA6F86 /* PrivacyInfo.xcprivacy in Resources */,
 				ED73684C2E4E61CD00DAF88E /* AppIcon_Developer.icon in Resources */,
+				CB1620000000000000000009 /* CertBrowser.icon in Resources */,
 				ED73684D2E4E61CD00DAF88E /* AppIcon_Beta.icon in Resources */,
 				5FACA10C2D099A9E00B289BC /* AccessibilityTestPlan.xctestplan in Resources */,
 				D0FCF8061FE4772D004A7995 /* AllFramesAtDocumentEnd.js in Resources */,
@@ -19992,6 +19999,7 @@
 				8AF4E7712C45B98F00BAD91C /* RemotePasswordRules.json in Resources */,
 				D0FCF8071FE4772D004A7995 /* MainFrameAtDocumentEnd.js in Resources */,
 				E4D6BEB91A0930EC00F538BD /* LaunchScreen.xib in Resources */,
+				CB1620000000000000000011 /* CertBrowserLaunch.xib in Resources */,
 				D03F8F23200EAC1F003C2224 /* AllFramesAtDocumentStart.js in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -31959,7 +31967,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Manual;
 				DEVELOPMENT_TEAM = 43AQ936H96;
-				EXCLUDED_SOURCE_FILE_NAMES = "Client/Nimbus/TestData/*";
+				EXCLUDED_SOURCE_FILE_NAMES = "Client/Nimbus/TestData/* CertBrowser.icon CertBrowserLaunch.xib";
 				GCC_TREAT_WARNINGS_AS_ERRORS = NO;
 				INFOPLIST_FILE = Client/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -33234,7 +33242,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
 				DEVELOPMENT_TEAM = 43AQ936H96;
-				EXCLUDED_SOURCE_FILE_NAMES = "Client/Nimbus/TestData/*";
+				EXCLUDED_SOURCE_FILE_NAMES = "Client/Nimbus/TestData/* CertBrowser.icon CertBrowserLaunch.xib";
 				GCC_TREAT_WARNINGS_AS_ERRORS = NO;
 				INFOPLIST_FILE = Client/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -33553,6 +33561,8 @@
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 9G8J6YA743;
 				EXCLUDED_ARCHS = "";
 				EXCLUDED_SOURCE_FILE_NAMES = (
+					CertBrowser.icon,
+					CertBrowserLaunch.xib,
 					CredentialProvider.appex,
 					"Client/Nimbus/TestData/*",
 				);
@@ -33867,7 +33877,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
 				DEVELOPMENT_TEAM = 43AQ936H96;
-				EXCLUDED_SOURCE_FILE_NAMES = "Client/Nimbus/TestData/*";
+				EXCLUDED_SOURCE_FILE_NAMES = "Client/Nimbus/TestData/* CertBrowser.icon CertBrowserLaunch.xib";
 				GCC_TREAT_WARNINGS_AS_ERRORS = NO;
 				INFOPLIST_FILE = Client/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -34393,10 +34403,6 @@
 		F84B21DE1A090F8100AAB793 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon_Alt_Color_Blue AppIcon_Alt_Color_Cyan AppIcon_Alt_Color_Green AppIcon_Alt_Color_Orange AppIcon_Alt_Color_Pink AppIcon_Alt_Color_Purple AppIcon_Alt_Color_Red AppIcon_Alt_Color_Yellow AppIcon_Alt_Gradient_BlueHour AppIcon_Alt_Gradient_GoldenHour AppIcon_Alt_Gradient_Twilight AppIcon_Alt_Gradient_Sunset AppIcon_Alt_Gradient_Sunrise AppIcon_Alt_Gradient_NorthernLights AppIcon_Alt_Gradient_Midnight AppIcon_Alt_Gradient_Midday AppIcon_Alt_DarkPurple";
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon_Developer;
-				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
-				ASSETCATALOG_OTHER_FLAGS = "--enable-icon-stack-fallback-generation=disabled";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;

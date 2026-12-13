@@ -6,7 +6,8 @@ import UIKit
 
 /// LaunchScreen is the LaunchScreen.xib we show at launch, but loaded programmatically
 class LaunchScreenView: UIView {
-    private static let viewName = "LaunchScreen"
+    private static let viewName = Bundle.main.object(forInfoDictionaryKey: "UILaunchStoryboardName") as? String
+        ?? "LaunchScreen"
 
     class func fromNib() -> UIView? {
         guard let view = Bundle.main.loadNibNamed(

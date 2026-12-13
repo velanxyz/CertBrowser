@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="134" height="134" viewBox="150 150 940 940">
+  <defs>
+    <linearGradient id="FoldDark" gradientUnits="userSpaceOnUse" x1="428" y1="399" x2="596" y2="1005">
+      <stop offset="0.000" stop-color="#BD005B"/>
+      <stop offset="0.500" stop-color="#FF0A8E"/>
+      <stop offset="1.000" stop-color="#AF05FF"/>
+    </linearGradient>
+    <linearGradient id="RibbonDark" gradientUnits="userSpaceOnUse" x1="215" y1="700" x2="932" y2="318">
+      <stop offset="0.000" stop-color="#FF1267"/>
+      <stop offset="0.500" stop-color="#FF5C09"/>
+      <stop offset="1.000" stop-color="#FFDD00"/>
+    </linearGradient>
+    <linearGradient id="ArrowDark" gradientUnits="userSpaceOnUse" x1="469" y1="1030" x2="984" y2="662">
+      <stop offset="0.000" stop-color="#5300DB"/>
+      <stop offset="0.333" stop-color="#E300C7"/>
+      <stop offset="0.667" stop-color="#FF4342"/>
+      <stop offset="1.000" stop-color="#FFB000"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#FoldDark)" d="M 208,756 C 156,580 307,278 656,372 C 519,374 403,488 403,621 C 403,758 508,870 640,870 C 721,870 822,832 879,739 C 834,866 707,995 531,1001 C 438,1004 350,973 309,918 C 260,866 224,815 208,756 Z"/>
+  <path fill="url(#RibbonDark)" d="M 208,756 C 111,435 359,178 625,178 C 791,178 931,267 999,395 L 848,486 C 804,413 728,371 639,371 C 493,371 216,505 208,756 Z"/>
+  <path fill="url(#ArrowDark)" d="M 309,918 C 457,1067 779,944 879,742 L 796,720 L 1062,605 L 1038,846 L 1002,811 C 937,961 797,1063 624,1063 C 503,1063 385,1007 309,918 Z"/>
+</svg>

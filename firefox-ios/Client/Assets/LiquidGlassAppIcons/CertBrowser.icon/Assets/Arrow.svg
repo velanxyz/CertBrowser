@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1254 1254">
+  <defs>
+    <linearGradient id="Arrow" gradientUnits="userSpaceOnUse" x1="485" y1="988" x2="1054" y2="753">
+      <stop offset="0.000" stop-color="#3700AC"/>
+      <stop offset="0.500" stop-color="#6B10FF"/>
+      <stop offset="1.000" stop-color="#B213FF"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#Arrow)" d="M 309,918 C 457,1067 779,944 879,742 L 796,720 L 1062,605 L 1038,846 L 1002,811 C 937,961 797,1063 624,1063 C 503,1063 385,1007 309,918 Z"/>
+</svg>

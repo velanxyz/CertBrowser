@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1254 1254">
+  <defs>
+    <linearGradient id="Ribbon" gradientUnits="userSpaceOnUse" x1="205" y1="710" x2="883" y2="279">
+      <stop offset="0.000" stop-color="#FF289D"/>
+      <stop offset="0.500" stop-color="#FF183D"/>
+      <stop offset="1.000" stop-color="#FF9D00"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#Ribbon)" d="M 208,756 C 111,435 359,178 625,178 C 791,178 931,267 999,395 L 848,486 C 804,413 728,371 639,371 C 493,371 216,505 208,756 Z"/>
+</svg>
