@@ -581,7 +581,16 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
         subject.view.layoutIfNeeded()
 
         let collectionView = try getCollectionView(from: subject)
-        let pocketSectionIndex = try getPocketSectionIndex(from: collectionView)
+        let dataSource = try XCTUnwrap(collectionView.dataSource as? HomepageDiffableDataSource)
+        let pocket = dataSource.snapshot().sectionIdentifiers.firstIndex { section in
+            if case .pocket = section { return true }
+            return false
+        }
+        if AppInfo.isPersonalBuild {
+            XCTAssertNil(pocket)
+            return
+        }
+        let pocketSectionIndex = try XCTUnwrap(pocket)
         let headerIndexPath = IndexPath(item: 0, section: pocketSectionIndex)
         let headerAttributes = try XCTUnwrap(collectionView.layoutAttributesForSupplementaryElement(
             ofKind: UICollectionView.elementKindSectionHeader,
@@ -671,14 +680,6 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
 
     private func getCollectionView(from subject: HomepageViewController) throws -> UICollectionView {
         return try XCTUnwrap(subject.view.subviews.first(where: { $0 is UICollectionView }) as? UICollectionView)
-    }
-
-    private func getPocketSectionIndex(from collectionView: UICollectionView) throws -> Int {
-        let dataSource = try XCTUnwrap(collectionView.dataSource as? HomepageDiffableDataSource)
-        return try XCTUnwrap(dataSource.snapshot().sectionIdentifiers.firstIndex(where: { section in
-            if case .pocket = section { return true }
-            return false
-        }))
     }
 
     private func getPopulatedCollectionViewState(from currentState: HomepageState) async -> HomepageState {
