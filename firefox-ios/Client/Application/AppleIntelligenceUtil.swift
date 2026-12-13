@@ -31,8 +31,12 @@ struct AppleIntelligenceUtil {
     }
 
     @available(iOS 26.0, *)
-    func processAvailabilityState(_ model: LanguageModelProtocol = SystemLanguageModel.default) {
-        let isAvailable = checkAppleIntelligenceAvailability(with: model)
+    func processAvailabilityState(
+        _ model: @autoclosure () -> LanguageModelProtocol = SystemLanguageModel.default,
+        policy: CertBrowserFeaturePolicy = .current
+    ) {
+        guard policy.allowsAppleSummarizer else { return }
+        let isAvailable = checkAppleIntelligenceAvailability(with: model())
         let cannotUseAppleIntelligence = checkCannotUseAppleIntelligenceModel()
         userDefaults.set(isAvailable, forKey: PrefsKeys.appleIntelligenceAvailable)
         userDefaults.set(cannotUseAppleIntelligence, forKey: PrefsKeys.cannotRunAppleIntelligence)

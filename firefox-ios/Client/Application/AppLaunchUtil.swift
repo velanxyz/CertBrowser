@@ -43,7 +43,9 @@ final class AppLaunchUtil: FeatureFlaggable, Sendable {
         }
         DefaultBrowserUtility().migrateDefaultBrowserStatusIfNeeded(isFirstRun: introScreenManager.shouldShowIntroScreen)
 
-        SummarizerPrefsMigration(prefs: profile.prefs).migrateSelectedLanguage()
+        if CertBrowserFeaturePolicy.current.allowsAppleSummarizer {
+            SummarizerPrefsMigration(prefs: profile.prefs).migrateSelectedLanguage()
+        }
 
         if #available(iOS 26, *) {
             AppleIntelligenceUtil().processAvailabilityState()

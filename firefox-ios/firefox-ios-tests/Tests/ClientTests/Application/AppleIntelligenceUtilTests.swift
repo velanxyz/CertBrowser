@@ -23,7 +23,7 @@ final class AppleIntelligenceUtilTests: XCTestCase {
         try XCTSkipIf(ProcessInfo.processInfo.operatingSystemVersion.majorVersion < 26,
                       "Skipping test because it requires iOS 26 or later")
         let subject = createSubject()
-        subject.processAvailabilityState(MockLanguageModel(isAvailable: true))
+        subject.processAvailabilityState(MockLanguageModel(isAvailable: true), policy: .firefox)
 
         XCTAssertTrue(subject.isAppleIntelligenceAvailable)
         XCTAssertTrue(userDefaults.bool(forKey: PrefsKeys.appleIntelligenceAvailable))
@@ -35,12 +35,22 @@ final class AppleIntelligenceUtilTests: XCTestCase {
         try XCTSkipIf(ProcessInfo.processInfo.operatingSystemVersion.majorVersion < 26,
                       "Skipping test because it requires iOS 26 or later")
         let subject = createSubject()
-        subject.processAvailabilityState(MockLanguageModel(isAvailable: false))
+        subject.processAvailabilityState(MockLanguageModel(isAvailable: false), policy: .firefox)
 
         XCTAssertFalse(subject.isAppleIntelligenceAvailable)
         XCTAssertFalse(userDefaults.bool(forKey: PrefsKeys.appleIntelligenceAvailable))
         XCTAssertFalse(userDefaults.bool(forKey: PrefsKeys.cannotRunAppleIntelligence))
         XCTAssertEqual(userDefaults.setCalledCount, 2)
+    }
+
+    func testPersonalBuildDoesNotCreateModelOrWriteAvailability() {
+        func unexpectedModel() -> LanguageModelProtocol {
+            XCTFail("Model should not be queried")
+            return MockLanguageModel(isAvailable: true)
+        }
+
+        createSubject().processAvailabilityState(unexpectedModel(), policy: .certBrowser)
+        XCTAssertEqual(userDefaults.setCalledCount, 0)
     }
 
     func testAppleIntelligenceAvailability_whenNotProcessed_returnsFalse() {

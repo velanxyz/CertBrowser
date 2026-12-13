@@ -26,6 +26,14 @@ final class AppLaunchUtilTests: XCTestCase {
         try await super.tearDown()
     }
 
+    func testPersonalStartupLeavesLegacySummarizerLanguageUntouched() throws {
+        try XCTSkipUnless(AppInfo.isPersonalBuild)
+        profile.prefs.setString("ru", forKey: PrefsKeys.Summarizer.legacySelectedLanguage)
+        createSubject().setUpPreLaunchDependencies()
+        XCTAssertEqual(profile.prefs.stringForKey(PrefsKeys.Summarizer.legacySelectedLanguage), "ru")
+        XCTAssertNil(profile.prefs.stringForKey(PrefsKeys.Summarizer.selectedLanguage))
+    }
+
     func testDisabledAccountsUnblockStartup() {
         AppEventQueue.reset()
         defer { AppEventQueue.reset() }
