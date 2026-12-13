@@ -564,24 +564,24 @@ class AppSettingsTableViewController: SettingsTableViewController,
 
         #if MOZ_CHANNEL_beta || MOZ_CHANNEL_developer
         hiddenDebugOptions.append(ResetTipsSetting(settings: self))
-        hiddenDebugOptions.append(ChangeMLPAEndpointSetting(settings: self))
-        hiddenDebugOptions.append(QuickAnswersModelSetting(settings: self))
-        hiddenDebugOptions.append(ChangeVPNEndpointSetting(settings: self))
-        hiddenDebugOptions.append(TriggerVPNAttestationSetting(settings: self))
-        hiddenDebugOptions.append(RefreshVPNSessionSetting(settings: self))
-        hiddenDebugOptions.append(FetchVPNProxyTokenSetting(settings: self))
-        hiddenDebugOptions.append(ClearVPNSessionSetting(settings: self))
-        hiddenDebugOptions.append(ShowVPNFailureAlertSetting(settings: self))
-        hiddenDebugOptions.append(ShowVPNDataLimitAlertSetting(settings: self))
-        // TODO: FXIOS-17399 Remove simulateQuotaExceeded debug hook after testing
-        hiddenDebugOptions.append(SimulateVPNQuotaExceededSetting(settings: self))
-        hiddenDebugOptions.append(ShowVPNLocationUnavailableAlertSetting(settings: self))
-        hiddenDebugOptions.append(ShowVPNConnectionFailedAlertSetting(settings: self))
-        // TODO: FXIOS-17399 Remove simulated VPN failure debug hooks after testing
-        hiddenDebugOptions.append(SimulateVPNConnectionFailureSetting(settings: self))
-        hiddenDebugOptions.append(SimulateVPNLocationFallbackSetting(settings: self))
-        hiddenDebugOptions.append(DeleteAppAttestKeySetting(settings: self))
         if !AppInfo.isPersonalBuild {
+            hiddenDebugOptions.append(ChangeMLPAEndpointSetting(settings: self))
+            hiddenDebugOptions.append(QuickAnswersModelSetting(settings: self))
+            hiddenDebugOptions.append(ChangeVPNEndpointSetting(settings: self))
+            hiddenDebugOptions.append(TriggerVPNAttestationSetting(settings: self))
+            hiddenDebugOptions.append(RefreshVPNSessionSetting(settings: self))
+            hiddenDebugOptions.append(FetchVPNProxyTokenSetting(settings: self))
+            hiddenDebugOptions.append(ClearVPNSessionSetting(settings: self))
+            hiddenDebugOptions.append(ShowVPNFailureAlertSetting(settings: self))
+            hiddenDebugOptions.append(ShowVPNDataLimitAlertSetting(settings: self))
+            // TODO: FXIOS-17399 Remove simulateQuotaExceeded debug hook after testing
+            hiddenDebugOptions.append(SimulateVPNQuotaExceededSetting(settings: self))
+            hiddenDebugOptions.append(ShowVPNLocationUnavailableAlertSetting(settings: self))
+            hiddenDebugOptions.append(ShowVPNConnectionFailedAlertSetting(settings: self))
+            // TODO: FXIOS-17399 Remove simulated VPN failure debug hooks after testing
+            hiddenDebugOptions.append(SimulateVPNConnectionFailureSetting(settings: self))
+            hiddenDebugOptions.append(SimulateVPNLocationFallbackSetting(settings: self))
+            hiddenDebugOptions.append(DeleteAppAttestKeySetting(settings: self))
             hiddenDebugOptions.append(InstallationDetailsSetting(settings: self))
             hiddenDebugOptions.append(ResetInstallationHistorySetting(settings: self))
             hiddenDebugOptions.append(PrivacyNoticeUpdate(settings: self))
@@ -601,7 +601,8 @@ class AppSettingsTableViewController: SettingsTableViewController,
 
         if AppInfo.isPersonalBuild {
             hiddenDebugOptions.removeAll {
-                $0 is ExperimentsSettings || $0 is SentryIDSetting || $0 is TermsOfUseTimeout || $0 is ForceCrashSetting
+                $0 is ExperimentsSettings || $0 is SentryIDSetting || $0 is TermsOfUseTimeout || $0 is ForceCrashSetting ||
+                    $0 is FirefoxSuggestSettings || $0 is MerinoTestDataSetting
             }
         }
         hiddenDebugOptions.append(SafeAreaGuidesSetting(settings: self))

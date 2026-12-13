@@ -133,6 +133,21 @@ class AppSettingsTableViewControllerTests: XCTestCase {
         XCTAssertNotNil(subject.parentCoordinator)
     }
 
+    func testPersonalDebugOptionsExcludeDisabledServices() throws {
+        try XCTSkipUnless(AppInfo.isPersonalBuild)
+        let subject = createSubject()
+        for _ in 0..<5 { subject.pressedVersion() }
+        let settings = subject.generateSettings().flatMap { $0.children }
+        XCTAssertTrue(settings.contains { $0 is SafeAreaGuidesSetting })
+        XCTAssertFalse(settings.contains { $0 is FirefoxSuggestSettings || $0 is MerinoTestDataSetting })
+        #if MOZ_CHANNEL_beta || MOZ_CHANNEL_developer
+        XCTAssertFalse(settings.contains {
+            $0 is VPNDebugSetting || $0 is ChangeVPNEndpointSetting || $0 is QuickAnswersModelSetting ||
+                $0 is ChangeMLPAEndpointSetting || $0 is DeleteAppAttestKeySetting
+        })
+        #endif
+    }
+
     func testPersonalSettingsShowLocalNoticeAndKeepLicenses() throws {
         try XCTSkipUnless(AppInfo.isPersonalBuild)
         let subject = createSubject()
