@@ -4,6 +4,8 @@
 
 import Foundation
 import Security
+import Shared
+import UIKit
 import XCTest
 @testable import Client
 
@@ -11,6 +13,48 @@ final class MinistryCertificateTrustTests: XCTestCase {
     private let subject = MinistryCertificateTrust(preference: nil, personalBuild: true)
     private let host = "site.example"
     private let verificationDate = Date(timeIntervalSince1970: 1_735_689_600)
+
+    func testRootReminderStagesAndDismissalAreBoundToOneRoot() {
+        let expiry = verificationDate
+        let prefs = MockProfilePrefs()
+        let root = MinistryCertificateTrust.RootDetails(name: "First", expiry: expiry, fingerprint: "01")
+        let reminder = RootExpiryReminder(root: root, prefs: prefs)
+        let day: TimeInterval = 86_400
+        let first = expiry.addingTimeInterval(-90 * day)
+        let second = expiry.addingTimeInterval(-30 * day)
+        XCTAssertNil(reminder.stage(at: first.addingTimeInterval(-1)))
+        XCTAssertEqual(reminder.stage(at: first), .ninetyDays)
+        reminder.dismiss(.ninetyDays)
+        XCTAssertNil(reminder.stage(at: second.addingTimeInterval(-1)))
+        XCTAssertEqual(reminder.stage(at: second), .thirtyDays)
+        reminder.dismiss(.thirtyDays)
+        XCTAssertNil(reminder.stage(at: expiry.addingTimeInterval(-1)))
+        XCTAssertEqual(reminder.stage(at: expiry), .expired)
+        reminder.dismiss(.expired)
+        XCTAssertEqual(reminder.stage(at: expiry.addingTimeInterval(1)), .expired)
+
+        let other = MinistryCertificateTrust.RootDetails(name: "New", expiry: expiry, fingerprint: "02")
+        XCTAssertEqual(RootExpiryReminder(root: other, prefs: prefs).stage(at: second), .thirtyDays)
+    }
+
+    @MainActor
+    func testWarningCanBeClosedUntilTheRootExpires() throws {
+        let tomorrow = Date().addingTimeInterval(86_400)
+        let root = MinistryCertificateTrust.RootDetails(name: "Test", expiry: tomorrow, fingerprint: "Test")
+        let reminder = RootExpiryReminder(root: root, prefs: MockProfilePrefs())
+        let banner = RootExpiryBanner(reminder: reminder)
+        banner.refresh()
+        let row = try XCTUnwrap(banner.subviews.first as? UIStackView)
+        let close = try XCTUnwrap(row.arrangedSubviews.last as? UIButton)
+        close.sendActions(for: .touchUpInside)
+        XCTAssertTrue(banner.subviews.isEmpty)
+        XCTAssertNil(reminder.stage(at: Date()))
+        let oldRoot = MinistryCertificateTrust.RootDetails(name: "Old", expiry: .distantPast, fingerprint: "Test")
+        let warning = RootExpiryBanner(reminder: RootExpiryReminder(root: oldRoot, prefs: reminder.prefs))
+        warning.refresh()
+        let expired = try XCTUnwrap(warning.subviews.first as? UIStackView)
+        XCTAssertFalse(expired.arrangedSubviews.contains { $0 is UIButton })
+    }
 
     func testCredential_whenChainMatchesAnchorAndHostname_returnsCredential() async throws {
         let root = try await makeRoot()

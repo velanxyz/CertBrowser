@@ -533,4 +533,6 @@
 "CertBrowser.More" = "Подробнее о конфиденциальности";
 "CertBrowser.Base" = "На основе Firefox %@";
 "CertBrowser.Expiry" = "Действует до %@";
+"CertBrowser.Expiring" = "Срок действия сертификата Минцифры истекает %@. Обновите CertBrowser до этой даты.";
+"CertBrowser.Expired" = "Срок действия сертификата Минцифры истёк %@. Обновите CertBrowser.";
 "CertBrowser.Continue" = "Начать работу";
