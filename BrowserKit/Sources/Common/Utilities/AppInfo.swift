@@ -51,6 +51,14 @@ public enum AppInfo {
     }
 
     public static var appVersion: String {
+        // Firefox migrations and web compatibility checks follow the upstream version.
+        if isPersonalBuild, let base = applicationBundle.object(forInfoDictionaryKey: "FirefoxBaseVersion") as? String {
+            return base
+        }
+        return displayVersion
+    }
+
+    public static var displayVersion: String {
         guard let appVersion = applicationBundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String else {
             fatalError("CFBundleShortVersionString not found in info.plist")
         }

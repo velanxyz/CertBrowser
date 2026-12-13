@@ -165,4 +165,5 @@
 "CertBrowser.SearchTitle" = "Search and suggestions";
 "CertBrowser.WelcomeSearch" = "When suggestions are on, your search provider sees what you type.";
 "CertBrowser.More" = "More about privacy";
+"CertBrowser.Base" = "Based on Firefox %@";
 "CertBrowser.Continue" = "Start browsing";

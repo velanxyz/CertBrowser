@@ -531,4 +531,5 @@
 "CertBrowser.SearchTitle" = "Поиск и подсказки";
 "CertBrowser.WelcomeSearch" = "Если подсказки включены, поисковик видит текст, пока вы его вводите.";
 "CertBrowser.More" = "Подробнее о конфиденциальности";
+"CertBrowser.Base" = "На основе Firefox %@";
 "CertBrowser.Continue" = "Начать работу";

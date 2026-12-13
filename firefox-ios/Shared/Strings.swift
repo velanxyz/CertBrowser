@@ -10078,6 +10078,11 @@ extension String {
         tableName: "Settings",
         value: "More about privacy",
         comment: "CertBrowser personal build")
+    public static let CertBrowserBase = MZLocalizedString(
+        key: "CertBrowser.Base",
+        tableName: "Settings",
+        value: "Based on Firefox %@",
+        comment: "CertBrowser personal build")
     public static let CertBrowserContinue = MZLocalizedString(
         key: "CertBrowser.Continue",
         tableName: "Settings",

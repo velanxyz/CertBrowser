@@ -67,6 +67,8 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
+	<string>$(CERTBROWSER_VERSION:default=$(APP_VERSION))</string>
+	<key>FirefoxBaseVersion</key>
 	<string>$(APP_VERSION)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>

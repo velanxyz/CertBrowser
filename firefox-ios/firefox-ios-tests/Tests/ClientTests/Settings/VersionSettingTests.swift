@@ -39,6 +39,10 @@ class VersionSettingTests: XCTestCase {
         // Then
         let appVersionString = UIPasteboard.general.string
         let appVersionPredicate = (appVersionString?.contains("Firefox") ?? false) == true
+        if AppInfo.isPersonalBuild {
+            XCTAssertTrue(appVersionString?.hasPrefix("CertBrowser \(AppInfo.displayVersion)") == true)
+            XCTAssertTrue(appVersionString?.contains("Firefox \(AppInfo.appVersion)") == true)
+        }
         XCTAssertNotNil(appVersionString, "App version not copied")
         XCTAssert(appVersionPredicate, "Pasteboard doesn't contain app version")
     }
