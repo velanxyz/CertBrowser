@@ -26,6 +26,7 @@ class DevicePasscodeRequiredViewController: SettingsViewController {
     }
 
     private lazy var learnMoreButton: LinkButton = .build { button in
+        button.isHidden = !CertBrowserFeaturePolicy.current.allowsMozillaSupport
         button.setTitle(.LoginsDevicePasscodeRequiredLearnMoreButtonTitle, for: .normal)
         button.addTarget(self, action: #selector(self.learnMoreButtonTapped), for: .touchUpInside)
     }

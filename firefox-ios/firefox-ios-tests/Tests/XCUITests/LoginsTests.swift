@@ -440,13 +440,20 @@ class LoginTest: BaseTestCase {
         }
         navigator.goto(SettingsScreen)
         let syncInToSync = AccessibilityIdentifiers.Settings.ConnectSetting.title.self
-        mozWaitForElementToExist(app.cells[syncInToSync])
-        app.cells[syncInToSync].swipeUp()
+        if !isFennec {
+            mozWaitForElementToExist(app.cells[syncInToSync])
+            app.cells[syncInToSync].swipeUp()
+        }
         navigator.goto(LoginsSettings)
         let message = "Your passwords are now protected by Face ID, Touch ID or a device passcode."
         let continueButton = AccessibilityIdentifiers.Settings.Passwords.onboardingContinue.self
         let learnMoreLink = AccessibilityIdentifiers.Settings.Passwords.onboardingLearnMore.self
         mozWaitForElementToExist(app.staticTexts[message])
+        if isFennec {
+            XCTAssertFalse(app.buttons[learnMoreLink].exists)
+            XCTAssertTrue(app.staticTexts[message].isAbove(element: app.buttons[continueButton]))
+            return
+        }
         XCTAssertTrue(app.staticTexts[message].isAbove(element: app.buttons[learnMoreLink]),
                       "\(message) message is not above \(learnMoreLink)")
         XCTAssertTrue(app.staticTexts[message].isAbove(element: app.buttons[continueButton]),

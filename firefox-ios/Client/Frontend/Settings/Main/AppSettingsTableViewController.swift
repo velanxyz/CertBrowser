@@ -477,10 +477,11 @@ class AppSettingsTableViewController: SettingsTableViewController,
     }
 
     private func getSupportSettings() -> [SettingSection] {
-        var supportSettings = [
-            ShowIntroductionSetting(settings: self, settingsDelegate: self),
-            SendFeedbackSetting(settingsDelegate: parentCoordinator),
-        ]
+        let introduction = ShowIntroductionSetting(settings: self, settingsDelegate: self)
+        guard CertBrowserFeaturePolicy.current.allowsMozillaSupport else {
+            return [SettingSection(title: nil, children: [introduction])]
+        }
+        var supportSettings: [Setting] = [introduction, SendFeedbackSetting(settingsDelegate: parentCoordinator)]
 
         // Only add this toggle to the Settings if Sent from Firefox feature flag is enabled from Nimbus
         if featureFlagsProvider.isEnabled(.sentFromFirefox), let profile {

@@ -92,7 +92,9 @@ class PrivateMessageCardCell: UIView, ThemeApplicable {
         mainView.addSubview(contentStackView)
         contentStackView.addArrangedSubview(headerLabel)
         contentStackView.addArrangedSubview(bodyLabel)
-        contentStackView.addArrangedSubview(linkLabel)
+        if CertBrowserFeaturePolicy.current.allowsMozillaSupport {
+            contentStackView.addArrangedSubview(linkLabel)
+        }
 
         NSLayoutConstraint.activate([
             cardContainer.leadingAnchor.constraint(equalTo: leadingAnchor),

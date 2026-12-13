@@ -253,12 +253,14 @@ final class NativeErrorBadCertContentView: UIView, ThemeApplicable {
         )
         advancedSectionContentStack.addArrangedSubview(viewCertLink)
 
-        let learnMoreLink = createLink(
-            text: String.NativeErrorPage.BadCertDomain.LearnMoreLink,
-            action: #selector(didTapLearnMore),
-            accessibilityIdentifier: AccessibilityIdentifiers.NativeErrorPage.learnMoreLink
-        )
-        advancedSectionContentStack.addArrangedSubview(learnMoreLink)
+        if CertBrowserFeaturePolicy.current.allowsMozillaSupport {
+            let learnMoreLink = createLink(
+                text: String.NativeErrorPage.BadCertDomain.LearnMoreLink,
+                action: #selector(didTapLearnMore),
+                accessibilityIdentifier: AccessibilityIdentifiers.NativeErrorPage.learnMoreLink
+            )
+            advancedSectionContentStack.addArrangedSubview(learnMoreLink)
+        }
 
         if advancedSection.showProceedButton {
             let host = url?.host ?? url?.absoluteString ?? ""

@@ -158,11 +158,13 @@ class AppSettingsTableViewControllerTests: XCTestCase {
         XCTAssertFalse(settings.contains { $0 is AppStoreReviewSetting || $0 is YourRightsSetting })
     }
 
-    func testDataCollectionSettingsRespectBuildAndKeepSupport() {
+    func testSupportAndDataCollectionSettingsRespectBuild() {
         let subject = createSubject()
         let settings = subject.generateSettings().flatMap { $0.children }
 
-        XCTAssertTrue(settings.contains { $0 is OpenSupportPageSetting })
+        XCTAssertTrue(settings.contains { $0 is ShowIntroductionSetting })
+        XCTAssertEqual(settings.contains { $0 is OpenSupportPageSetting }, !AppInfo.isPersonalBuild)
+        XCTAssertEqual(settings.contains { $0 is SendFeedbackSetting }, !AppInfo.isPersonalBuild)
         XCTAssertEqual(settings.filter { $0 is SendDataSetting }.count, AppInfo.isPersonalBuild ? 0 : 5)
     }
 

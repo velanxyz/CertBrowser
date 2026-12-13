@@ -27,6 +27,14 @@ class BlockedTrackersTableViewControllerTests: XCTestCase {
         try await super.tearDown()
     }
 
+    func testTrackerExplanationRemainsWithoutSupportLink() {
+        let plain = blockedTrackersMockModel.getTrackersBlockedModeText(link: "")
+        let linked = blockedTrackersMockModel.getTrackersBlockedModeText(link: "Support")
+        XCTAssertFalse(plain.isEmpty)
+        XCTAssertEqual(plain, linked.replacingOccurrences(of: "Support", with: "").trimmingCharacters(in: .whitespaces))
+        XCTAssertTrue(linked.contains("Support"))
+    }
+
     @MainActor
     func testBlockedTrackersViewController_simpleCreation_hasNoLeaks() {
         let blockedTrackersViewController = BlockedTrackersTableViewController(

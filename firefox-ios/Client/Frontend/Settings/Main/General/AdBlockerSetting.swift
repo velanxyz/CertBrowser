@@ -61,6 +61,11 @@ final class AdBlockerSetting: BoolSetting {
         cell.layoutMargins = UX.cellLayoutMarginsForCurrentOS
         cell.separatorInset = UX.cellSeparatorInsetForCurrentOS
 
+        cell.learnMoreButton.isHidden = !CertBrowserFeaturePolicy.current.allowsMozillaSupport
+        guard !cell.learnMoreButton.isHidden else {
+            cell.learnMoreDidTap = nil
+            return
+        }
         cell.learnMoreDidTap = { [weak self] in
             let url = SupportUtils.URLForTopic(AdBlockerSetting.learnMoreTopic)
             self?.supportDelegate?.askedToOpen(

@@ -57,6 +57,16 @@ class SettingsTests: FeatureFlaggedTestBase {
         launchIntoSettings()
         let settingsTableView = app.tables[AccessibilityIdentifiers.Settings.tableViewController]
 
+        if isFennec {
+            let ids = AccessibilityIdentifiers.Settings.self
+            scrollToElement(settingsTableView.cells[ids.Licenses.title])
+            mozWaitForElementToExist(settingsTableView.cells[ids.Licenses.title])
+            XCTAssertTrue(settingsTableView.cells[ids.ShowIntroduction.title].exists)
+            XCTAssertFalse(settingsTableView.cells[ids.Help.title].exists)
+            XCTAssertFalse(settingsTableView.cells[ids.SendFeedback.title].exists)
+            return
+        }
+
         while settingsTableView.staticTexts["Help"].exists == false {
             settingsTableView.swipeUp()
         }
@@ -453,12 +463,8 @@ class SettingsTests: FeatureFlaggedTestBase {
         let defaultBrowser = table.cells[settingsQuery.DefaultBrowser.defaultBrowser]
         mozWaitForElementToExist(table)
         XCTAssertTrue(settingsTitle.isLeftOf(rightElement: doneButton))
-        XCTAssertTrue(doneButton.isAbove(element: defaultBrowser))
-        XCTAssertTrue(settingsTitle.isAbove(element: defaultBrowser))
         let toolbarElement = table.cells[settingsQuery.SearchBar.searchBarSetting]
-        let settingsElements = [
-            defaultBrowser,
-            table.cells[settingsQuery.ConnectSetting.title],
+        var settingsElements = [
             table.cells[settingsQuery.Search.title],
             table.cells[settingsQuery.NewTab.title],
             table.cells[settingsQuery.Homepage.homeSettings],
@@ -472,18 +478,29 @@ class SettingsTests: FeatureFlaggedTestBase {
             table.cells[settingsQuery.ContentBlocker.title],
             table.cells[settingsQuery.Notifications.title],
             table.cells[settingsQuery.PrivacyPolicy.title],
-            table.cells[settingsQuery.SendFeedback.title],
             table.cells[settingsQuery.ShowIntroduction.title],
-            table.cells[settingsQuery.SendData.sendTechnicalDataTitle],
-            table.cells[settingsQuery.SendData.sendDailyUsagePingTitle],
-            table.cells[settingsQuery.SendData.sendCrashReportsTitle],
-            table.cells[settingsQuery.SendData.studiesTitle],
             table.cells[settingsQuery.Version.title],
-            table.cells[settingsQuery.Help.title],
-            table.cells[settingsQuery.RateOnAppStore.title],
-            table.cells[settingsQuery.Licenses.title],
-            table.cells[settingsQuery.YourRights.title]
+            table.cells[settingsQuery.Licenses.title]
         ]
+        if isFennec {
+            XCTAssertFalse(table.cells[settingsQuery.SendFeedback.title].exists)
+            XCTAssertFalse(table.cells[settingsQuery.Help.title].exists)
+        } else {
+            XCTAssertTrue(doneButton.isAbove(element: defaultBrowser))
+            XCTAssertTrue(settingsTitle.isAbove(element: defaultBrowser))
+            settingsElements += [
+                defaultBrowser,
+                table.cells[settingsQuery.ConnectSetting.title],
+                table.cells[settingsQuery.SendFeedback.title],
+                table.cells[settingsQuery.SendData.sendTechnicalDataTitle],
+                table.cells[settingsQuery.SendData.sendDailyUsagePingTitle],
+                table.cells[settingsQuery.SendData.sendCrashReportsTitle],
+                table.cells[settingsQuery.SendData.studiesTitle],
+                table.cells[settingsQuery.Help.title],
+                table.cells[settingsQuery.RateOnAppStore.title],
+                table.cells[settingsQuery.YourRights.title]
+            ]
+        }
         if !iPad() {
             mozWaitForElementToExist(toolbarElement)
             XCTAssertTrue(toolbarElement.isVisible())

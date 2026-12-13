@@ -192,10 +192,12 @@ final class BlockedTrackersTableViewController: UIViewController,
             withIdentifier: BlockedTrackersFooterView.cellIdentifier
         ) as? BlockedTrackersFooterView else { return nil }
 
+        let link = String.Menu.EnhancedTrackingProtection.trackersBlockedFooterTextLink
+        let showLink = CertBrowserFeaturePolicy.current.allowsMozillaSupport
         footerView.configure(
-            with: model.getTrackersBlockedModeText(),
-            linkedText: .Menu.EnhancedTrackingProtection.trackersBlockedFooterTextLink,
-            url: SupportUtils.URLForTopic("tracking-protection-ios"),
+            with: model.getTrackersBlockedModeText(link: showLink ? link : ""),
+            linkedText: link,
+            url: showLink ? SupportUtils.URLForTopic("tracking-protection-ios") : nil,
             theme: currentTheme(),
             and: self
         )

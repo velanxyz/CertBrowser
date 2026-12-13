@@ -165,6 +165,7 @@ final class ContentBlockerSettingViewController: SettingsTableViewController {
             viewForFooterInSection: section
         ) as? ThemedTableSectionHeaderFooterView
         guard let defaultFooter = _defaultFooter else { return nil }
+        if section == 0, !CertBrowserFeaturePolicy.current.allowsMozillaSupport { return defaultFooter }
 
         if section == 0 {
             let linkButtonViewModel = LinkButtonViewModel(

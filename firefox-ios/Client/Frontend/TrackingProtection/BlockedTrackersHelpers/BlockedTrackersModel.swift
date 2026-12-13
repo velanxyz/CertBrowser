@@ -78,19 +78,12 @@ struct BlockedTrackersTableModel {
         return trackersText.uppercased()
     }
 
-    func getTrackersBlockedModeText() -> String {
+    func getTrackersBlockedModeText(link: String) -> String {
         let strengthKey = ProfilePrefsReader.prefix + ContentBlockingConfig.Prefs.StrengthKey
         let isStrictMode = userDefaults?.string(forKey: strengthKey) == BlockingStrength.strict.rawValue
-        if isStrictMode {
-            return String(
-                format: .Menu.EnhancedTrackingProtection.trackersBlockedStrictModeFooterText,
-                String.Menu.EnhancedTrackingProtection.trackersBlockedFooterTextLink
-            )
-        } else {
-            return String(
-                format: .Menu.EnhancedTrackingProtection.trackersBlockedStandardModeFooterText,
-                String.Menu.EnhancedTrackingProtection.trackersBlockedFooterTextLink
-            )
-        }
+        let format = isStrictMode
+            ? String.Menu.EnhancedTrackingProtection.trackersBlockedStrictModeFooterText
+            : String.Menu.EnhancedTrackingProtection.trackersBlockedStandardModeFooterText
+        return String(format: format, link).trimmingCharacters(in: .whitespaces)
     }
 }

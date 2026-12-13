@@ -51,6 +51,7 @@ class EmptyPrivateTabsView: UIView,
     }
 
     private lazy var learnMoreButton: LinkButton = .build { button in
+        button.isHidden = !CertBrowserFeaturePolicy.current.allowsMozillaSupport
         button.titleLabel?.adjustsFontForContentSizeCategory = true
         button.addTarget(self, action: #selector(self.didTapLearnMore), for: .touchUpInside)
     }

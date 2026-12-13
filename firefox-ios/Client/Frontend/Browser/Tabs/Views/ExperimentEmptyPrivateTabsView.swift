@@ -55,6 +55,7 @@ class ExperimentEmptyPrivateTabsView: UIView,
     }
 
     private lazy var learnMoreButton: SecondaryRoundedButton = .build { button in
+        button.isHidden = !CertBrowserFeaturePolicy.current.allowsMozillaSupport
         let viewModel = SecondaryRoundedButtonViewModel(
             title: .PrivateBrowsingLearnMore,
             a11yIdentifier: AccessibilityIdentifiers.TabTray.learnMoreButton

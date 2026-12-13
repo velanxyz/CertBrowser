@@ -272,6 +272,11 @@ class PrivateBrowsingTest: BaseTestCase {
         browserScreen.assertPrivateModeMessageCardExists()
 
         // Step 3: the link opens the common myths support page in a new private tab
+        if isFennec {
+            let link = AccessibilityIdentifiers.PrivateMode.Homepage.link
+            XCTAssertFalse(app.descendants(matching: .any)[link].exists)
+            return
+        }
         browserScreen.tapPrivateModeActivityLink()
         waitUntilPageLoad()
         browserScreen.assertAddressBarContains(value: "support.mozilla.org")

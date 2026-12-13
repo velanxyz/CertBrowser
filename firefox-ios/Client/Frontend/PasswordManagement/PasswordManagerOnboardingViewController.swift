@@ -23,6 +23,7 @@ class PasswordManagerOnboardingViewController: SettingsViewController {
     }
 
     private lazy var learnMoreButton: LinkButton = .build { button in
+        button.isHidden = !CertBrowserFeaturePolicy.current.allowsMozillaSupport
         let buttonViewModel = LinkButtonViewModel(
             title: .LoginsOnboardingLearnMoreButtonTitle,
             a11yIdentifier: AccessibilityIdentifiers.Settings.Passwords.onboardingLearnMore)

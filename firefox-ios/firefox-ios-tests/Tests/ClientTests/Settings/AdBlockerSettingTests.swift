@@ -61,6 +61,11 @@ final class AdBlockerSettingTests: XCTestCase {
         subject.onConfigureCell(cell, theme: theme)
         cell.learnMoreDidTap?()
 
+        XCTAssertEqual(cell.learnMoreButton.isHidden, AppInfo.isPersonalBuild)
+        if AppInfo.isPersonalBuild {
+            XCTAssertEqual(mockDelegate.askedToOpenCallCount, 0)
+            return
+        }
         XCTAssertEqual(mockDelegate.askedToOpenCallCount, 1)
         XCTAssertEqual(
             mockDelegate.askedToOpenURL,
