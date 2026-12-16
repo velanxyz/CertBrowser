@@ -128,7 +128,8 @@ class TrackingProtectionTests: BaseTestCase {
         let host = app.staticTexts[AccessibilityIdentifiers.MinistryCertificateSheet.host]
         mozWaitForElementToExist(host)
         XCTAssertEqual(host.label, "online.sberbank.ru")
-        XCTAssertTrue(app.staticTexts["Russian Trusted Root CA"].exists)
+        app.buttons[AccessibilityIdentifiers.MinistryCertificateSheet.chain].waitAndTap()
+        mozWaitForElementToExist(app.staticTexts["Russian Trusted Root CA"])
     }
 
     func testPersonalPrivateBankNavigation() {
@@ -172,12 +173,28 @@ class TrackingProtectionTests: BaseTestCase {
         XCTAssertEqual(detailsTitle.label, "Сертификат Минцифры")
         XCTAssertTrue(app.staticTexts[Sheet.host].label.hasSuffix(".tbank.ru"))
         XCTAssertTrue(app.staticTexts[Sheet.expiry].isHittable)
+        XCTAssertFalse(app.staticTexts["Russian Trusted Root CA"].exists)
+        let collapsedTop = detailsTitle.frame.minY
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            XCTAssertGreaterThan(collapsedTop, app.frame.midY)
+        }
+        let summary = XCTAttachment(screenshot: app.screenshot())
+        summary.name = "Certificate summary"
+        summary.lifetime = .keepAlways
+        add(summary)
+        app.buttons[Sheet.chain].waitAndTap()
+        mozWaitForElementToExist(app.staticTexts["Russian Trusted Sub CA"])
         XCTAssertTrue(app.staticTexts["Russian Trusted Sub CA"].isHittable)
-        XCTAssertTrue(app.staticTexts["Russian Trusted Root CA"].isHittable)
+        XCTAssertTrue(app.staticTexts["Russian Trusted Root CA"].waitUntilHittable())
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            XCTAssertLessThan(detailsTitle.frame.minY, collapsedTop)
+        }
         let detailsScreenshot = XCTAttachment(screenshot: app.screenshot())
         detailsScreenshot.name = "Ministry certificate details"
         detailsScreenshot.lifetime = .keepAlways
         add(detailsScreenshot)
+        app.buttons[Sheet.chain].waitAndTap()
+        mozWaitForElementToNotExist(app.staticTexts["Russian Trusted Root CA"])
         app.buttons[Sheet.close].waitAndTap()
         mozWaitForElementToNotExist(detailsTitle)
 

@@ -1679,10 +1679,10 @@ final class BrowserCoordinator: BaseCoordinator,
         controller.overrideUserInterfaceStyle = theme.type.getInterfaceStyle()
         controller.modalPresentationStyle = .pageSheet
         if let sheet = controller.sheetPresentationController {
-            if browserViewController.traitCollection.preferredContentSizeCategory.isAccessibilityCategory {
-                sheet.detents = [.large()]
-            } else if #available(iOS 16.0, *) {
-                sheet.detents = [.custom { context in min(360, context.maximumDetentValue) }, .large()]
+            if #available(iOS 16.0, *) {
+                let sizing = content.sizing
+                sizing.controller = controller
+                sheet.detents = [.custom { min(sizing.height, $0.maximumDetentValue) }]
             } else {
                 sheet.detents = [.medium(), .large()]
             }

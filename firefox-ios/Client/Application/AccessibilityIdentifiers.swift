@@ -274,6 +274,7 @@ enum AccessibilityIdentifiers {
         static let title = "MinistryCertificateSheet.title"
         static let host = "MinistryCertificateSheet.host"
         static let expiry = "MinistryCertificateSheet.expiry"
+        static let chain = "MinistryCertificateSheet.chain"
         static let close = "MinistryCertificateSheet.close"
     }
 
