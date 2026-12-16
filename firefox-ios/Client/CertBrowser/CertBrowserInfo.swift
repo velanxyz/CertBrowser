@@ -168,29 +168,3 @@ private struct CertBrowserRootDetails: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
-
-final class CertBrowserRootSetting: Setting {
-    private let root: MinistryCertificateTrust.RootDetails
-
-    init(root: MinistryCertificateTrust.RootDetails) {
-        self.root = root
-        super.init(title: NSAttributedString(string: root.name))
-    }
-
-    override var accessibilityIdentifier: String? { "CertBrowser.Root" }
-    override var accessoryType: UITableViewCell.AccessoryType { .disclosureIndicator }
-
-    override var status: NSAttributedString? {
-        let expiry = root.expiry.formatted(date: .abbreviated, time: .omitted)
-        return NSAttributedString(string: String(format: .CertBrowserExpiry, expiry))
-    }
-
-    override func onClick(_ navigationController: UINavigationController?) {
-        let screen = ScrollView {
-            CertBrowserRootDetails(root: root).padding(24)
-        }
-        let controller = UIHostingController(rootView: screen)
-        controller.title = root.name
-        navigationController?.pushViewController(controller, animated: true)
-    }
-}

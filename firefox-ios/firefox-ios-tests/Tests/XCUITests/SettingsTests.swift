@@ -27,17 +27,32 @@ class SettingsTests: FeatureFlaggedTestBase {
         ToolbarScreen(app: app).tapSettingsMenuButton()
         MainMenuScreen(app: app).tapSettings()
         scrollToElement(app.cells[AccessibilityIdentifiers.Settings.Licenses.title])
-        let root = app.cells["CertBrowser.Root"]
-        mozWaitForElementToExist(root)
-        XCTAssertTrue(root.label.contains("Russian Trusted Root CA"))
+        let certificates = app.cells["CertBrowser.Certificates"]
+        mozWaitForElementToExist(certificates)
+        XCTAssertTrue(certificates.label.contains("Вкл."))
+        XCTAssertFalse(app.descendants(matching: .any)["CertBrowser.Root"].exists)
         let settings = XCTAttachment(screenshot: app.screenshot())
         settings.name = "CertBrowser settings"
         settings.lifetime = .keepAlways
         add(settings)
-        root.waitAndTap()
-        let fingerprint = app.staticTexts["CertBrowser.RootFingerprint"]
-        mozWaitForElementToExist(fingerprint)
-        XCTAssertTrue(fingerprint.label.hasPrefix("D2:6D:2D:02:31:B7:"))
+        certificates.waitAndTap()
+        let root = app.descendants(matching: .any)["CertBrowser.Root"]
+        mozWaitForElementToExist(root)
+        XCTAssertTrue(root.label.contains("Russian Trusted Root CA"))
+        XCTAssertTrue(root.label.contains("2032"))
+        XCTAssertFalse(app.staticTexts["CertBrowser.RootFingerprint"].exists)
+        let detail = XCTAttachment(screenshot: app.screenshot())
+        detail.name = "Certificate preferences"
+        detail.lifetime = .keepAlways
+        add(detail)
+
+        let toggle = app.switches["trustMinistryCertificates"]
+        let restart = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Перезапустите")).firstMatch
+        XCTAssertFalse(restart.exists)
+        toggle.waitAndTap()
+        mozWaitForElementToExist(restart)
+        toggle.waitAndTap()
+        mozWaitForElementToNotExist(restart)
     }
 
     func testPersonalPrivacyShowsBundledRoot() {
@@ -82,7 +97,7 @@ class SettingsTests: FeatureFlaggedTestBase {
             scrollToElement(settingsTableView.cells[ids.Licenses.title])
             mozWaitForElementToExist(settingsTableView.cells[ids.Licenses.title])
             XCTAssertTrue(settingsTableView.cells[ids.ShowIntroduction.title].exists)
-            XCTAssertTrue(settingsTableView.cells["CertBrowser.Root"].exists)
+            XCTAssertTrue(settingsTableView.cells["CertBrowser.Certificates"].exists)
             XCTAssertTrue(settingsTableView.cells[ids.Version.title].label.contains("Firefox"))
             XCTAssertFalse(settingsTableView.cells[ids.Help.title].exists)
             XCTAssertFalse(settingsTableView.cells[ids.SendFeedback.title].exists)

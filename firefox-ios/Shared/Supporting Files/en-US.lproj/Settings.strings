@@ -151,10 +151,14 @@
 /* In the Search page of the Settings menu, the title for the setting to enable Suggestions from sponsors. */
 "Settings.Search.Suggest.ShowSponsoredSuggestions.Title.v124" = "Suggestions from Sponsors";
 
-"Settings.Browsing.TrustMinistryCertificates" = "Trust Russian Ministry of Digital Development certificates";
-"Settings.Browsing.TrustMinistryCertificates.Description" = "Applies to all websites in CertBrowser. Restart the app to apply changes.";
+"Settings.Browsing.TrustMinistryCertificates" = "Trust certificates";
+"Settings.Browsing.TrustMinistryCertificates.Description" = "Applies to all websites in this browser.";
 
-"CertBrowser.Trust" = "CertBrowser includes the Russian Trusted Root CA. Trust applies to all sites by default. Change it in Settings under CertBrowser, then restart the app.";
+"CertBrowser.About" = "About the browser";
+"CertBrowser.Certificates" = "Ministry certificates";
+"CertBrowser.RootTitle" = "Root certificate";
+"CertBrowser.Restart" = "Restart the browser to apply this change to all sites.";
+"CertBrowser.Trust" = "By default, the browser trusts the Russian Trusted Root CA for all sites. To change this, open Privacy in Settings, select Ministry certificates and restart the browser.";
 "CertBrowser.LocalTitle" = "Data on this iPhone";
 "CertBrowser.Local" = "The browser stores your passwords, bookmarks and history on this device. Sync and automatic usage and crash reports are off.";
 "CertBrowser.NetworkTitle" = "Network connections";

@@ -148,15 +148,15 @@ class AppSettingsTableViewControllerTests: XCTestCase {
         #endif
     }
 
-    func testPersonalSettingsGroupCertificateControlsAndVersion() throws {
+    func testPersonalSettingsSeparateCertificateControlsFromAbout() throws {
         try XCTSkipUnless(AppInfo.isPersonalBuild)
         let subject = createSubject()
         let sections = subject.generateSettings()
-        let group = try XCTUnwrap(sections.first { $0.title?.string == "CertBrowser" })
-        let controls = group.children.compactMap { $0 as? BoolSetting }
-        XCTAssertEqual(controls.first?.prefKey, MinistryCertificateTrust.preferenceKey)
-        XCTAssertEqual(controls.first?.getDefaultValue(), true)
-        XCTAssertTrue(group.children.contains { $0 is CertBrowserRootSetting })
+        let privacy = try XCTUnwrap(sections.first { $0.title?.string == .AppSettingsPrivacyTitle })
+        XCTAssertEqual(privacy.children.filter { $0 is MinistryCertificateSetting }.count, 1)
+        let group = try XCTUnwrap(sections.first { $0.title?.string == .CertBrowserAbout })
+        XCTAssertFalse(group.children.contains { $0 is MinistryCertificateSetting || $0 is BoolSetting })
+        XCTAssertTrue(group.children.contains { $0 is ShowIntroductionSetting })
         let version = try XCTUnwrap(group.children.compactMap { $0 as? VersionSetting }.first)
         let display = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
         XCTAssertEqual(AppInfo.displayVersion, display)
@@ -164,6 +164,32 @@ class AppSettingsTableViewControllerTests: XCTestCase {
         XCTAssertTrue(version.status?.string.contains("Firefox \(AppInfo.appVersion)") == true)
         XCTAssertTrue(group.children.contains { $0 is PrivacyPolicySetting })
         XCTAssertEqual(sections.flatMap { $0.children }.filter { $0 is PrivacyPolicySetting }.count, 1)
+    }
+
+    func testCertificateSettingsShowPendingChangeUntilRevertedOrRestarted() throws {
+        let subject = createSubject()
+        let key = MinistryCertificateTrust.preferenceKey
+        let screen = MinistryCertificateSettings(windowUUID: subject.windowUUID, prefs: profile.prefs, active: true)
+        profile.prefs.setBool(true, forKey: key)
+        let sections = screen.generateSettings()
+        let toggle = try XCTUnwrap(sections.first?.children.first as? BoolSetting)
+        XCTAssertEqual(toggle.prefKey, key)
+        XCTAssertEqual(toggle.getDefaultValue(), true)
+        XCTAssertEqual(sections.first?.footerTitle?.string, .Settings.Browsing.TrustMinistryCertificatesDescription)
+        let root = try XCTUnwrap(sections.last?.children.first)
+        XCTAssertEqual(root.title?.string, "Russian Trusted Root CA")
+        XCTAssertFalse(root.enabled)
+        XCTAssertEqual(root.accessoryType, .none)
+        profile.prefs.setBool(false, forKey: key)
+        XCTAssertEqual(screen.generateSettings().first?.footerTitle?.string, .CertBrowserRestart)
+        let afterRestart = MinistryCertificateSettings(
+            windowUUID: subject.windowUUID,
+            prefs: profile.prefs,
+            active: false
+        )
+        XCTAssertNotEqual(afterRestart.generateSettings().first?.footerTitle?.string, .CertBrowserRestart)
+        profile.prefs.setBool(true, forKey: key)
+        XCTAssertNotEqual(screen.generateSettings().first?.footerTitle?.string, .CertBrowserRestart)
     }
 
     func testPersonalSettingsShowLocalNoticeAndKeepLicenses() throws {

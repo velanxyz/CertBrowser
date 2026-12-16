@@ -464,6 +464,15 @@ class AppSettingsTableViewController: SettingsTableViewController,
         privacySettings.append(ContentBlockerSetting(settings: self, settingsDelegate: parentCoordinator))
 
         if let profile {
+            if AppInfo.isPersonalBuild {
+                let active = (UIApplication.shared.delegate as? AppDelegate)?.ministryCertificateTrust.isEnabled
+                    ?? MinistryCertificateTrust.defaultEnabled
+                privacySettings.append(MinistryCertificateSetting(
+                    windowUUID: windowUUID,
+                    prefs: profile.prefs,
+                    active: active
+                ))
+            }
             privacySettings.append(NotificationsSetting(theme: currentTheme(),
                                                         profile: profile,
                                                         settingsDelegate: parentCoordinator))
@@ -514,32 +523,15 @@ class AppSettingsTableViewController: SettingsTableViewController,
                                children: supportSettings)]
     }
 
-    private func getCertBrowserSettings() -> [SettingSection] {
-        var items = [Setting]()
-        if let profile {
-            items.append(BoolSetting(
-                prefs: profile.prefs,
-                theme: currentTheme(),
-                prefKey: MinistryCertificateTrust.preferenceKey,
-                defaultValue: MinistryCertificateTrust.defaultEnabled,
-                titleText: .Settings.Browsing.TrustMinistryCertificates,
-                statusText: .Settings.Browsing.TrustMinistryCertificatesDescription
-            ))
-        }
-        if let root = MinistryCertificateTrust.rootDetails {
-            items.append(CertBrowserRootSetting(root: root))
-        }
-        items += [
-            PrivacyPolicySetting(theme: currentTheme(), settingsDelegate: parentCoordinator),
-            ShowIntroductionSetting(settings: self, settingsDelegate: self),
-            VersionSetting(settingsDelegate: self),
-            LicenseAndAcknowledgementsSetting(settingsDelegate: parentCoordinator)
-        ]
-        return [SettingSection(title: NSAttributedString(string: AppName.shortName.rawValue), children: items)]
-    }
-
     private func getAboutSettings() -> [SettingSection] {
-        if AppInfo.isPersonalBuild { return getCertBrowserSettings() }
+        if AppInfo.isPersonalBuild {
+            return [SettingSection(title: NSAttributedString(string: .CertBrowserAbout), children: [
+                PrivacyPolicySetting(theme: currentTheme(), settingsDelegate: parentCoordinator),
+                ShowIntroductionSetting(settings: self, settingsDelegate: self),
+                VersionSetting(settingsDelegate: self),
+                LicenseAndAcknowledgementsSetting(settingsDelegate: parentCoordinator)
+            ])]
+        }
 
         let aboutSettings = [
             AppStoreReviewSetting(settingsDelegate: parentCoordinator),

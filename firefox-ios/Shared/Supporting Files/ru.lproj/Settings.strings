@@ -517,10 +517,14 @@
 /* Used in two places: as the label for the toggle switch on the VPN settings screen that turns the VPN on or off, and as the label on the small capsule-shaped VPN status indicator, where it appears together with the current status (On, Off or Paused). */
 "VPN.Settings.ToggleTitle.v160" = "VPN";
 
-"Settings.Browsing.TrustMinistryCertificates" = "Доверять сертификатам Минцифры";
-"Settings.Browsing.TrustMinistryCertificates.Description" = "Действует для всех сайтов в CertBrowser. Перезапустите приложение, чтобы применить изменение.";
+"Settings.Browsing.TrustMinistryCertificates" = "Доверять сертификатам";
+"Settings.Browsing.TrustMinistryCertificates.Description" = "Действует для всех сайтов в браузере.";
 
-"CertBrowser.Trust" = "По умолчанию браузер доверяет встроенному корневому сертификату Минцифры на всех сайтах. Отключить доверие можно в настройках в разделе CertBrowser. Затем перезапустите браузер.";
+"CertBrowser.About" = "О браузере";
+"CertBrowser.Certificates" = "Сертификаты Минцифры";
+"CertBrowser.RootTitle" = "Корневой сертификат";
+"CertBrowser.Restart" = "Перезапустите браузер, чтобы применить изменение для всех сайтов.";
+"CertBrowser.Trust" = "По умолчанию браузер доверяет корневому сертификату Минцифры на всех сайтах. Измените эту настройку в разделе «Приватность» → «Сертификаты Минцифры» и перезапустите браузер.";
 "CertBrowser.LocalTitle" = "Данные на iPhone";
 "CertBrowser.Local" = "Пароли, закладки и история хранятся на iPhone. Синхронизация, отправка статистики и отчётов о сбоях отключены.";
 "CertBrowser.NetworkTitle" = "Сетевые подключения";
@@ -532,7 +536,7 @@
 "CertBrowser.WelcomeSearch" = "Если подсказки включены, поисковик видит текст, пока вы его вводите.";
 "CertBrowser.More" = "Подробнее о конфиденциальности";
 "CertBrowser.Base" = "На основе Firefox %@";
-"CertBrowser.Expiry" = "Действует до %@";
+"CertBrowser.Expiry" = "Действителен до %@";
 "CertBrowser.Expiring" = "Срок действия сертификата Минцифры истекает %@. Обновите CertBrowser до этой даты.";
 "CertBrowser.Expired" = "Срок действия сертификата Минцифры истёк %@. Обновите CertBrowser.";
 "CertBrowser.Continue" = "Начать работу";

@@ -4047,13 +4047,13 @@ extension String {
             public static let TrustMinistryCertificates = MZLocalizedString(
                 key: "Settings.Browsing.TrustMinistryCertificates",
                 tableName: "Settings",
-                value: "Trust Russian Ministry of Digital Development certificates",
+                value: "Trust certificates",
                 comment: "Setting to use the built-in Russian Trusted Root CA for websites."
             )
             public static let TrustMinistryCertificatesDescription = MZLocalizedString(
                 key: "Settings.Browsing.TrustMinistryCertificates.Description",
                 tableName: "Settings",
-                value: "Applies to all websites in CertBrowser. Restart the app to apply changes.",
+                value: "Applies to all websites in this browser.",
                 comment: "Description below the built-in certificate trust setting."
             )
             public static let Title = MZLocalizedString(
@@ -10018,11 +10018,31 @@ extension String {
 // swiftlint:enable line_length
 
 extension String {
+    public static let CertBrowserAbout = MZLocalizedString(
+        key: "CertBrowser.About",
+        tableName: "Settings",
+        value: "About the browser",
+        comment: "CertBrowser settings")
+    public static let CertBrowserCertificates = MZLocalizedString(
+        key: "CertBrowser.Certificates",
+        tableName: "Settings",
+        value: "Ministry certificates",
+        comment: "CertBrowser settings")
+    public static let CertBrowserRootTitle = MZLocalizedString(
+        key: "CertBrowser.RootTitle",
+        tableName: "Settings",
+        value: "Root certificate",
+        comment: "CertBrowser settings")
+    public static let CertBrowserRestart = MZLocalizedString(
+        key: "CertBrowser.Restart",
+        tableName: "Settings",
+        value: "Restart the browser to apply this change to all sites.",
+        comment: "CertBrowser settings")
     public static let CertBrowserTrust = MZLocalizedString(
         key: "CertBrowser.Trust",
         tableName: "Settings",
-        value: "CertBrowser includes the Russian Trusted Root CA. Trust applies to all sites by default. Change " +
-            "it in Settings under CertBrowser, then restart the app.",
+        value: "By default, the browser trusts the Russian Trusted Root CA for all sites. " +
+            "To change this, open Privacy in Settings, select Ministry certificates and restart the browser.",
         comment: "CertBrowser welcome and privacy information")
     public static let CertBrowserLocalTitle = MZLocalizedString(
         key: "CertBrowser.LocalTitle",
