@@ -27,11 +27,14 @@ class PrivacyPolicySetting: Setting {
                 attributes: [NSAttributedString.Key.foregroundColor: theme.colors.textPrimary]
             )
         )
+        self.theme = theme
     }
 
     override func onClick(_ navigationController: UINavigationController?) {
         if AppInfo.isPersonalBuild {
-            let controller = UIHostingController(rootView: CertBrowserInfo())
+            guard let theme else { return }
+            let controller = UIHostingController(rootView: CertBrowserInfo(theme: theme))
+            controller.overrideUserInterfaceStyle = theme.type.getInterfaceStyle()
             controller.title = String.AppSettingsPrivacyTitle
             navigationController?.pushViewController(controller, animated: true)
             return

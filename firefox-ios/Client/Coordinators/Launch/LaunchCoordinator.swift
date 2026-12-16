@@ -180,7 +180,7 @@ final class LaunchCoordinator: BaseCoordinator,
 
     @MainActor
     private func presentCertBrowserWelcome(with manager: IntroScreenManagerProtocol) {
-        let welcome = CertBrowserInfo { [weak self] in
+        let welcome = CertBrowserInfo(theme: themeManager.getCurrentTheme(for: windowUUID)) { [weak self] in
             guard let self else { return }
             manager.didSeeIntroScreen()
             profile.prefs.removeObjectForKey(PrefsKeys.OnboardingLastCardSeen)

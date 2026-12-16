@@ -64,7 +64,7 @@ class TrackingProtectionTests: BaseTestCase {
         welcome.lifetime = .keepAlways
         add(welcome)
         app.buttons["CertBrowser.Privacy"].waitAndTap()
-        mozWaitForElementToExist(app.buttons["Russian Trusted Root CA"])
+        mozWaitForElementToExist(app.staticTexts["Сетевые подключения"])
         app.buttons["CertBrowser.CloseNotice"].waitAndTap()
         start.waitAndTap()
         waitForTabsButton()

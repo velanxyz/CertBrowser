@@ -55,7 +55,7 @@ class SettingsTests: FeatureFlaggedTestBase {
         mozWaitForElementToNotExist(restart)
     }
 
-    func testPersonalPrivacyShowsBundledRoot() {
+    func testPersonalPrivacyExplainsTrust() {
         app.launchArguments += ["-AppleLanguages", "(ru-RU)", "-AppleLocale", "ru_RU"]
         app.launch()
         waitForTabsButton()
@@ -64,15 +64,12 @@ class SettingsTests: FeatureFlaggedTestBase {
         let privacy = app.cells[AccessibilityIdentifiers.Settings.PrivacyPolicy.title]
         scrollToElement(privacy)
         privacy.waitAndTap()
-        let root = app.buttons["Russian Trusted Root CA"]
-        root.waitAndTap()
-        let fingerprint = app.staticTexts["CertBrowser.RootFingerprint"]
-        mozWaitForElementToExist(fingerprint)
-        scrollToElement(fingerprint, isHittable: true)
-        XCTAssertTrue(fingerprint.isHittable)
-        XCTAssertTrue(fingerprint.label.hasPrefix("D2:6D:2D:02:31:B7:"))
+        mozWaitForElementToExist(app.staticTexts["Сертификаты Минцифры"])
+        XCTAssertTrue(app.staticTexts["Сетевые подключения"].exists)
+        XCTAssertFalse(app.staticTexts["CertBrowser.RootFingerprint"].exists)
+        XCTAssertFalse(app.buttons["Russian Trusted Root CA"].exists)
         let screenshot = XCTAttachment(screenshot: app.screenshot())
-        screenshot.name = "CertBrowser root details"
+        screenshot.name = "CertBrowser privacy"
         screenshot.lifetime = .keepAlways
         add(screenshot)
     }

@@ -53,7 +53,7 @@
 
 ### Как проверить встроенный корень
 
-Откройте настройки, выберите «Уведомление о конфиденциальности» и разверните Russian Trusted Root CA. Время окончания действия показано в часовом поясе устройства. Отпечаток SHA-256 можно выделить и скопировать. Эти данные относятся к встроенному корню. Срок в карточке у адресной строки относится к сертификату открытого сайта.
+Срок в настройках относится к встроенному корню, срок в окне у адресной строки — к сертификату открытого сайта. Даты показаны в часовом поясе устройства. Для сверки отпечатка используйте команду `openssl x509 -inform DER -in firefox-ios/Client/Assets/RussianTrustedRootCA.der -noout -fingerprint -sha256` из корня репозитория.
 
 При включённом доверии [напоминание на главной](RootExpiryBanner.swift) появляется за 90 дней до окончания срока. Если его закрыть, оно вернётся за 30 дней. После истечения срока сообщение остаётся видимым. Для нового сертификата отсчёт начинается заново. Дата отображается в часовом поясе устройства. Для замены сертификата требуется обновление приложения.
 
@@ -182,7 +182,7 @@ xcodebuild test -project firefox-ios/Client.xcodeproj -scheme Fennec \
   -only-testing:XCUITests/LoginTest/testPersonalLoginSurvivesRelaunch \
   -only-testing:XCUITests/NavigationTest/testDownloadLink \
   -only-testing:XCUITests/PrivateBrowsingTest/testPrivateTabDoesNotTrackHistory \
-  -only-testing:XCUITests/SettingsTests/testPersonalPrivacyShowsBundledRoot \
+  -only-testing:XCUITests/SettingsTests/testPersonalPrivacyExplainsTrust \
   -only-testing:XCUITests/SettingsTests/testHelpOpensSUMOInTab \
   -only-testing:XCUITests/PrivateBrowsingTest/testWhoMightSeeMyActivityLink \
   -only-testing:XCUITests/TrackingProtectionTests/testPersonalDownloadWithBundledRoot \

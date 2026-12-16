@@ -3,10 +3,12 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
 import Common
+import ComponentLibrary
 import Shared
 import SwiftUI
 
 struct CertBrowserInfo: View {
+    let theme: Theme
     var onContinue: (() -> Void)?
     @State private var showsPrivacy = false
 
@@ -14,38 +16,28 @@ struct CertBrowserInfo: View {
         if let onContinue {
             welcome(onContinue: onContinue)
         } else {
-            CertBrowserNotice()
+            CertBrowserNotice(theme: theme)
         }
     }
 
     private func welcome(onContinue: @escaping () -> Void) -> some View {
         VStack(spacing: 0) {
             introduction
-            Button(action: onContinue) {
-                Text(verbatim: .CertBrowserContinue)
-                    .font(.headline)
-                    .frame(maxWidth: .infinity, minHeight: 36)
-            }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .padding(.horizontal, 24)
-            .padding(.top, 12)
-            .padding(.bottom, 18)
-            .accessibilityIdentifier("CertBrowser.Continue")
+            Button(String.CertBrowserContinue, action: onContinue)
+                .primaryButtonStyle(theme: theme)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 16)
+                .accessibilityIdentifier("CertBrowser.Continue")
         }
         .frame(maxWidth: 580)
-        .tint(.indigo)
-        .background(
-            LinearGradient(
-                colors: [.purple.opacity(0.12), .clear, .clear],
-                startPoint: .top,
-                endPoint: .bottom
-            ).ignoresSafeArea()
-        )
+        .frame(maxWidth: .infinity)
+        .foregroundColor(theme.colors.textPrimary.color)
+        .tint(theme.colors.textAccent.color)
+        .background(theme.colors.layer1.color.ignoresSafeArea())
         .sheet(isPresented: $showsPrivacy) {
             NavigationView {
-                CertBrowserNotice()
-                    .navigationTitle(String.AppSettingsPrivacyNotice)
+                CertBrowserNotice(theme: theme)
+                    .navigationTitle(String.AppSettingsPrivacyTitle)
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         Button(String.CloseButtonTitle) { showsPrivacy = false }
@@ -53,6 +45,7 @@ struct CertBrowserInfo: View {
                     }
             }
             .navigationViewStyle(.stack)
+            .tint(theme.colors.textAccent.color)
         }
     }
 
@@ -63,20 +56,21 @@ struct CertBrowserInfo: View {
                     Image(ImageIdentifiers.homeHeaderLogoBall)
                         .resizable()
                         .scaledToFit()
-                        .frame(width: 92, height: 92)
+                        .frame(width: 80, height: 80)
                         .accessibilityHidden(true)
-                    Text("CertBrowser")
-                        .font(.largeTitle.bold())
+                    Text(verbatim: AppName.shortName.rawValue)
+                        .font(FXFontStyles.Bold.largeTitle.scaledSwiftUIFont())
                         .accessibilityAddTraits(.isHeader)
-                        .padding(.top, 20)
+                        .padding(.top, 12)
                     Text(verbatim: .CertBrowserWelcome)
-                        .font(.title3)
-                        .foregroundStyle(.secondary)
+                        .font(.body)
+                        .padding(.top, 4)
+                        .foregroundStyle(theme.colors.textSecondary.color)
                     Spacer(minLength: 32)
                     VStack(alignment: .leading, spacing: 24) {
-                        row("checkmark.seal", .AddressToolbar.MinistryCertificate, .CertBrowserWelcomeTrust)
-                        row("key", .CertBrowserLocalTitle, .CertBrowserWelcomeLocal)
-                        row("magnifyingglass", .CertBrowserSearchTitle, .CertBrowserWelcomeSearch)
+                        row(ImageIdentifiers.ministryCertificateSeal, .CertBrowserCertificates, .CertBrowserWelcomeTrust)
+                        row(StandardImageIdentifiers.Large.lock, .CertBrowserLocalTitle, .CertBrowserWelcomeLocal)
+                        row(StandardImageIdentifiers.Large.search, .CertBrowserSearchTitle, .CertBrowserWelcomeSearch)
                     }
                     Spacer(minLength: 32)
                     Button(String.CertBrowserMore) { showsPrivacy = true }
@@ -93,16 +87,18 @@ struct CertBrowserInfo: View {
 
     private func row(_ symbol: String, _ title: String, _ details: String) -> some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: symbol)
-                .font(.title2.weight(.medium))
-                .foregroundStyle(.indigo)
-                .frame(width: 28)
+            Image(symbol)
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(theme.colors.textAccent.color)
+                .frame(width: 24, height: 24)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 5) {
                 Text(verbatim: title).font(.headline).accessibilityAddTraits(.isHeader)
                 Text(verbatim: details)
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.colors.textSecondary.color)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -111,60 +107,34 @@ struct CertBrowserInfo: View {
 }
 
 private struct CertBrowserNotice: View {
+    let theme: Theme
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                section("checkmark.seal", .AddressToolbar.MinistryCertificate, .CertBrowserTrust)
-                if let root = MinistryCertificateTrust.rootDetails {
-                    rootDetails(root)
-                }
-                section("key", .CertBrowserLocalTitle, .CertBrowserLocal)
-                section("network", .CertBrowserNetworkTitle, .CertBrowserNetwork)
+                section(.CertBrowserCertificates, .CertBrowserTrust)
+                Divider()
+                section(.CertBrowserLocalTitle, .CertBrowserLocal)
+                Divider()
+                section(.CertBrowserNetworkTitle, .CertBrowserNetwork)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(24)
+            .frame(maxWidth: 580, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
-        .frame(maxWidth: 580)
+        .foregroundColor(theme.colors.textPrimary.color)
+        .background(theme.colors.layer1.color.ignoresSafeArea())
     }
 
-    private func rootDetails(_ root: MinistryCertificateTrust.RootDetails) -> some View {
-        DisclosureGroup {
-            CertBrowserRootDetails(root: root)
-            .padding(.top, 8)
-        } label: {
-            Text(verbatim: root.name)
-                .font(.headline)
-        }
-    }
-
-    private func section(_ symbol: String, _ title: String, _ details: String) -> some View {
+    private func section(_ title: String, _ details: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label(title, systemImage: symbol)
+            Text(verbatim: title)
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
-            Text(details)
-                .foregroundStyle(.secondary)
+            Text(verbatim: details)
+                .font(.callout)
+                .foregroundStyle(theme.colors.textSecondary.color)
                 .fixedSize(horizontal: false, vertical: true)
         }
-    }
-}
-
-private struct CertBrowserRootDetails: View {
-    let root: MinistryCertificateTrust.RootDetails
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(verbatim: .AddressToolbar.MinistryCertificateValidUntil)
-                .foregroundStyle(.secondary)
-            Text(root.expiry, format: .dateTime.day().month(.wide).year().hour().minute())
-            Text(verbatim: "SHA-256")
-                .foregroundStyle(.secondary)
-            Text(verbatim: root.fingerprint)
-                .font(.system(.footnote, design: .monospaced))
-                .fixedSize(horizontal: false, vertical: true)
-                .textSelection(.enabled)
-                .accessibilityIdentifier("CertBrowser.RootFingerprint")
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
