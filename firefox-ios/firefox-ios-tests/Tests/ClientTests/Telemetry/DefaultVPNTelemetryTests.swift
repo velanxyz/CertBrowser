@@ -11,14 +11,17 @@ import XCTest
 
 final class DefaultVPNTelemetryTests: XCTestCase {
     var gleanWrapper: MockGleanWrapper!
+    var targetingEvents: TargetingEventRecorder!
 
     override func setUp() {
         super.setUp()
         gleanWrapper = MockGleanWrapper()
+        targetingEvents = TargetingEventRecorder()
     }
 
     override func tearDown() {
         gleanWrapper = nil
+        targetingEvents = nil
         super.tearDown()
     }
 
@@ -80,6 +83,31 @@ final class DefaultVPNTelemetryTests: XCTestCase {
         XCTAssertEqual(savedExtras.countryCode, "REC")
         XCTAssertEqual(savedExtras.error, "no_server_found")
         XCTAssertNil(savedExtras.isUsingFallback)
+        XCTAssert(savedMetric === event, "Received \(savedMetric) instead of \(event)")
+    }
+
+    func test_recordConnectionSucceeded_withLaunchDefaultSource_recordsSource() throws {
+        let subject = createSubject()
+        typealias EventExtrasType = GleanMetrics.Vpn.ConnectionStartedExtra
+
+        subject.recordConnectionSucceeded(source: .launchDefault, countryCode: "REC", isUsingFallback: false)
+
+        let savedExtras = try XCTUnwrap(gleanWrapper.savedExtras.first as? EventExtrasType)
+        XCTAssertEqual(savedExtras.source, "launch_default")
+    }
+
+    func test_recordAlertOptionSelected_withLaunchError_recordsErrorTypeAndOption() throws {
+        let subject = createSubject()
+        let event = GleanMetrics.VpnSessionErrorAlert.optionSelected
+        typealias EventExtrasType = GleanMetrics.VpnSessionErrorAlert.OptionSelectedExtra
+
+        subject.recordAlertOptionSelected(.closeAllTabs, alertType: .launchError)
+
+        let savedExtras = try XCTUnwrap(gleanWrapper.savedExtras.first as? EventExtrasType)
+        let savedMetric = try XCTUnwrap(gleanWrapper.savedEvents.first as? EventMetricType<EventExtrasType>)
+        XCTAssertEqual(gleanWrapper.recordEventCalled, 1)
+        XCTAssertEqual(savedExtras.errorType, "launch_error")
+        XCTAssertEqual(savedExtras.option, "close_all_tabs")
         XCTAssert(savedMetric === event, "Received \(savedMetric) instead of \(event)")
     }
 
@@ -145,6 +173,25 @@ final class DefaultVPNTelemetryTests: XCTestCase {
         XCTAssert(savedMetric === event, "Received \(savedMetric) instead of \(event)")
     }
 
+    func test_recordLeakGuardToastShown_recordsEventWithBlockedAPI() throws {
+        let subject = createSubject()
+        let event = GleanMetrics.Vpn.leakGuardToastShown
+        typealias EventExtrasType = GleanMetrics.Vpn.LeakGuardToastShownExtra
+
+        subject.recordLeakGuardToastShown(blockedAPI: .webAuthn)
+
+        let savedExtras = try XCTUnwrap(gleanWrapper.savedExtras.first as? EventExtrasType)
+        let savedMetric = try XCTUnwrap(gleanWrapper.savedEvents.first as? EventMetricType<EventExtrasType>)
+        XCTAssertEqual(gleanWrapper.recordEventCalled, 1)
+        XCTAssertEqual(savedExtras.blockedApi, "webauthn")
+        XCTAssert(savedMetric === event, "Received \(savedMetric) instead of \(event)")
+    }
+
+    func test_leakGuardBlockedAPI_mapsProxyLeakGuardAPIs() {
+        XCTAssertEqual(VPNLeakGuardBlockedAPI(.directConnection).rawValue, "webrtc")
+        XCTAssertEqual(VPNLeakGuardBlockedAPI(.webAuthnRelatedOrigin).rawValue, "webauthn")
+    }
+
     func test_connectionFailureReason_mapsErrors() {
         let usage = VPNProxyUsage(
             max: 5_368_709_120,
@@ -177,7 +224,72 @@ final class DefaultVPNTelemetryTests: XCTestCase {
         }
     }
 
+    func test_recordConnectionSucceeded_doesNotRecordTargetingEvent() {
+        let subject = createSubject()
+
+        subject.recordConnectionSucceeded(source: .launchDefault, countryCode: "DE", isUsingFallback: false)
+
+        XCTAssertTrue(targetingEvents.events.isEmpty)
+    }
+
+    func test_recordVPNSettingChanged_enabled_recordsTargetingEvent() {
+        let subject = createSubject()
+
+        subject.recordVPNSettingChanged(isEnabled: true)
+
+        XCTAssertEqual(targetingEvents.events, [BehavioralTargetingEvent.vpnEnabledByUser])
+    }
+
+    func test_recordVPNSettingChanged_disabled_doesNotRecordTargetingEvent() {
+        let subject = createSubject()
+
+        subject.recordVPNSettingChanged(isEnabled: false)
+
+        XCTAssertTrue(targetingEvents.events.isEmpty)
+    }
+
+    func test_recordOnboardingShown_recordsTargetingEvent() {
+        let subject = createSubject()
+
+        subject.recordOnboardingShown()
+
+        XCTAssertEqual(targetingEvents.events, [BehavioralTargetingEvent.vpnOnboardingShown])
+    }
+
+    func test_recordOnboardingCancelled_recordsTargetingEvent() {
+        let subject = createSubject()
+
+        subject.recordOnboardingCancelled()
+
+        XCTAssertEqual(targetingEvents.events, [BehavioralTargetingEvent.vpnOnboardingDismissed])
+    }
+
+    func test_recordOnboardingPrimaryButtonTapped_recordsTargetingEvent() {
+        let subject = createSubject()
+
+        subject.recordOnboardingPrimaryButtonTapped()
+
+        XCTAssertEqual(targetingEvents.events, [BehavioralTargetingEvent.vpnOnboardingPrimaryButtonTapped])
+    }
+
+    func test_recordOnboardingLearnMoreLinkTapped_recordsTargetingEvent() {
+        let subject = createSubject()
+
+        subject.recordOnboardingLearnMoreLinkTapped()
+
+        XCTAssertEqual(targetingEvents.events, [BehavioralTargetingEvent.vpnOnboardingLearnMoreTapped])
+    }
+
     private func createSubject() -> DefaultVPNTelemetry {
-        return DefaultVPNTelemetry(gleanWrapper: gleanWrapper)
+        let recorder = targetingEvents!
+        return DefaultVPNTelemetry(gleanWrapper: gleanWrapper, recordTargetingEvent: { recorder.record($0) })
+    }
+}
+
+final class TargetingEventRecorder: @unchecked Sendable {
+    private(set) var events: [String] = []
+
+    func record(_ event: String) {
+        events.append(event)
     }
 }

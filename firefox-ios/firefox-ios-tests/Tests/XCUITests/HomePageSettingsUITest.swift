@@ -281,18 +281,19 @@ class HomePageSettingsUITests: FeatureFlaggedTestBase {
         homePageScreen.assertTrackerBlockerPillDoesNotExist()
 
         // Step 1
-        let pagesWhileHidden = [trackerPage, otherTrackerPage]
-        for page in pagesWhileHidden {
-            browserScreen.openURLAndAssertPageText(page, text: TestLabels.trackers)
-            assertBlockedTrackersInPanel(equals: trackersOnTrackerPage)
-        }
+        browserScreen.openURLAndAssertPageText(trackerPage, text: TestLabels.trackers)
+        assertBlockedTrackersInPanel(equals: trackersOnTrackerPage)
+        // Same-tab localhost → localtest.me goes through a slow HTTPS fallback on CI, and the panel then reads 1
+        openNewTab()
+        browserScreen.openURLAndAssertPageText(otherTrackerPage, text: TestLabels.trackers)
+        assertBlockedTrackersInPanel(equals: trackersOnTrackerPage)
 
         // Step 2
         setHomepageSections(privacyReportIsOn: true)
 
         // Step 3: ClearProfile resets the lifetime count, so it only holds the tracker page loads. The pill
         // read in the precondition isn't used, it can be shown before the last page's trackers are stored
-        let pageLoads = 1 + pagesWhileHidden.count
+        let pageLoads = 3
         openNewTab()
         homePageScreen.assertTrackerBlockerPillIsBetweenShortcutsAndJumpBackIn()
         homePageScreen.assertTrackerBlockerCount(
@@ -351,6 +352,24 @@ class HomePageSettingsUITests: FeatureFlaggedTestBase {
             blocked: trackersOnAdvertisingPage,
             blockedByCategory: blockedByCategory
         )
+    }
+
+    // https://mozilla.testrail.io/index.php?/cases/view/4367229
+    // Regression
+    func testWeeklyPanelEmptyStateWithNoBrowsingData() throws {
+        // ClearProfile leaves no browsing history and no blocked trackers
+        try launchWithTrackerBlockerModuleEnabled()
+        homePageScreen.assertTrackerBlockerPillShowsNoTrackersBlocked()
+
+        // Step 1
+        homePageScreen.tapTrackerBlockerPill()
+
+        // Steps 2-4
+        homePageScreen.assertTrackerBlockerEmptySheet()
+
+        // Step 5
+        homePageScreen.closeTrackerBlockerSheet()
+        homePageScreen.assertTrackerBlockerPillShowsNoTrackersBlocked()
     }
 
     private func launchWithTrackerBlockerModuleEnabled() throws {

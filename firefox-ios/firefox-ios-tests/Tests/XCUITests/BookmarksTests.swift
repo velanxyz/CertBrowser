@@ -255,7 +255,7 @@ class BookmarksTests: FeatureFlaggedTestBase {
         try launchWithBookmarksSearchEnabledAndOpenSearch()
         // Long-tap a searched bookmark — context menu shows expected options
         libraryScreen.longPressBookmarkInList(name: urlLabelExample_3)
-        assertBookmarkSearchContextMenuOptions()
+        libraryScreen.assertBookmarkContextMenuOptionsExist()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/3937449
@@ -264,7 +264,7 @@ class BookmarksTests: FeatureFlaggedTestBase {
         try launchWithBookmarksSearchEnabledAndOpenSearch()
         // Tap the three-dot button on the search result — context menu shows expected options
         libraryScreen.tapBookmarkDisclosureButton()
-        assertBookmarkSearchContextMenuOptions()
+        libraryScreen.assertBookmarkContextMenuOptionsExist()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/3936982
@@ -273,7 +273,7 @@ class BookmarksTests: FeatureFlaggedTestBase {
         try launchWithBookmarksSearchEnabledAndOpenSearch()
         // Long-tap a searched bookmark and select "Open in New Tab"
         libraryScreen.longPressBookmarkInList(name: urlLabelExample_3)
-        libraryScreen.tapContextMenuOption(option: "Open in New Tab")
+        libraryScreen.tapOpenInNewTabOption()
         // The "New Tab" toaster appears with a Switch button, and the bookmark opens in a new tab
         if !iPad() {
             newTabsScreen.assertSwitchButtonExists()
@@ -294,7 +294,7 @@ class BookmarksTests: FeatureFlaggedTestBase {
         try launchWithBookmarksSearchEnabledAndOpenSearch()
         // Long-tap a searched bookmark and select "Open in a Private Tab"
         libraryScreen.longPressBookmarkInList(name: urlLabelExample_3)
-        libraryScreen.tapContextMenuOption(option: "Open in a Private Tab")
+        libraryScreen.tapOpenInPrivateTabOption()
         // The "New Private Tab" toaster appears on iPhone only (not shown on iPad)
         if !iPad() {
             newTabsScreen.assertSwitchButtonExists()
@@ -340,7 +340,7 @@ class BookmarksTests: FeatureFlaggedTestBase {
         libraryScreen.searchInBookmarksPanel(text: "Internet")
         libraryScreen.assertBookmarkExists(named: bookmarkLabel)
         libraryScreen.longPressBookmarkInList(name: bookmarkLabel)
-        libraryScreen.tapContextMenuOption(option: "Remove Bookmark")
+        libraryScreen.tapRemoveBookmarkOption()
 
         // Clear search, open the folder — it is empty
         libraryScreen.closeBookmarksSearch()
@@ -374,17 +374,6 @@ class BookmarksTests: FeatureFlaggedTestBase {
         libraryScreen.assertBookmarkExists(named: urlLabelExample_3)
     }
 
-    private func assertBookmarkSearchContextMenuOptions() {
-        libraryScreen.assertContextMenuOptions([
-            "Open in New Tab",
-            "Open in a Private Tab",
-            "Edit Bookmark",
-            "Add to Shortcuts",
-            "Remove Bookmark",
-            "Share"
-        ])
-    }
-
     // https://mozilla.testrail.io/index.php?/cases/view/3168587
     // Regression
     func testAddNewFolder() {
@@ -415,7 +404,7 @@ class BookmarksTests: FeatureFlaggedTestBase {
         mainMenu.tapBookmarks()
         libraryScreen.addFreshNewFolder(text: "Test Folder")
         libraryScreen.tapDoneButton()
-        libraryScreen.longPressAndSelectContextMenuOption(option: "Delete Folder")
+        libraryScreen.longPressFirstItemAndTapDeleteFolder()
         libraryScreen.assertBookmarkListLabel(label: "Empty list")
     }
 
@@ -470,7 +459,7 @@ class BookmarksTests: FeatureFlaggedTestBase {
         mainMenu.tapBookmarks()
         libraryScreen.assertBookmarkList()
         // Remove by long press and select option from context menu
-        libraryScreen.longPressAndSelectContextMenuOption(option: "Remove Bookmark")
+        libraryScreen.longPressFirstItemAndTapRemoveBookmark()
         // Check that the bookmark was deleted by ensuring an element of the empty state is visible
         libraryScreen.assertBookmarkList()
         libraryScreen.assertEmptyStateSignInButtonExists()

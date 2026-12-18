@@ -105,6 +105,10 @@ class AppDelegate: UIResponder,
         appLaunchUtil?.setUpPreLaunchDependencies()
         _ = ministryCertificateTrust
 
+        // FXIOS-17319 Temporary, needs to run after telemetry setup. Remove along with the extension below
+        // once we have enough telemetry data.
+        AppDelegate.clearStaleSkipSessionRestoreSetting()
+
         // Set up a web server that serves us static content.
         // Do this early so that it is ready when the UI is presented.
         webServerUtil = WebServerUtil(readerModeHandler: ReaderModeHandlers(), profile: profile)
@@ -178,7 +182,7 @@ class AppDelegate: UIResponder,
             }
         }
 
-        resetVPNAtLaunch()
+        startVPNAtLaunch()
 
         if #available(iOS 17.0, *) {
             ResetTipsSetting.resetDatastoreIfNeeded(prefs: profile.prefs)
@@ -416,9 +420,20 @@ class AppDelegate: UIResponder,
         }
     }
 
-    // makes sure VPN doesn't connect at launch
-    private func resetVPNAtLaunch() {
-        dispatchVPNAction(.resetVPNAtLaunch)
+    /// Reconnects the VPN if it was on when the app was closed, otherwise makes sure it doesn't connect.
+    /// `.vpnReconnect` is only started when reconnecting, so tab restore and deeplinks wait on it only then.
+    private func startVPNAtLaunch() {
+        let userPreferences: UserFeaturePreferring = AppContainer.shared.resolve()
+
+        guard #available(iOS 17.0, *),
+              featureFlagsProvider.isEnabled(.vpnFeature),
+              featureFlagsProvider.isEnabled(.vpnReconnectAtLaunch),
+              userPreferences.getPreferenceFor(.vpnFeature) else {
+            dispatchVPNAction(.resetVPNAtLaunch)
+            return
+        }
+        AppEventQueue.started(.vpnReconnect)
+        dispatchVPNAction(.reconnectAtLaunch)
     }
 
     private func dispatchVPNAction(_ action: VPNModernAction) {
@@ -520,5 +535,76 @@ extension AppDelegate {
         configuration.delegateClass = connectingSceneSession.configuration.delegateClass
 
         return configuration
+    }
+}
+
+// MARK: - Stale skip session restore setting
+
+// FXIOS-17319 Temporary: this whole extension, its call in `willFinishLaunchingWithOptions`, its tests and the
+// `stale_tab_skip_session_restore_cleared` metric will be removed once we have enough telemetry data.
+extension AppDelegate {
+    /// Key once set by the "Skip Session Restore" toggle of the debug settings bundle. App Store builds briefly
+    /// exposed that toggle, and a stale `true` made every launch skip restoring the user's tabs.
+    nonisolated static let staleSkipSessionRestoreKey = "SettingsBundleSkipSessionRestore"
+
+    /// FXIOS-17319 Temporary: the setting no longer affects tab restore. This records how many users still have it
+    /// enabled, to confirm it caused the skipped restore tab losses, and removes the leftover value.
+    /// - Parameters:
+    ///   - userDefaults: The defaults the value is read from and removed from.
+    ///   - appDomain: The name of the app's persistent domain, normally the bundle identifier.
+    ///   - tabLossTelemetry: Records the event when an enabled value is found.
+    nonisolated static func clearStaleSkipSessionRestoreSetting(
+        userDefaults: UserDefaults = .standard,
+        appDomain: String? = Bundle.main.bundleIdentifier,
+        tabLossTelemetry: TabLossTelemetryRecording = TabLossTelemetry()
+    ) {
+        guard userDefaults.object(forKey: staleSkipSessionRestoreKey) != nil else { return }
+
+        if userDefaults.bool(forKey: staleSkipSessionRestoreKey) {
+            tabLossTelemetry.recordStaleSkipSessionRestoreCleared(
+                diagnostics: staleSkipSessionRestoreDiagnostics(userDefaults: userDefaults, appDomain: appDomain)
+            )
+        }
+        userDefaults.removeObject(forKey: staleSkipSessionRestoreKey)
+    }
+
+    /// Describes the raw stored type and value of `staleSkipSessionRestoreKey`, and which `UserDefaults` domains
+    /// contain it, e.g. "type: bool, val: 1, dom: app".
+    nonisolated static func staleSkipSessionRestoreDiagnostics(
+        userDefaults: UserDefaults,
+        appDomain: String?
+    ) -> String {
+        let rawValue = userDefaults.object(forKey: staleSkipSessionRestoreKey)
+        let candidateDomains: [(name: String, contents: [String: Any]?)] = [
+            ("app", appDomain.flatMap { userDefaults.persistentDomain(forName: $0) }),
+            ("argument", userDefaults.volatileDomain(forName: UserDefaults.argumentDomain)),
+            ("global", userDefaults.persistentDomain(forName: UserDefaults.globalDomain)),
+            ("registration", userDefaults.volatileDomain(forName: UserDefaults.registrationDomain))
+        ]
+
+        let domains = candidateDomains
+            .filter { $0.contents?[staleSkipSessionRestoreKey] != nil }
+            .map(\.name)
+        let domainsDescription = domains.isEmpty ? "none" : domains.joined(separator: ",")
+
+        return "type: \(typeDescription(of: rawValue)), val: \(rawValue.map { "\($0)" } ?? "nil"), "
+            + "dom: \(domainsDescription)"
+    }
+
+    nonisolated private static func typeDescription(of value: Any?) -> String {
+        switch value {
+        case nil:
+            return "nil"
+        case let number as NSNumber where CFGetTypeID(number) == CFBooleanGetTypeID():
+            return "bool"
+        case is NSNumber:
+            return "number"
+        case is String:
+            return "string"
+        case is Data:
+            return "data"
+        case let other?:
+            return String(describing: type(of: other))
+        }
     }
 }

@@ -49,6 +49,11 @@ enum AccessibilityIdentifiers {
             static let returnPill = "Browser.QuickAnswers.ReturnPill"
         }
 
+        enum VPN {
+            static let statusPill = "Browser.VPN.StatusPill"
+            static let statusPillSettingsButton = "Browser.VPN.StatusPill.SettingsButton"
+        }
+
         enum TopTabs {
             static let collectionView = "Top Tabs View"
             static let privateModeButton = "TopTabsViewController.privateModeButton"
@@ -281,6 +286,10 @@ enum AccessibilityIdentifiers {
     enum FirefoxHomepage {
         static let collectionView = "FxCollectionView"
 
+        enum ContextMenu {
+            static let changeWallpaper = "Homepage.ContextMenu.ChangeWallpaper"
+        }
+
         enum HomeTabBanner {
             static let titleLabel = "HomeTabBanner.titleLabel"
             static let descriptionLabel = "HomeTabBanner.descriptionLabel"
@@ -495,11 +504,38 @@ enum AccessibilityIdentifiers {
             static let bookmarksFolder = "BookmarksDetail.ParentFolderSelector.FolderCell_0"
             static let folderSectionHeader = "BookmarksDetail.ParentFolderSelector.SectionHeader"
             static let changeLocationCell = "BookmarksDetail.ParentFolderSelector.ChangeLocationCell"
+
+            enum ContextMenu {
+                static let openInNewTab = "BookmarksPanel.ContextMenu.OpenInNewTab"
+                static let openInPrivateTab = "BookmarksPanel.ContextMenu.OpenInPrivateTab"
+                static let editBookmark = "BookmarksPanel.ContextMenu.EditBookmark"
+                static let addToShortcuts = "BookmarksPanel.ContextMenu.AddToShortcuts"
+                static let removeFromShortcuts = "BookmarksPanel.ContextMenu.RemoveFromShortcuts"
+                static let removeBookmark = "BookmarksPanel.ContextMenu.RemoveBookmark"
+                static let share = "BookmarksPanel.ContextMenu.Share"
+                static let editFolder = "BookmarksPanel.ContextMenu.EditFolder"
+                static let deleteFolder = "BookmarksPanel.ContextMenu.DeleteFolder"
+            }
         }
 
         enum HistoryPanel {
             static let tableView = "History List"
             static let recentlyClosedCell = "HistoryPanel.recentlyClosedCell"
+
+            enum ContextMenu {
+                static let openInNewTab = "HistoryPanel.ContextMenu.OpenInNewTab"
+                static let openInPrivateTab = "HistoryPanel.ContextMenu.OpenInPrivateTab"
+                static let addToShortcuts = "HistoryPanel.ContextMenu.AddToShortcuts"
+                static let deleteFromHistory = "HistoryPanel.ContextMenu.DeleteFromHistory"
+                static let share = "HistoryPanel.ContextMenu.Share"
+            }
+        }
+
+        enum RecentlyClosedTabsPanel {
+            enum ContextMenu {
+                static let openInNewTab = "RecentlyClosedTabsPanel.ContextMenu.OpenInNewTab"
+                static let openInPrivateTab = "RecentlyClosedTabsPanel.ContextMenu.OpenInPrivateTab"
+            }
         }
 
         enum GroupedList {
@@ -608,6 +644,7 @@ enum AccessibilityIdentifiers {
                 static let collectionDescription = "wallpaperCollectionDescription"
                 static let collectionButton = "wallpaperCollectionButton"
                 static let card = "wallpaperCard"
+                static let addPhotoButton = "wallpaperCustomAddPhotoButton"
             }
 
             static let specificSiteSettings = "SpecificSiteSettings"

@@ -31,6 +31,7 @@ final class SettingsCoordinator: BaseCoordinator,
                                  QRCodeNavigationHandler,
                                  BrowsingSettingsDelegate,
                                  AppearanceSettingsDelegate,
+                                 WallpaperSettingsDelegate,
                                  TranslationPickerSettingsDelegate,
                                  FeatureFlaggable {
     var settingsViewController: AppSettingsScreen?
@@ -168,8 +169,7 @@ final class SettingsCoordinator: BaseCoordinator,
             return viewController
 
         case .clearPrivateData:
-            let viewController = ClearPrivateDataTableViewController(profile: profile, tabManager: tabManager)
-            return viewController
+            return makeClearPrivateDataViewController()
 
         case .fxa:
             let fxaParams = FxALaunchParams(entrypoint: .fxaDeepLinkSetting, query: [:])
@@ -201,6 +201,7 @@ final class SettingsCoordinator: BaseCoordinator,
                 )
                 let wallpaperVC = WallpaperSettingsViewController(viewModel: viewModel, windowUUID: windowUUID)
                 wallpaperVC.settingsDelegate = self
+                wallpaperVC.wallpaperSettingsDelegate = self
                 return wallpaperVC
             } else {
                 return nil
@@ -364,8 +365,18 @@ final class SettingsCoordinator: BaseCoordinator,
     }
 
     func pressedClearPrivateData() {
+        router.push(makeClearPrivateDataViewController())
+    }
+
+    private func makeClearPrivateDataViewController() -> ClearPrivateDataTableViewController {
         let viewController = ClearPrivateDataTableViewController(profile: profile, tabManager: tabManager)
-        router.push(viewController)
+        viewController.browserDataTransferActions[.import] = { [weak viewController] in
+            guard #available(iOS 26.4, *),
+                  let windowScene = viewController?.view.window?.windowScene,
+                  let sceneDelegate = windowScene.delegate as? SceneDelegate else { return }
+            sceneDelegate.browserDataTransferActivityHandler.importHandler(for: windowScene).startImport()
+        }
+        return viewController
     }
 
     func pressedVPN() {
@@ -612,7 +623,24 @@ final class SettingsCoordinator: BaseCoordinator,
         )
         let viewController = WallpaperSettingsViewController(viewModel: viewModel, windowUUID: windowUUID)
         viewController.settingsDelegate = self
+        viewController.wallpaperSettingsDelegate = self
         router.push(viewController)
+    }
+
+    // MARK: - WallpaperSettingsDelegate
+
+    func pressedAddCustomWallpaper(onLoadingFinished: @escaping @MainActor () -> Void,
+                                   onWallpaperSet: @escaping @MainActor () -> Void) {
+        guard featureFlagsProvider.isEnabled(.customWallpapers),
+              !childCoordinators.contains(where: { $0 is CustomWallpaperCoordinator }) else { return }
+        let coordinator = CustomWallpaperCoordinator(router: router,
+                                                     windowUUID: windowUUID,
+                                                     wallpaperManager: wallpaperManager,
+                                                     parentCoordinatorDelegate: self,
+                                                     onLoadingFinished: onLoadingFinished,
+                                                     onWallpaperSet: onWallpaperSet)
+        add(child: coordinator)
+        coordinator.start()
     }
 
     // MARK: - AboutSettingsDelegate

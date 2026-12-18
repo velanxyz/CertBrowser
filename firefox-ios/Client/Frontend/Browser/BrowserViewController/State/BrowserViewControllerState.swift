@@ -45,6 +45,7 @@ struct BrowserViewControllerState: ScreenState {
         case vpnDataLimitAlert(dataLimitBytes: Int64)
         case vpnLocationUnavailableAlert
         case vpnConnectionFailedAlert
+        case vpnLaunchReconnectFailedAlert
     }
 
     let windowUUID: WindowUUID
@@ -159,6 +160,8 @@ struct BrowserViewControllerState: ScreenState {
             return state.resetTransientState().copy(displayView: .vpnLocationUnavailableAlert)
         case .showConnectionFailedAlert:
             return state.resetTransientState().copy(displayView: .vpnConnectionFailedAlert)
+        case .showLaunchReconnectFailedAlert:
+            return state.resetTransientState().copy(displayView: .vpnLaunchReconnectFailedAlert)
         }
     }
 

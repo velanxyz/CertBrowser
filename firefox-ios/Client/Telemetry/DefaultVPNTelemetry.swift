@@ -65,6 +65,7 @@ enum VPNConnectionFailureReason: String {
 
 enum VPNConnectionStartSource: String {
     case settings
+    case launchDefault = "launch_default"
 }
 
 enum VPNConnectionStopSource: String {
@@ -77,12 +78,25 @@ enum VPNConnectionStopSource: String {
 enum VPNAlertType: String {
     case monthlyLimit = "monthly_limit"
     case sessionError = "session_error"
+    case launchError = "launch_error"
 }
 
 enum VPNAlertOption: String {
     case continueWithoutVPN = "continue_without_vpn"
     case closeThisTab = "close_this_tab"
     case closeAllTabs = "close_all_tabs"
+}
+
+enum VPNLeakGuardBlockedAPI: String {
+    case webRTC = "webrtc"
+    case webAuthn = "webauthn"
+
+    init(_ api: ProxyLeakGuardHelper.BlockedAPI) {
+        switch api {
+        case .directConnection: self = .webRTC
+        case .webAuthnRelatedOrigin: self = .webAuthn
+        }
+    }
 }
 
 /// Records VPN events that originate in the client rather than in VPNKit.
@@ -99,13 +113,20 @@ protocol VPNClientTelemetry {
     func recordOnboardingCancelled()
     func recordOnboardingPrimaryButtonTapped()
     func recordOnboardingLearnMoreLinkTapped()
+    func recordLeakGuardToastShown(blockedAPI: VPNLeakGuardBlockedAPI)
 }
 
 struct DefaultVPNTelemetry: VPNTelemetry, VPNClientTelemetry {
     private let gleanWrapper: GleanWrapper
+    /// Records Nimbus behavioral targeting events, used by experiment and messaging targeting.
+    private let recordTargetingEvent: @Sendable (String) -> Void
 
-    init(gleanWrapper: GleanWrapper = DefaultGleanWrapper()) {
+    init(
+        gleanWrapper: GleanWrapper = DefaultGleanWrapper(),
+        recordTargetingEvent: @escaping @Sendable (String) -> Void = { Experiments.events.recordEvent($0) }
+    ) {
         self.gleanWrapper = gleanWrapper
+        self.recordTargetingEvent = recordTargetingEvent
     }
 
     func record(_ event: VPNTelemetryEvent) {
@@ -147,6 +168,9 @@ struct DefaultVPNTelemetry: VPNTelemetry, VPNClientTelemetry {
             to: String(isEnabled),
             from: String(!isEnabled)
         )
+        if isEnabled {
+            recordTargetingEvent(BehavioralTargetingEvent.vpnEnabledByUser)
+        }
     }
 
     func recordLocationSelected(countryCode: String, isVPNConnected: Bool, isUsingFallback: Bool?) {
@@ -168,17 +192,26 @@ struct DefaultVPNTelemetry: VPNTelemetry, VPNClientTelemetry {
 
     func recordOnboardingShown() {
         gleanWrapper.recordEvent(for: GleanMetrics.Vpn.onboardingShown)
+        recordTargetingEvent(BehavioralTargetingEvent.vpnOnboardingShown)
     }
 
     func recordOnboardingCancelled() {
         gleanWrapper.recordEvent(for: GleanMetrics.Vpn.onboardingCancelled)
+        recordTargetingEvent(BehavioralTargetingEvent.vpnOnboardingDismissed)
     }
 
     func recordOnboardingPrimaryButtonTapped() {
         gleanWrapper.recordEvent(for: GleanMetrics.Vpn.onboardingPrimaryButtonTapped)
+        recordTargetingEvent(BehavioralTargetingEvent.vpnOnboardingPrimaryButtonTapped)
     }
 
     func recordOnboardingLearnMoreLinkTapped() {
         gleanWrapper.recordEvent(for: GleanMetrics.Vpn.onboardingLearnMoreLinkTapped)
+        recordTargetingEvent(BehavioralTargetingEvent.vpnOnboardingLearnMoreTapped)
+    }
+
+    func recordLeakGuardToastShown(blockedAPI: VPNLeakGuardBlockedAPI) {
+        let extras = GleanMetrics.Vpn.LeakGuardToastShownExtra(blockedApi: blockedAPI.rawValue)
+        gleanWrapper.recordEvent(for: GleanMetrics.Vpn.leakGuardToastShown, extras: extras)
     }
 }

@@ -10,6 +10,9 @@ protocol HistorySelectorsSet {
     var HISTORY_TABLE: Selector { get }
     var DELETE_BUTTON: Selector { get }
     var EMPTY_RECENTLY_CLOSED_MSG: Selector { get }
+    var SHARE_OPTION: Selector { get }
+    var RECENTLY_CLOSED_OPEN_IN_NEW_TAB_OPTION: Selector { get }
+    var RECENTLY_CLOSED_OPEN_IN_PRIVATE_TAB_OPTION: Selector { get }
     var all: [Selector] { get }
 }
 
@@ -20,6 +23,11 @@ struct HistorySelectors: HistorySelectorsSet {
         static let deleteButton = "Delete"
         static let emptyMsg     = emptyRecentlyClosedMesg
         static let tableViewId  = AccessibilityIdentifiers.LibraryPanels.HistoryPanel.tableView
+        static let shareOption = AccessibilityIdentifiers.LibraryPanels.HistoryPanel.ContextMenu.share
+        static let recentlyClosedOpenInNewTabOption =
+            AccessibilityIdentifiers.LibraryPanels.RecentlyClosedTabsPanel.ContextMenu.openInNewTab
+        static let recentlyClosedOpenInPrivateTabOption =
+            AccessibilityIdentifiers.LibraryPanels.RecentlyClosedTabsPanel.ContextMenu.openInPrivateTab
     }
 
     let HISTORY_ENTRY_EXAMPLE = Selector.staticTextByExactLabel(
@@ -57,7 +65,26 @@ struct HistorySelectors: HistorySelectorsSet {
         groups: ["library", "history"]
     )
 
+    let SHARE_OPTION = Selector.buttonId(
+        IDs.shareOption,
+        description: "Share option in the History context menu",
+        groups: ["history"]
+    )
+
+    let RECENTLY_CLOSED_OPEN_IN_NEW_TAB_OPTION = Selector.buttonId(
+        IDs.recentlyClosedOpenInNewTabOption,
+        description: "Open in New Tab option in the Recently Closed context menu",
+        groups: ["history"]
+    )
+
+    let RECENTLY_CLOSED_OPEN_IN_PRIVATE_TAB_OPTION = Selector.buttonId(
+        IDs.recentlyClosedOpenInPrivateTabOption,
+        description: "Open in a Private Tab option in the Recently Closed context menu",
+        groups: ["history"]
+    )
+
     var all: [Selector] {
-        [HISTORY_ENTRY_EXAMPLE, HISTORY_ENTRY_MOZILLA, HISTORY_TABLE, DELETE_BUTTON, EMPTY_RECENTLY_CLOSED_MSG]
+        [HISTORY_ENTRY_EXAMPLE, HISTORY_ENTRY_MOZILLA, HISTORY_TABLE, DELETE_BUTTON, EMPTY_RECENTLY_CLOSED_MSG,
+         SHARE_OPTION, RECENTLY_CLOSED_OPEN_IN_NEW_TAB_OPTION, RECENTLY_CLOSED_OPEN_IN_PRIVATE_TAB_OPTION]
     }
 }
