@@ -331,9 +331,7 @@
         "TabToolbarHelperTests\/testTelemetryForSiteMenu()",
         "TelemetryWrapperTests\/test_error_cpuExceptionIsCalled()",
         "TelemetryWrapperTests\/test_loginWithEmail_GleanIsCalled()",
-        "TestFavicons\/testFaviconFetcherParse()",
-        "VersionSettingTests",
-        "VersionSettingTests\/testCopyAppVersion()"
+        "TestFavicons\/testFaviconFetcherParse()"
       ],
       "target" : {
         "containerPath" : "container:Client.xcodeproj",
