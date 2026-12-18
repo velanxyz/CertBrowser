@@ -40,6 +40,20 @@ git rev-parse --verify --quiet "$target^{commit}" >/dev/null || {
     echo "$1 predates $base" >&2
     exit 2
 }
+release=$(git show "$target:version.txt")
+[ "firefox-v$release" = "$1" ] || {
+    echo "Tag $1 does not match version.txt ($release)." >&2
+    exit 2
+}
+config=firefox-ios/Client/Configuration/CertBrowserPersonal.xcconfig
+personal_version=$(git show "HEAD:$config" | awk '$1 == "APP_VERSION" && $2 == "=" {print $3}')
+[ "firefox-v$personal_version" = "$base" ] || {
+    echo "Personal APP_VERSION ($personal_version) does not match $base." >&2
+    exit 2
+}
+if [ "$personal_version" != "$release" ]; then
+    echo "After merging, set APP_VERSION = $release in $config."
+fi
 if ! git diff --quiet || ! git diff --cached --quiet; then
     echo "Checking committed HEAD only. Local edits are excluded." >&2
 fi
@@ -62,5 +76,11 @@ git diff --stat "refs/tags/$base" "$target" -- \
 echo "Feature flags added or removed"
 git diff --unified=0 "refs/tags/$base" "$target" -- firefox-ios/Client/FeatureFlags/FeatureFlagID.swift |
     awk '/^[+-]    case /'
+echo "New service lookups and registrations to review against CertBrowserFeaturePolicy"
+git diff --unified=0 "refs/tags/$base" "$target" -- 'firefox-ios/Client/*.swift' 'BrowserKit/Sources/*.swift' |
+    awk '/^\+\+\+ b\// { file = substr($0, 7); next }
+         /^\+.*(\.resolve\(|\.register\(service:|VPNRunnable|VPNManager\(|Glean\.initialize|Nimbus\.create)/ {
+             print file ": " substr($0, 2)
+         }'
 echo "Trial merge of $1 into HEAD"
 git merge-tree --write-tree --name-only HEAD "$target"

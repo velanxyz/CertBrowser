@@ -21,6 +21,9 @@ class UpdateCheckTests(unittest.TestCase):
         self.commit(self.remote, "base")
         self.git(self.remote, "tag", "firefox-v162.0")
         self.git(self.root, "clone", "-qo", "upstream", str(self.remote), str(self.repo))
+        self.config = self.repo / "firefox-ios/Client/Configuration/CertBrowserPersonal.xcconfig"
+        self.config.parent.mkdir(parents=True)
+        self.config.write_text("APP_VERSION = 162.0\n")
         (self.repo / "common file").write_text("personal")
         self.commit(self.repo, "local")
 
@@ -56,7 +59,28 @@ class UpdateCheckTests(unittest.TestCase):
         self.assertIn("Trial merge of firefox-v162.10", self.check(0))
         self.assertEqual(self.git(self.repo, "tag").splitlines(), ["firefox-v162.0", "firefox-v162.10"])
 
+    def test_reports_new_service_lookup_and_patch_version(self):
+        (self.remote / "version.txt").write_text("162.1.1")
+        swift = self.remote / "firefox-ios/Client/Frontend/VPN/Indicator.swift"
+        swift.parent.mkdir(parents=True)
+        swift.write_text("let manager = AppContainer.shared.resolve() as VPNRunnable\n")
+        self.commit(self.remote, "add VPN indicator")
+        self.git(self.remote, "tag", "firefox-v162.1.1")
+        output = self.check(0)
+        self.assertIn("Indicator.swift: let manager", output)
+        self.assertIn("APP_VERSION = 162.1.1", output)
+
+    def test_rejects_stale_personal_version(self):
+        self.config.write_text("APP_VERSION = 161.1\n")
+        self.commit(self.repo, "stale version")
+        self.check(2, "firefox-v162.0")
+
+    def test_rejects_release_tag_with_wrong_version_file(self):
+        self.git(self.remote, "tag", "firefox-v162.1")
+        self.check(2)
+
     def test_conflict_is_reported_without_merging(self):
+        (self.remote / "version.txt").write_text("163.0")
         (self.remote / "common file").write_text("mozilla")
         self.commit(self.remote, "conflict")
         self.git(self.remote, "tag", "firefox-v163.0")
