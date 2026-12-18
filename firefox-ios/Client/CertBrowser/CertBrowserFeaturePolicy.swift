@@ -21,7 +21,8 @@ enum CertBrowserFeaturePolicy: Sendable {
         switch flag {
         case .tosFeature, .touFeature, .touNotificationRedesign, .checkForReinstalls,
              .videoIntroOnboarding, .multiDayOnboarding, .firefoxJpGuideDefaultSite,
-             .vpnFeature, .vpnLeakGuardToast, .vpnOnboardingSheet, .relayIntegration,
+             .vpnFeature, .vpnLeakGuardToast, .vpnOnboardingSheet, .vpnReconnectAtLaunch, .vpnStatusPill,
+             .relayIntegration,
              .quickAnswers, .quickAnswersOptInRedesign, .quickAnswersFollowUp, .quickAnswersReturnToAnswer,
              .aiKillSwitch, .hostedSummarizer, .hostedSummarizerShakeGesture, .hostedSummarizerToolbarEntrypoint,
              .summarizerAppAttestAuth, .summarizerLanguageExpansion, .summarizerPermissiveGuardrails,

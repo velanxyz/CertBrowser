@@ -33,6 +33,16 @@ final class VPNStatusPillPresenterTests: XCTestCase {
 
     // MARK: - show
 
+    func testPersonalBuildDoesNotResolveDisabledVPN() throws {
+        try XCTSkipUnless(AppInfo.isPersonalBuild)
+        XCTAssertNil(VPNMiddleware.getVPNManager())
+        XCTAssertNil(VPNStatusPillPresenter.resolveVPNManager())
+        let presenter = VPNStatusPillPresenter(topAnchorView: topAnchorView) {}
+        presenter.show(theme: LightTheme())
+        XCTAssertFalse(presenter.isVPNRunning)
+        XCTAssertNil(pill)
+    }
+
     func test_show_addsPill() {
         let subject = createSubject()
 

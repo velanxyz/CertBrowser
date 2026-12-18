@@ -36,8 +36,7 @@ final class VPNStatusPillPresenter {
 
     // VPNManager is only registered on iOS 17 and later
     static func resolveVPNManager() -> VPNRunnable? {
-        guard #available(iOS 17.0, *) else { return nil }
-        return AppContainer.shared.resolve() as VPNRunnable
+        return VPNMiddleware.getVPNManager()
     }
 
     /// Shows the current VPN status, replacing any pill already shown.
