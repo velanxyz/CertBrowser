@@ -505,10 +505,7 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
 
         return SettingSection(
             title: nil,
-            children: children.filter { setting in
-                guard let flag = (setting as? FeatureFlagsBoolSetting)?.getFeatureFlagName() else { return true }
-                return featureFlagsProvider.policy.allows(flag)
-            }
+            children: children
         )
     }
 
