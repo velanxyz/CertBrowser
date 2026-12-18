@@ -19,5 +19,9 @@ check_value CFBundleShortVersionString "$version"
 check_value FirefoxBaseVersion "$base"
 check_value CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName CertBrowser
 check_value UILaunchStoryboardName CertBrowserLaunch
+if [ -e "$app/BrowserKit_OnboardingKit.bundle/IntroVideo.mp4" ]; then
+    echo "error: Unexpected Firefox intro video in CertBrowser" >&2
+    exit 1
+fi
 "$here/check-root.sh" "$app/RussianTrustedRootCA.der"
 echo "Verified CertBrowser $version (Firefox $base), app icon, launch screen and bundled root."

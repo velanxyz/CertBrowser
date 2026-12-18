@@ -20462,7 +20462,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "if [ \"$CERTBROWSER_PERSONAL_BUILD\" = YES ]; then\n    \"$SCRIPT_INPUT_FILE_2\" \"$SCRIPT_INPUT_FILE_3\" || exit 1\n    /usr/bin/python3 \"$SCRIPT_INPUT_FILE_1\" \"$SCRIPT_INPUT_FILE_0\"\nfi\n";
+			shellScript = "if [ \"$CERTBROWSER_PERSONAL_BUILD\" = YES ]; then\n    \"$SCRIPT_INPUT_FILE_2\" \"$SCRIPT_INPUT_FILE_3\" || exit 1\n    /bin/rm -f \"${TARGET_BUILD_DIR:?}/${UNLOCALIZED_RESOURCES_FOLDER_PATH:?}/BrowserKit_OnboardingKit.bundle/IntroVideo.mp4\" || exit 1\n    /usr/bin/python3 \"$SCRIPT_INPUT_FILE_1\" \"$SCRIPT_INPUT_FILE_0\"\nfi\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
