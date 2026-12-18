@@ -5,7 +5,6 @@
 import Foundation
 import Common
 import Security
-import CryptoKit
 import UIKit
 
 struct MinistryCertificateTrust: Sendable {
@@ -33,15 +32,13 @@ struct MinistryCertificateTrust: Sendable {
     struct RootDetails: Sendable {
         let name: String
         let expiry: Date
-        let fingerprint: String
     }
 
     static let rootDetails: RootDetails? = {
         guard let root, let name = SecCertificateCopySubjectSummary(root) as String? else { return nil }
         let data = SecCertificateCopyData(root) as Data
         guard let certificate = try? DefaultCertificateDecoder().decodeCertificate(from: data) else { return nil }
-        let hash = SHA256.hash(data: data).map { String(format: "%02X", $0) }.joined(separator: ":")
-        return RootDetails(name: name, expiry: certificate.notValidAfter, fingerprint: hash)
+        return RootDetails(name: name, expiry: certificate.notValidAfter)
     }()
 
     func credential(for trust: SecTrust, anchor: SecCertificate? = Self.root) -> URLCredential? {

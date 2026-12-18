@@ -171,6 +171,4 @@
 "CertBrowser.More" = "More about privacy";
 "CertBrowser.Base" = "Based on Firefox %@";
 "CertBrowser.Expiry" = "Valid until %@";
-"CertBrowser.Expiring" = "The Ministry root certificate expires on %@. Update CertBrowser before then.";
-"CertBrowser.Expired" = "The Ministry root certificate expired on %@. Update CertBrowser.";
 "CertBrowser.Continue" = "Start browsing";

@@ -45,12 +45,6 @@ final class HomepageViewController: UIViewController,
     // MARK: - Private variables
     private typealias a11y = AccessibilityIdentifiers.FirefoxHomepage
     private var collectionView: UICollectionView?
-    private lazy var expiryBanner: RootExpiryBanner? = {
-        guard AppInfo.isPersonalBuild,
-              (UIApplication.shared.delegate as? AppDelegate)?.ministryCertificateTrust.isEnabled == true,
-              let root = MinistryCertificateTrust.rootDetails else { return nil }
-        return RootExpiryBanner(reminder: RootExpiryReminder(root: root, prefs: profile.prefs))
-    }()
     private var dataSource: HomepageDiffableDataSource?
     private lazy var sectionProvider = HomepageSectionLayoutProvider(windowUUID: windowUUID)
     // Tracks which tab the shared homepage instance is currently representing.
@@ -189,7 +183,6 @@ final class HomepageViewController: UIViewController,
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        expiryBanner?.refresh()
 
         activeTabUUID = tabManager.selectedTab?.tabUUID
         refreshHomepageDataSourceSnapshot { [weak self] in
@@ -544,9 +537,8 @@ final class HomepageViewController: UIViewController,
 
         view.addSubview(collectionView)
 
-        let contentTop = expiryBanner?.install(in: view) ?? view.topAnchor
         NSLayoutConstraint.activate([
-            collectionView.topAnchor.constraint(equalTo: contentTop),
+            collectionView.topAnchor.constraint(equalTo: view.topAnchor),
             collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             collectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor),

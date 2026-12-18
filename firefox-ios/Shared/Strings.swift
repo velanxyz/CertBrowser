@@ -10613,16 +10613,6 @@ extension String {
         tableName: "Settings",
         value: "Valid until %@",
         comment: "CertBrowser personal build")
-    public static let CertBrowserExpiring = MZLocalizedString(
-        key: "CertBrowser.Expiring",
-        tableName: "Settings",
-        value: "The Ministry root certificate expires on %@. Update CertBrowser before then.",
-        comment: "CertBrowser personal build")
-    public static let CertBrowserExpired = MZLocalizedString(
-        key: "CertBrowser.Expired",
-        tableName: "Settings",
-        value: "The Ministry root certificate expired on %@. Update CertBrowser.",
-        comment: "CertBrowser personal build")
     public static let CertBrowserContinue = MZLocalizedString(
         key: "CertBrowser.Continue",
         tableName: "Settings",
