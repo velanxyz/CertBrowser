@@ -1,6 +1,6 @@
 # CertBrowser для iPhone
 
-Личная сборка 1.0.0 от 13 декабря 2026 года на базе Firefox для iOS 162.0.
+Личная сборка 1.0.1 на базе Firefox для iOS 162.1.1 (тег `firefox-v162.1.1`, коммит `0d5a8872b1`).
 
 ## Основа и первая сборка
 
@@ -88,9 +88,11 @@
 ## Обновление Firefox
 
 1. Запустить `firefox-ios/Client/CertBrowser/check-update.sh` из корня проекта. Базовая версия берётся из файла `version.txt` в HEAD. Команда находит последний числовой тег Firefox в `upstream`, загружает его при отсутствии и сравнивает идентификаторы тегов. Локальные теги не перезаписываются.
-2. Для проверки конкретного локального тега без сети передать имя аргументом, например `firefox-ios/Client/CertBrowser/check-update.sh firefox-v162.0`. [Скрипт](check-update.sh) сначала перечисляет файлы, которые меняли и мы, и Mozilla с момента базового релиза. Сверяем поведение в этих файлах даже при автоматическом слиянии. Далее скрипт показывает изменения важных файлов и флагов и вызывает `git merge-tree` для пробного слияния. Он учитывает только коммиты. Ветка, индекс и рабочие файлы не меняются. При конфликте код возврата равен 1.
-3. Просмотреть новые службы, подпись, настройки и обработку сертификатов. На чистом `main` слить проверенный тег, сохранить исправления Mozilla и повторить проверки ниже. После изменений JavaScript выполнить `npm run build`.
-4. Сверить версию в `version.txt` с тегом и обновить этот документ. Тест скрипта запускается командой `python3 firefox-ios/Client/CertBrowser/test_check_update.py` без доступа к сети. GitHub Actions отключены в настройках репозитория.
+2. Для проверки конкретного локального тега без сети передать имя аргументом, например `firefox-ios/Client/CertBrowser/check-update.sh firefox-v162.1.1`. [Скрипт](check-update.sh) сначала перечисляет файлы, которые меняли и мы, и Mozilla с момента базового релиза. Сверяем поведение в этих файлах даже при автоматическом слиянии. Далее скрипт показывает изменения важных файлов и флагов и вызывает `git merge-tree` для пробного слияния. Он учитывает только коммиты. Ветка, индекс и рабочие файлы не меняются. При конфликте код возврата равен 1.
+3. Просмотреть новые службы, подпись, настройки и обработку сертификатов. В ветке обновления объединить проверенный тег с текущей базой и повторить проверки ниже. Скрипт подсвечивает новые обращения к сервисам по характерным строкам в Swift. Проверять нужно и обращения до проверки флага, например при создании индикатора VPN. После изменений JavaScript выполнить `npm run build`.
+4. В `CertBrowserPersonal.xcconfig` указать полную версию Firefox из `version.txt` в `APP_VERSION` и номер личной сборки в `CERTBROWSER_VERSION`. В теге 162.1.1 исходный `version.xcconfig` содержит только 162.1. Скрипт сверяет закоммиченную конфигурацию с версией базы.
+5. Если после обновления MozillaRustComponents компилятор сообщает об устаревшем модуле для `loginsFFI.h`, повторить сборку в отдельном каталоге `-derivedDataPath`. Переустанавливать Xcode для этого не нужно.
+6. Перед установкой выполнить `firefox-ios/Client/CertBrowser/check-build.sh "/путь/к/Client.app"`. Скрипт проверяет имя и версии, параметры иконки и запуска и фактический файл корневого сертификата. Обновить этот документ. Для проверки логики `check-update.sh` без сети запустить `python3 firefox-ios/Client/CertBrowser/test_check_update.py`. GitHub Actions отключены в настройках репозитория.
 
 ## Проверка исходной сборки
 
@@ -134,6 +136,14 @@ MOZ_BUNDLE_ID = YOUR_UNIQUE_BUNDLE_ID
 
 ## Проверка личной сборки
 
+При переходе на 162.1.1 проверили обновление поверх 162.0 на отдельном симуляторе iPhone 14 Pro с iOS 27.3. В старом тестовом профиле задали `profile.trustMinistryCertificates = false`. После обновления и запуска версия профиля стала `162.1.1`, значение доверия осталось `false`. На физический iPhone эту версию не устанавливали.
+
+19 декабря 2026 года на iOS 27.3 прошли 707 выбранных модульных тестов по сводке Xcode. В плане UnitTest снова включили обе проверки VersionSettingTests. Проверили все 17 сценариев интерфейса ниже. В первом прогоне тест обычного ярлыка остановился на приветствии, а тест приватной истории не смог открыть меню истории. При отдельном повторе оба прошли без изменений кода. Для проверки менеджера паролей использовали английскую клавиатуру симулятора.
+
+Проверили переходы в ВТБ, Сбер и Т-Банк, индикатор сертификата и поведение после отключения доверия. При включённом доверии браузер скачал PDF ВТБ размером 401 825 байт с заголовком `%PDF-1.5` и маркером конца `%%EOF`. При отключённом доверии после перезапуска появилось предупреждение без кнопки загрузки. У сборки для iPhone проверили подпись, версии, ресурсы и встроенный корневой сертификат.
+
+Для повторного прогона используйте чистый симулятор. Модульные тесты `HTTPDownloadTests` проверяют создание сессии и освобождение объектов. Им не нужен реальный ответ сервера. Запросы этих тестов ограничены кэшем, чтобы до UI-теста загрузки не появлялись посторонние файлы.
+
 13 декабря 2026 года на симуляторе прошли 120 выбранных модульных тестов и 6 проверок интерфейса. Проверили приветствие, переход в Т-Банк, настройки в тёмной теме, карточку сертификата, приватность, раздел с версией и отключение доверия после перезапуска. Для сроков в 90 и 30 дней и после окончания действия использовали тестовые даты. В подписанной сборке под iOS сверили версии, отпечаток корня, ресурс запуска и системную иконку для iPhone и iPad.
 
 На отдельном симуляторе iPhone SE 3 с iOS 27.2 проверили личную сборку. В наборе до изменения ярлыков прошли 278 модульных тестов. В тесте паролей использовали английскую системную клавиатуру симулятора, которую ожидает штатная проверка Firefox. Профиль изолирован. Временная тестовая запись для `profile.example` сохранилась после перезапуска. При установке поверх предыдущей сборки без удаления приложения сравнили SHA-256 всех 24 файлов профиля `profile.testProfile` до и после установки. Содержимое совпало. После повторного запуска запись была видна в менеджере паролей. Перенос между разными командами подписи и удаление приложения не проверяли.
@@ -152,6 +162,16 @@ xcodebuild test -project firefox-ios/Client.xcodeproj -scheme Fennec \
   -only-testing:ClientTests/TopSitesMiddlewareTests \
   -only-testing:ClientTests/TopSitesManagerTests \
   -only-testing:ClientTests/NotificationSurfaceManagerTests \
+  -only-testing:ClientTests/VPNStatusPillPresenterTests \
+  -only-testing:ClientTests/VPNMiddlewareTests \
+  -only-testing:ClientTests/ToolbarStateTests \
+  -only-testing:ClientTests/AddressBarStateTests \
+  -only-testing:ClientTests/AddressToolbarContainerLensTests \
+  -only-testing:ClientTests/TrailingPageActionsBuilderTests \
+  -only-testing:ClientTests/ToolbarMiddlewareTests \
+  -only-testing:ClientTests/HomepageViewControllerTests \
+  -only-testing:ClientTests/VersionSettingTests \
+  -only-testing:ClientTests/TelemetryWrapperTests \
   -only-testing:ClientTests/FeatureFlagsProviderTests \
   -only-testing:ClientTests/UserFeaturePreferenceManagerTests \
   -only-testing:ClientTests/AppLaunchUtilTests \
@@ -182,6 +202,7 @@ xcodebuild test -project firefox-ios/Client.xcodeproj -scheme Fennec \
   -only-testing:XCUITests/LoginTest/testPersonalLoginSurvivesRelaunch \
   -only-testing:XCUITests/NavigationTest/testDownloadLink \
   -only-testing:XCUITests/PrivateBrowsingTest/testPrivateTabDoesNotTrackHistory \
+  -only-testing:XCUITests/SettingsTests/testPersonalCertificateSettings \
   -only-testing:XCUITests/SettingsTests/testPersonalPrivacyExplainsTrust \
   -only-testing:XCUITests/SettingsTests/testHelpOpensSUMOInTab \
   -only-testing:XCUITests/PrivateBrowsingTest/testWhoMightSeeMyActivityLink \
