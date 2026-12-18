@@ -543,6 +543,26 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         XCTAssertEqual(newState.toolbarPosition, initialState.toolbarPosition)
     }
 
+    func testCertificateIndicatorSurvivesReaderUpdatesAndOnlyChangesInItsWindow() {
+        let reducer = toolbarReducer()
+        let verified = ToolbarModernAction.ministryCertificateChanged(isVerified: true)
+        let cleared = ToolbarModernAction.ministryCertificateChanged(isVerified: false)
+        var state = reducer.modernReducer(createSubject(), verified, windowUUID)
+        XCTAssertTrue(state.addressToolbar.showsMinistryCertificate)
+
+        let reader = ToolbarModernAction.readerModeStateDidChange(readerModeState: .active)
+        let summary = ToolbarModernAction.canSummarizeDidChange(canSummarize: true)
+        state = reducer.modernReducer(state, reader, windowUUID)
+        state = reducer.modernReducer(state, summary, windowUUID)
+        state = reducer.modernReducer(state, cleared, WindowUUID())
+        XCTAssertTrue(state.addressToolbar.showsMinistryCertificate)
+
+        state = reducer.modernReducer(state, cleared, windowUUID)
+        XCTAssertFalse(state.addressToolbar.showsMinistryCertificate)
+        XCTAssertEqual(state.addressToolbar.readerModeState, .active)
+        XCTAssertTrue(state.addressToolbar.canSummarize)
+    }
+
     func test_canSummarizeDidChangeAction_setsCanSummarizeAndKeepsReaderModeState() {
         let initialState = createSubject().copy(
             addressToolbar: createSubject().addressToolbar.copy(readerModeState: .active)
