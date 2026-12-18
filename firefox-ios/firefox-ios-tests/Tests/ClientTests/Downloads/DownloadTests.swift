@@ -197,10 +197,12 @@ final class HTTPDownloadTests: XCTestCase {
                                                      statusCode: 200,
                                                      httpVersion: nil,
                                                      headerFields: nil))
+        // A live request can finish before cancellation and leave a file in the next test's Downloads.
+        let request = URLRequest(url: testURL, cachePolicy: .returnCacheDataDontLoad)
         return try XCTUnwrap(HTTPDownload(originWindow: .XCTestDefaultUUID,
                                           cookieStore: WKWebsiteDataStore.default().httpCookieStore,
                                           preflightResponse: response,
-                                          request: URLRequest(url: testURL)))
+                                          request: request))
     }
 
     private func waitForSession(afterResuming download: HTTPDownload,
