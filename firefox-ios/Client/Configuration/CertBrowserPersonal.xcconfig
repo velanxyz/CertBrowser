@@ -1,7 +1,9 @@
 #include "Fennec.xcconfig"
 
 MOZ_PRODUCT_NAME = CertBrowser
-CERTBROWSER_VERSION = 1.0.0
+CERTBROWSER_VERSION = 1.0.1
+// Use the full release tag for FirefoxBaseVersion, including patch releases.
+APP_VERSION = 162.1.1
 MOZ_BUNDLE_DISPLAY_NAME = $(MOZ_PRODUCT_NAME)
 MOZ_BUNDLE_ID = io.github.velanxyz.certbrowser
 MOZ_PUBLIC_URL_SCHEME = certbrowser
