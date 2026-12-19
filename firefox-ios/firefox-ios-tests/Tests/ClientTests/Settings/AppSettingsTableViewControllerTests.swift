@@ -195,6 +195,8 @@ class AppSettingsTableViewControllerTests: XCTestCase {
         let settings = subject.generateSettings().flatMap { $0.children }
         let notice = try XCTUnwrap(settings.first { $0 is PrivacyPolicySetting })
         XCTAssertNil(notice.url)
+        XCTAssertEqual(notice.title?.string, .AppSettingsPrivacyTitle)
+        XCTAssertNotNil(notice.accessoryView)
         XCTAssertFalse(settings.contains { $0 is AppIconSetting })
         XCTAssertTrue(settings.contains { $0 is LicenseAndAcknowledgementsSetting })
         XCTAssertFalse(settings.contains { $0 is AppStoreReviewSetting || $0 is YourRightsSetting })

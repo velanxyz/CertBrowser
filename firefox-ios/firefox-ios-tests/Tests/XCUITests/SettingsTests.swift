@@ -31,6 +31,9 @@ class SettingsTests: FeatureFlaggedTestBase {
         mozWaitForElementToExist(certificates)
         XCTAssertTrue(certificates.label.contains("Вкл."))
         XCTAssertFalse(app.descendants(matching: .any)["CertBrowser.Root"].exists)
+        let ids = AccessibilityIdentifiers.Settings.self
+        XCTAssertTrue(app.cells[ids.ShowIntroduction.title].label.contains("Показать приветствие"))
+        XCTAssertTrue(app.cells[ids.PrivacyPolicy.title].label.contains("Приватность"))
         let settings = XCTAttachment(screenshot: app.screenshot())
         settings.name = "CertBrowser settings"
         settings.lifetime = .keepAlways

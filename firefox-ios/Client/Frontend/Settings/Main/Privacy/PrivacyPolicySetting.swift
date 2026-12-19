@@ -9,6 +9,11 @@ import SwiftUI
 class PrivacyPolicySetting: Setting {
     private weak var settingsDelegate: PrivacySettingsDelegate?
 
+    override var accessoryView: UIImageView? {
+        guard AppInfo.isPersonalBuild, let theme else { return nil }
+        return SettingDisclosureUtility.buildDisclosureIndicator(theme: theme)
+    }
+
     override var url: URL? {
         guard !AppInfo.isPersonalBuild else { return nil }
         return URL(string: "https://www.mozilla.org/privacy/firefox/")
@@ -23,7 +28,7 @@ class PrivacyPolicySetting: Setting {
         self.settingsDelegate = settingsDelegate
         super.init(
             title: NSAttributedString(
-                string: .AppSettingsPrivacyNotice,
+                string: AppInfo.isPersonalBuild ? .AppSettingsPrivacyTitle : .AppSettingsPrivacyNotice,
                 attributes: [NSAttributedString.Key.foregroundColor: theme.colors.textPrimary]
             )
         )

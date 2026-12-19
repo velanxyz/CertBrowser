@@ -10018,7 +10018,12 @@ extension String {
         tableName: "Settings",
         value: "Terms of Use",
         comment: "Terms of Use settings section title")
-    public static let AppSettingsShowTour = MZLocalizedString(
+    public static let AppSettingsShowTour = AppName.shortName == .certBrowser ? MZLocalizedString(
+        key: "CertBrowser.ShowWelcome",
+        tableName: "Settings",
+        value: "Show welcome screen",
+        comment: "Reopen the single welcome screen in CertBrowser settings"
+    ) : MZLocalizedString(
         key: "Show Tour",
         tableName: nil,
         value: nil,
@@ -10568,10 +10573,10 @@ extension String {
     public static let CertBrowserNetwork = MZLocalizedString(
         key: "CertBrowser.Network",
         tableName: "Settings",
-        value: "Sites receive your requests. Your search provider receives searches and, if suggestions are on, " +
-            "text you type. The browser also downloads search settings, protection lists and translation " +
-            "resources. The browser downloads a list of known breaches from Mozilla Monitor and checks " +
-            "saved logins on this device. This request contains no usernames or passwords.",
+        value: "Sites receive your requests. The browser may contact pinned sites to load their icons before " +
+            "you open them. Your search provider receives searches and, if suggestions are on, text you type. " +
+            "The browser downloads search settings, protection lists, translation resources and a list of " +
+            "breaches from Mozilla Monitor. It checks saved logins on this device without sending usernames or passwords.",
         comment: "CertBrowser welcome and privacy information")
     public static let CertBrowserWelcome = MZLocalizedString(
         key: "CertBrowser.Welcome",
