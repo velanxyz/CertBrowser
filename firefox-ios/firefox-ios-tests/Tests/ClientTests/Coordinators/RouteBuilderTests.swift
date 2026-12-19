@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import Common
+import Shared
 import XCTest
 @testable import Client
 
@@ -66,7 +68,7 @@ final class RouteBuilderTests: XCTestCase {
         }
     }
 
-    func test_makeRoute_AppIconShortcut_ReturnsAppIconSettingsRoute() {
+    func testAppIconShortcutAndDeepLinkRespectPersonalBuild() throws {
         let routeBuilder = createSubject()
         let bundleId = Bundle.main.bundleIdentifier ?? ""
         let shortcut = UIApplicationShortcutItem(
@@ -74,13 +76,19 @@ final class RouteBuilderTests: XCTestCase {
             localizedTitle: "App Icon"
         )
 
-        let route = routeBuilder.makeRoute(shortcutItem: shortcut, tabSetting: .topSites)
+        let url = try XCTUnwrap(URL(string: "\(URL.mozPublicScheme)://deep-link?url=/settings/app-icon"))
+        let shortcutRoute = routeBuilder.makeRoute(shortcutItem: shortcut, tabSetting: .topSites)
+        let deepLinkRoute = routeBuilder.makeRoute(url: url)
 
-        guard case let .settings(section) = route else {
-            XCTFail("Expected .settings route, got \(String(describing: route))")
-            return
+        if AppInfo.isPersonalBuild {
+            XCTAssertNil(shortcutRoute)
+            XCTAssertNil(deepLinkRoute)
+        } else {
+            guard case .settings(section: .appIcon) = shortcutRoute,
+                  case .settings(section: .appIcon) = deepLinkRoute else {
+                return XCTFail("Both routes should open the app icon settings")
+            }
         }
-        XCTAssertEqual(section, .appIcon)
     }
 
     func test_makeRoute_RapidSiriOpenTabActivitiesAreThrottledAndReset() async {

@@ -644,7 +644,21 @@ class NavigationTest: FeatureFlaggedTestSuite {
         }
         let springBoardScreen = SpringboardScreen(springboard: springboard)
         waitForTabsButton()
+        let isPersonalBuild = app.label == "CertBrowser"
         springBoardScreen.pressHomeButton()
+        if isPersonalBuild {
+            let icon = springboard.icons["CertBrowser"].firstMatch
+            XCTAssertTrue(icon.waitForExistence(timeout: TIMEOUT))
+            icon.press(forDuration: 1.5)
+            func action(_ suffix: String) -> XCUIElement {
+                springboard.buttons.matching(NSPredicate(format: "identifier ENDSWITH %@", suffix)).firstMatch
+            }
+            XCTAssertTrue(action(".NewTab").waitForExistence(timeout: TIMEOUT))
+            XCTAssertTrue(action(".NewPrivateTab").exists)
+            XCTAssertFalse(action(".AppIcon").exists)
+            springBoardScreen.pressHomeButton()
+            return
+        }
         if isFennec {
             springBoardScreen.assertFennecIconExists()
             springBoardScreen.longPressFennecIcon(at: 0, duration: 1.5)

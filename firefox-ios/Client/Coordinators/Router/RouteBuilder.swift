@@ -275,7 +275,7 @@ final class RouteBuilder {
                 return nil
             }
         case .appIcon:
-            return .settings(section: .appIcon)
+            return makeSettingsRoute(.appIcon)
         case .mergeWindows:
             return .action(action: .mergeWindows)
         }
@@ -301,8 +301,7 @@ final class RouteBuilder {
         else { return nil }
 
         if path == .settings, let subPath = Route.SettingsSection(rawValue: subPath) {
-            guard supportsFirefoxAccounts || subPath != .fxa else { return nil }
-            return .settings(section: subPath)
+            return makeSettingsRoute(subPath)
         } else if path == .homepanel, let subPath = Route.HomepanelSection(rawValue: subPath) {
             return .homepanel(section: subPath)
         } else if path == .defaultBrowser, let subPath = Route.DefaultBrowserSection(rawValue: subPath) {
@@ -312,6 +311,12 @@ final class RouteBuilder {
         } else {
             return nil
         }
+    }
+
+    private func makeSettingsRoute(_ section: Route.SettingsSection) -> Route? {
+        guard supportsFirefoxAccounts || section != .fxa else { return nil }
+        guard !AppInfo.isPersonalBuild || section != .appIcon else { return nil }
+        return .settings(section: section)
     }
 
     // MARK: - Telemetry
