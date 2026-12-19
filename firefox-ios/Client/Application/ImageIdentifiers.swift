@@ -13,7 +13,7 @@ enum ImageIdentifiers {
     public static let badgeMask = "badge-mask"
     public static let firefoxFavicon = AppInfo.isPersonalBuild ? "OrbitMark" : "faviconFox"
     public static let foxConfirmation = "foxConfirmation"
-    public static let foxDefaultBrowser = AppInfo.isPersonalBuild ? "OrbitMark" : "foxDefaultBrowser"
+    public static let foxDefaultBrowser = "foxDefaultBrowser"
     public static let foxWithStars = "foxWithStars"
     public static let homeHeaderLogoBall = AppInfo.isPersonalBuild ? "OrbitMark" : "fxHomeHeaderLogoBall"
     public static let homeHeaderLogoText = "fxHomeHeaderLogoText"

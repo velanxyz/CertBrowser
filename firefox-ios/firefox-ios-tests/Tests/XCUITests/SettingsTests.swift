@@ -21,10 +21,13 @@ class SettingsTests: FeatureFlaggedTestBase {
     }
 
     func testPersonalCertificateSettings() {
-        app.launchArguments += ["-AppleLanguages", "(ru-RU)", "-AppleLocale", "ru_RU"]
+        app.launchArguments += ["-AppleLanguages", "(ru-RU)", "-AppleLocale", "ru_RU",
+                                LaunchArguments.ResetDefaultBrowserStatus]
         app.launch()
         waitForTabsButton()
         ToolbarScreen(app: app).tapSettingsMenuButton()
+        mozWaitForElementToExist(app.cells[AccessibilityIdentifiers.MainMenu.settings])
+        XCTAssertFalse(app.buttons[AccessibilityIdentifiers.MainMenu.HeaderBanner.closeButton].exists)
         MainMenuScreen(app: app).tapSettings()
         scrollToElement(app.cells[AccessibilityIdentifiers.Settings.Licenses.title])
         let certificates = app.cells["CertBrowser.Certificates"]

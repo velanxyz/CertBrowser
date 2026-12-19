@@ -375,7 +375,7 @@ class MainMenuViewController: UIViewController,
             subtitle: .MainMenu.HeaderBanner.Subtitle,
             image: UIImage(named: ImageIdentifiers.foxDefaultBrowser),
             isBrowserDefault: isBrowserDefault,
-            bannerShown: bannerShown
+            bannerShown: AppInfo.isPersonalBuild || bannerShown
         )
     }
 
