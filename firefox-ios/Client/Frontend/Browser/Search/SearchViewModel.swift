@@ -25,7 +25,6 @@ class SearchViewModel: FeatureFlaggable,
     private var tabManager: TabManager
     private var suggestClient: SearchSuggestClient?
     private let recentSearchProvider: RecentSearchProvider
-    let supportsFirefoxAccounts: Bool
     private let trendingSearchClient: TrendingSearchClientProvider
     private let logger: Logger
 
@@ -127,6 +126,8 @@ class SearchViewModel: FeatureFlaggable,
         return shouldShowSuggestions && !isZeroSearchState
     }
 
+    var supportsFirefoxAccounts: Bool { featureFlagsProvider.policy == .firefox }
+
     var shouldShowSyncedTabsSuggestions: Bool {
         guard supportsFirefoxAccounts, !isZeroSearchState else { return false }
         return shouldShowFirefoxSuggestions(
@@ -211,7 +212,6 @@ class SearchViewModel: FeatureFlaggable,
         tabManager: TabManager,
         trendingSearchClient: TrendingSearchClientProvider,
         recentSearchProvider: RecentSearchProvider,
-        supportsFirefoxAccounts: Bool = AppInfo.supportsFirefoxAccounts,
         logger: Logger = DefaultLogger.shared,
         featureConfig: FeatureHolder<Search> = FxNimbus.shared.features.search
     ) {
@@ -222,7 +222,6 @@ class SearchViewModel: FeatureFlaggable,
         self.tabManager = tabManager
         self.trendingSearchClient = trendingSearchClient
         self.recentSearchProvider = recentSearchProvider
-        self.supportsFirefoxAccounts = supportsFirefoxAccounts
         self.logger = logger
         self.searchFeature = featureConfig
         self.searchTelemetry = SearchTelemetry(tabManager: tabManager)

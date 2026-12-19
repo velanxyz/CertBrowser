@@ -143,7 +143,9 @@ final class SearchViewModelTests: XCTestCase {
     }
 
     func testDisabledAccountsExcludeCachedRemoteTabs() {
-        let subject = createSubject(supportsFirefoxAccounts: false)
+        let flags = FeatureFlagsProvider(prefs: profile.prefs, policy: .certBrowser)
+        DependencyHelperMock().bootstrapDependencies(injectedProfile: profile, injectedFeatureFlagProvider: flags)
+        let subject = createSubject()
         let tab = RemoteTab(clientGUID: "1",
                             URL: URL(string: "https://example.com")!,
                             title: "Example",
@@ -565,7 +567,6 @@ final class SearchViewModelTests: XCTestCase {
         isBottomSearchBar: Bool = false,
         mockTrendingClient: TrendingSearchClientProvider = MockTrendingSearchClient(),
         mockRecentSearchProvider: RecentSearchProvider = MockRecentSearchProvider(),
-        supportsFirefoxAccounts: Bool = true,
         file: StaticString = #filePath,
         line: UInt = #line
     ) -> SearchViewModel {
@@ -576,8 +577,7 @@ final class SearchViewModelTests: XCTestCase {
             model: searchEnginesManager,
             tabManager: MockTabManager(),
             trendingSearchClient: mockTrendingClient,
-            recentSearchProvider: mockRecentSearchProvider,
-            supportsFirefoxAccounts: supportsFirefoxAccounts
+            recentSearchProvider: mockRecentSearchProvider
         )
         subject.delegate = mockDelegate
         return subject
