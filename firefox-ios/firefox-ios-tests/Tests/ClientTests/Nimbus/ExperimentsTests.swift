@@ -12,6 +12,7 @@ import struct MozillaAppServices.EnrolledExperiment
 final class ExperimentsTests: XCTestCase {
     func testPersonalBuildUsesDisabledNimbus() throws {
         try XCTSkipUnless(AppInfo.isPersonalBuild)
+        Experiments.initialize()
         XCTAssertTrue(Experiments.shared is NimbusDisabled)
         XCTAssertFalse(Experiments.shared.isFetchEnabled())
         XCTAssertTrue(Experiments.shared.getActiveExperiments().isEmpty)

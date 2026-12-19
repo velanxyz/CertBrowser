@@ -323,7 +323,7 @@ enum Experiments {
 
         // This does its work on another thread, downloading the experiment recipes
         // for the next run. It should be the last thing we do before returning.
-        if !AppInfo.isPersonalBuild { nimbus.fetchExperiments() }
+        nimbus.fetchExperiments()
     }
 
     /// Maps each feature ID to the branch slug the user is enrolled in. Features the user is not enrolled in are
