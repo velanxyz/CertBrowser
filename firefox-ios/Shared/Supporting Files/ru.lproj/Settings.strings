@@ -539,6 +539,7 @@
 "Settings.Browsing.TrustMinistryCertificates.Description" = "Действует для всех сайтов в браузере.";
 
 "CertBrowser.ShowWelcome" = "Показать приветствие";
+"CertBrowser.Home" = "Главная";
 "CertBrowser.About" = "О браузере";
 "CertBrowser.Certificates" = "Сертификаты Минцифры";
 "CertBrowser.RootTitle" = "Корневой сертификат";

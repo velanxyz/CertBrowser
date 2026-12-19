@@ -46,7 +46,7 @@ private func MZLocalizedString(
          "Logins.PasscodeRequirement.Warning", "Logins.WelcomeView.Title2", "PhotoLibrary.FirefoxWouldLikeAccessTitle",
          "ScanQRCode.PermissionError.Message.v100", "CameraAccess.DisabledAlertMessage.v153",
          "Settings.Home.Option.Description.v101", "Settings.Home.Option.StartAtHome.Description",
-         "Settings.Home.Option.Wallpaper.SwitchTitle.v99", "Settings.NewTab.Option.FirefoxHome",
+         "Settings.Home.Option.Wallpaper.SwitchTitle.v99",
          "Settings.Siri.SectionDescription", "UIMenuItem.SearchWithFirefox",
          "Firefox won’t remember any of your history or cookies, but new bookmarks will be saved.":
         return text.replacingOccurrences(of: "Firefox", with: AppName.shortName.rawValue)
@@ -6871,7 +6871,12 @@ extension String {
         tableName: nil,
         value: "Choose what to load when opening a new tab",
         comment: "Footer at the bottom of the New Tab screen after entering New Tab in settings")
-    public static let SettingsNewTabTopSites = MZLocalizedString(
+    public static let SettingsNewTabTopSites = AppName.shortName == .certBrowser ? MZLocalizedString(
+        key: "CertBrowser.Home",
+        tableName: "Settings",
+        value: "Home",
+        comment: "The built-in start page option for new tabs and the home page"
+    ) : MZLocalizedString(
         key: "Settings.NewTab.Option.FirefoxHome",
         tableName: nil,
         value: "Firefox Home",

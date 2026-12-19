@@ -155,6 +155,7 @@
 "Settings.Browsing.TrustMinistryCertificates.Description" = "Applies to all websites in this browser.";
 
 "CertBrowser.ShowWelcome" = "Show welcome screen";
+"CertBrowser.Home" = "Home";
 "CertBrowser.About" = "About the browser";
 "CertBrowser.Certificates" = "Ministry certificates";
 "CertBrowser.RootTitle" = "Root certificate";

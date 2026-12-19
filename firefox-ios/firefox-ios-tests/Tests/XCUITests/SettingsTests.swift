@@ -29,6 +29,9 @@ class SettingsTests: FeatureFlaggedTestBase {
         mozWaitForElementToExist(app.cells[AccessibilityIdentifiers.MainMenu.settings])
         XCTAssertFalse(app.buttons[AccessibilityIdentifiers.MainMenu.HeaderBanner.closeButton].exists)
         MainMenuScreen(app: app).tapSettings()
+        let homepage = app.cells[AccessibilityIdentifiers.Settings.Homepage.homeSettings]
+        mozWaitForElementToExist(homepage)
+        XCTAssertTrue(homepage.label.contains("Главная"))
         scrollToElement(app.cells[AccessibilityIdentifiers.Settings.Licenses.title])
         let certificates = app.cells["CertBrowser.Certificates"]
         mozWaitForElementToExist(certificates)
