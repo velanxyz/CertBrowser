@@ -209,6 +209,7 @@ class AppSettingsTableViewControllerTests: XCTestCase {
         XCTAssertTrue(settings.contains { $0 is ShowIntroductionSetting })
         XCTAssertEqual(settings.contains { $0 is OpenSupportPageSetting }, !AppInfo.isPersonalBuild)
         XCTAssertEqual(settings.contains { $0 is SendFeedbackSetting }, !AppInfo.isPersonalBuild)
+        XCTAssertEqual(settings.contains { $0 is DefaultBrowserSetting }, !AppInfo.isPersonalBuild)
         XCTAssertEqual(settings.filter { $0 is SendDataSetting }.count, AppInfo.isPersonalBuild ? 0 : 5)
     }
 

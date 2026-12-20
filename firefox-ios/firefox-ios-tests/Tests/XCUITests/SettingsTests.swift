@@ -229,6 +229,15 @@ class SettingsTests: FeatureFlaggedTestBase {
     func testSettingsCrashReportsOption() {
         launchIntoSettings()
         let crashReportToggle = app.switches["settings.sendCrashReports"]
+        if isFennec {
+            let ids = AccessibilityIdentifiers.Settings.self
+            let certificates = app.cells["CertBrowser.Certificates"]
+            scrollToElement(certificates)
+            mozWaitForElementToExist(certificates)
+            XCTAssertFalse(crashReportToggle.exists)
+            XCTAssertFalse(app.cells[ids.SendData.sendCrashReportsTitle].exists)
+            return
+        }
         scrollToElement(crashReportToggle)
         XCTAssertEqual(crashReportToggle.value as? String, "1", "Crash report toggle in not enabled by default")
         crashReportToggle.waitAndTap()
@@ -402,6 +411,7 @@ class SettingsTests: FeatureFlaggedTestBase {
         let settingsScreen = SettingScreen(app: app)
         launchIntoSettings(.theme)
         settingsScreen.selectDarkTheme()
+        settingsScreen.assertDarkThemeSelected()
         settingsScreen.tapBackToSettings()
         settingsRootReachedByDeeplink()
     }
@@ -525,6 +535,8 @@ class SettingsTests: FeatureFlaggedTestBase {
             table.cells[settingsQuery.Licenses.title]
         ]
         if isFennec {
+            XCTAssertFalse(defaultBrowser.exists)
+            XCTAssertFalse(table.cells[settingsQuery.ConnectSetting.title].exists)
             XCTAssertFalse(table.cells[settingsQuery.AppIconSelection.settingsRowTitle].exists)
             XCTAssertFalse(table.cells[settingsQuery.SendFeedback.title].exists)
             XCTAssertFalse(table.cells[settingsQuery.Help.title].exists)

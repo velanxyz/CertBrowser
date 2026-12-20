@@ -728,7 +728,7 @@ class BaseTestCase: XCTestCase {
         } else {
             navigator.performAction(Action.SelectLightTheme)
         }
-        app.buttons["Settings"].waitAndTap()
+        SettingScreen(app: app).tapBackToSettings()
         navigator.nowAt(SettingsScreen)
         app.buttons["Done"].waitAndTap()
     }

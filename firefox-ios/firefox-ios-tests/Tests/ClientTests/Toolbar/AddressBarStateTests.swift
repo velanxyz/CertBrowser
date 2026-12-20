@@ -54,8 +54,14 @@ final class AddressBarStateTests: XCTestCase, StoreTestUtility {
         let initialState = createSubject()
         let reducer = addressBarReducer()
 
-        let newState = reducer.legacyReducer(
+        let verified = reducer.modernReducer(
             initialState,
+            ToolbarModernAction.ministryCertificateChanged(isVerified: true),
+            windowUUID
+        )
+        XCTAssertTrue(verified.showsMinistryCertificate)
+        let newState = reducer.legacyReducer(
+            verified,
             ToolbarAction(
                 windowUUID: windowUUID,
                 actionType: ToolbarActionType.didLoadToolbars
@@ -64,6 +70,7 @@ final class AddressBarStateTests: XCTestCase, StoreTestUtility {
 
         XCTAssertEqual(newState.windowUUID, windowUUID)
 
+        XCTAssertFalse(newState.showsMinistryCertificate)
         XCTAssertNil(newState.url)
         XCTAssertNil(newState.searchTerm)
         XCTAssertNil(newState.hasOnlySecureContent)

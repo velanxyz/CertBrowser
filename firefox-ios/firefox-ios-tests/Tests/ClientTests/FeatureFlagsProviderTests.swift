@@ -32,10 +32,15 @@ final class FeatureFlagsProviderTests: XCTestCase {
     func testCertBrowserDisablesServicesBeforeReadingNimbusOrDebugOverrides() throws {
         let provider = FeatureFlagsProvider(prefs: prefs, policy: .certBrowser, backendLayer: mockLayer)
         let flags: Set<FeatureFlagID> = [
-            .vpnFeature, .vpnReconnectAtLaunch, .vpnStatusPill,
+            .vpnFeature, .vpnLeakGuardToast, .vpnOnboardingSheet, .vpnReconnectAtLaunch, .vpnStatusPill,
             .tosFeature, .touFeature, .touNotificationRedesign, .checkForReinstalls,
-            .quickAnswers, .hostedSummarizer, .relayIntegration, .googleLens, .foxDash,
-            .adsClient, .hntSponsoredShortcuts, .firefoxSuggestFeature, .trendingSearches, .microsurvey
+            .videoIntroOnboarding, .multiDayOnboarding, .firefoxJpGuideDefaultSite,
+            .quickAnswers, .quickAnswersOptInRedesign, .quickAnswersFollowUp, .quickAnswersReturnToAnswer,
+            .aiKillSwitch, .hostedSummarizer, .hostedSummarizerShakeGesture, .hostedSummarizerToolbarEntrypoint,
+            .summarizerAppAttestAuth, .summarizerLanguageExpansion, .summarizerPermissiveGuardrails,
+            .relayIntegration, .googleLens, .googleLensSearchInterstitial, .foxDash, .homepageStoryCategories,
+            .adsClient, .hntSponsoredShortcuts, .firefoxSuggestFeature, .trendingSearches, .microsurvey,
+            .sentFromFirefox, .sentFromFirefoxTreatmentA, .reportBrokenSite, .improvedAppStoreReviewTriggerFeature
         ]
         mockLayer.enabledFlags = flags
         let key = try XCTUnwrap(FeatureFlagID.vpnFeature.debugKey)
@@ -48,7 +53,10 @@ final class FeatureFlagsProviderTests: XCTestCase {
         XCTAssertEqual(prefs.boolForKey(key), true)
     }
 
-    func testOnlyFirefoxRefreshesMessagingAndWritesWidgetData() {
+    func testBuildPoliciesForSupportSummariesStoriesMessagingAndWidgets() {
+        XCTAssertFalse(CertBrowserFeaturePolicy.certBrowser.allowsMozillaSupport)
+        XCTAssertFalse(CertBrowserFeaturePolicy.certBrowser.allowsAppleSummarizer)
+        XCTAssertFalse(CertBrowserFeaturePolicy.certBrowser.allowsStories)
         XCTAssertFalse(CertBrowserFeaturePolicy.certBrowser.allowsMessagingRefresh)
         XCTAssertFalse(CertBrowserFeaturePolicy.certBrowser.allowsTopSitesWidget)
         XCTAssertTrue(CertBrowserFeaturePolicy.firefox.allowsMessagingRefresh)
