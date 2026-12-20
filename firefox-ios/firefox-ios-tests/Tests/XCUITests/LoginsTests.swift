@@ -35,9 +35,9 @@ class LoginTest: BaseTestCase {
     var browserScreen: BrowserScreen!
 
     override func setUp() async throws {
-        // Fresh install the app
+        // The CertBrowser runner installs a fresh app before this test.
         // removeApp() does not work on iOS 15 and 16 intermittently
-        if name.contains("testLoginFreshInstallMessage") {
+        if name.contains("testLoginFreshInstallMessage") && !isFennec {
             if #available(iOS 17, *) {
                 removeApp()
             }
@@ -127,17 +127,41 @@ class LoginTest: BaseTestCase {
     }
 
     func testPersonalLoginSurvivesRelaunch() {
-        toolBarScreen.assertTabsButtonExists()
-        navigator.nowAt(NewTabScreen)
-        openLoginsSettingsFromBrowserTab()
-        loginSettingsScreen.createLoginManually(site: "profile.example")
-        loginSettingsScreen.assertLoginCreated(for: "https://profile.example")
+        let password = "testsecret"
+        navigator.openURL(urlLogin)
+        waitUntilPageLoad()
+        webFormScreen.waitForLoginForm()
+        webFormScreen.fillLoginForm(username: domainLogin, password: password)
+        loginSettingsScreen.tapOnSubmitButton()
+        loginSettingsScreen.tapOnSaveButton()
 
-        forceCloseAndRelaunchApp()
+        relaunchKeepingProfile()
+        toolBarScreen.assertTabsButtonExists()
+        openLoginsSettingsFromBrowserTab()
+        loginSettingsScreen.assertLoginCreated(for: domain)
+        loginSettingsScreen.openLoginAtIndex(defaultNumRowsLoginsList)
+        mozWaitForElementToExist(app.cells[loginsListURLLabel])
+        mozWaitForElementToExist(app.cells[loginsListUsernameLabel])
+        loginSettingsScreen.revealPassword()
+        mozWaitForElementToExist(app.cells["Password, \(password)"])
+    }
+
+    func testPersonalManualLoginStoresEnteredValues() {
         toolBarScreen.assertTabsButtonExists()
         navigator.nowAt(NewTabScreen)
         openLoginsSettingsFromBrowserTab()
+        loginSettingsScreen.createLoginManually(site: "profile.example", username: "alice", password: "testsecret")
         loginSettingsScreen.assertLoginCreated(for: "https://profile.example")
+        loginSettingsScreen.openLoginAtIndex(defaultNumRowsLoginsList)
+        mozWaitForElementToExist(app.cells["Username, alice"])
+        let systemPrompt = app.sheets["Save Password?"]
+        if systemPrompt.waitForExistence(timeout: 3) {
+            systemPrompt.buttons["Not Now"].waitAndTap()
+            mozWaitForElementToNotExist(systemPrompt)
+        }
+        XCTAssertTrue(app.cells["Password"].waitUntilHittable())
+        loginSettingsScreen.revealPassword()
+        mozWaitForElementToExist(app.cells["Password, testsecret"])
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2306951
@@ -435,7 +459,7 @@ class LoginTest: BaseTestCase {
         if #unavailable(iOS 17) {
             throw XCTSkip("setUp() fails to remove app intermittently")
         }
-        if #available(iOS 26, *) {
+        if #available(iOS 26, *), !isFennec {
             throw XCTSkip("setUp() fails to remove app intermittently")
         }
         navigator.goto(SettingsScreen)
