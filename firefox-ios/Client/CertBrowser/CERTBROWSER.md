@@ -39,77 +39,25 @@ MOZ_BUNDLE_ID = YOUR_UNIQUE_BUNDLE_ID
 
 ## Проверки
 
-`python3 firefox-ios/Client/CertBrowser/test_check_update.py` проверяет скрипт обновления без сети.
-
-<details>
-<summary>Выбранные модульные тесты и проверки интерфейса</summary>
-
-Укажите в `UDID` идентификатор отдельного симулятора. Тесты сбрасывают его профиль браузера. Для банковских сценариев нужна сеть, для проверки паролей — английская клавиатура.
+Из корня репозитория выполните обе команды. Для второй нужны Xcode, среда симулятора iOS с поддержкой iPhone 16 и доступ к сайтам банков.
 
 ```sh
-xcodebuild test -project firefox-ios/Client.xcodeproj -scheme Fennec \
-  -destination "platform=iOS Simulator,id=$UDID" -testPlan UnitTest \
-  -only-testing:ClientTests/BrowserViewControllerTests/testPersonalStartupUpdatesBreachesWithoutUsageCounts \
-  -only-testing:ClientTests/BreachAlertsTests \
-  -only-testing:ClientTests/StringExtensionsTests \
-  -only-testing:ClientTests/SearchSettingsTableViewControllerTests \
-  -only-testing:ClientTests/SearchViewControllerTest \
-  -only-testing:ClientTests/SearchViewModelTests \
-  -only-testing:ClientTests/TopSitesMiddlewareTests \
-  -only-testing:ClientTests/TopSitesManagerTests \
-  -only-testing:ClientTests/NotificationSurfaceManagerTests \
-  -only-testing:ClientTests/VPNStatusPillPresenterTests \
-  -only-testing:ClientTests/VPNMiddlewareTests \
-  -only-testing:ClientTests/ToolbarStateTests \
-  -only-testing:ClientTests/AddressBarStateTests \
-  -only-testing:ClientTests/AddressToolbarContainerLensTests \
-  -only-testing:ClientTests/TrailingPageActionsBuilderTests \
-  -only-testing:ClientTests/ToolbarMiddlewareTests \
-  -only-testing:ClientTests/HomepageViewControllerTests \
-  -only-testing:ClientTests/VersionSettingTests \
-  -only-testing:ClientTests/TelemetryWrapperTests \
-  -only-testing:ClientTests/FeatureFlagsProviderTests \
-  -only-testing:ClientTests/UserFeaturePreferenceManagerTests \
-  -only-testing:ClientTests/AppLaunchUtilTests \
-  -only-testing:ClientTests/ExperimentsTests \
-  -only-testing:ClientTests/GleanLifecycleObserverTests \
-  -only-testing:ClientTests/LaunchCoordinatorTests \
-  -only-testing:ClientTests/AppSettingsTableViewControllerTests \
-  -only-testing:ClientTests/SearchEnginesManagerTests \
-  -only-testing:ClientTests/PasswordManagerViewModelTests \
-  -only-testing:ClientTests/TopSitesHelperTests \
-  -only-testing:ClientTests/BrowserViewControllerWebViewDelegateTests/testFailedDownloadClearsOnlyItsOwnTabBeforeLoadingErrorPage \
-  -only-testing:ClientTests/HTTPDownloadTests \
-  -only-testing:ClientTests/DownloadTests \
-  -only-testing:ClientTests/DownloadHelperTests \
-  -only-testing:ClientTests/TemporaryDocumentTests \
-  -only-testing:ClientTests/AppleIntelligenceUtilTests \
-  -only-testing:ClientTests/SummarizerPrefsMigrationTests \
-  -only-testing:ClientTests/AdBlockerSettingTests \
-  -only-testing:ClientTests/BlockedTrackersTableViewControllerTests \
-  -only-testing:ClientTests/BlockedTrackersFooterViewTests \
-  -only-testing:ClientTests/MinistryCertificateTrustTests
-
-xcodebuild test -project firefox-ios/Client.xcodeproj -scheme Fennec \
-  -destination "platform=iOS Simulator,id=$UDID" -testPlan FullFunctionalTestPlan \
-  -parallel-testing-enabled NO \
-  -only-testing:XCUITests/BookmarksTests/testPersonalBookmarkAndTabSurviveRelaunch \
-  -only-testing:XCUITests/ActivityStreamTest/testAddToShortcutsOpensSavedWebsite \
-  -only-testing:XCUITests/LoginTest/testPersonalLoginSurvivesRelaunch \
-  -only-testing:XCUITests/NavigationTest/testDownloadLink \
-  -only-testing:XCUITests/PrivateBrowsingTest/testPrivateTabDoesNotTrackHistory \
-  -only-testing:XCUITests/SettingsTests/testPersonalCertificateSettings \
-  -only-testing:XCUITests/SettingsTests/testPersonalPrivacyExplainsTrust \
-  -only-testing:XCUITests/SettingsTests/testHelpOpensSUMOInTab \
-  -only-testing:XCUITests/PrivateBrowsingTest/testWhoMightSeeMyActivityLink \
-  -only-testing:XCUITests/TrackingProtectionTests/testPersonalDownloadWithBundledRoot \
-  -only-testing:XCUITests/TrackingProtectionTests/testPersonalDownloadWithDisabledRoot \
-  -only-testing:XCUITests/TrackingProtectionTests/testPersonalPrivateBankNavigation \
-  -only-testing:XCUITests/TrackingProtectionTests/testVTBShortcutUsesVerifiedCertificate \
-  -only-testing:XCUITests/TrackingProtectionTests/testSberShortcutUsesVerifiedCertificate \
-  -only-testing:XCUITests/TrackingProtectionTests/testPersonalWelcomeAndCertificateShortcut \
-  -only-testing:XCUITests/TrackingProtectionTests/testMinistryCertificateSealOpensDetailsAndClearsAfterNavigation \
-  -only-testing:XCUITests/TrackingProtectionTests/testMinistryCertificateTrustCanBeDisabledOnRelaunch
+python3 firefox-ios/Client/CertBrowser/test_check_update.py
+python3 firefox-ios/Client/CertBrowser/run-tests.py
 ```
 
-</details>
+Первая команда проверяет обновление на временных репозиториях без сети. Вторая создаёт отдельный симулятор, настраивает английскую клавиатуру и удаляет этот симулятор при выходе. После модульных тестов скрипт переустанавливает тестовое приложение для проверки первого входа в пароли. Между двумя запросами системного кода симулятор перезапускается.
+
+[Список проверок](run-tests.py) охватывает изменения CertBrowser. В него входят классы модульных тестов и отдельные сценарии интерфейса. При изменении тестов обновите список. Скрипт сверяет его с результатами Xcode и завершает работу с ошибкой при пропуске запрошенного класса или сценария, а также при любом пропуске в отчёте. При сбое Xcode путь к отчёту останется в журнале.
+
+Исключения из [плана UnitTest](../../firefox-ios-tests/Tests/UnitTest.xctestplan) действуют до формирования отчёта. В выбранных классах от Firefox 162.1.1 остались три исключения — снимок выбранной вкладки, событие входа по почте и событие ошибки CPU. В число выполненных тестов они не входят.
+
+| Область | Что проверяем |
+| --- | --- |
+| Доверие и интерфейс | Цепочка сертификатов, имя сайта, сроки, чужой корень с тем же именем, отключение доверия, сброс значка при навигации и смене вкладки |
+| Загрузки | Сохранность байтов и файлов с тем же именем. Для PDF ВТБ проверяем предупреждение и отсутствие файла при отключённом доверии, затем открываем скачанный документ через Core Graphics |
+| Профиль | Выбор хранилища, закладка, вкладка и содержимое сохранённой записи паролей после перезапуска, ручной ввод пароля |
+| Настройки и службы | Скрытые пункты меню, темы, отключённые флаги, счётчики использования и запуск служб при сохранённых настройках |
+| Главная страница | Закрепление и удаление сайтов, поисковик при первой установке, открытие банковских сайтов |
+
+Результат относится к выбранным тестам. Отдельно проверяйте обновление поверх предыдущей установки на iPhone. Модульные проверки служб не охватывают весь сетевой трафик устройства.
