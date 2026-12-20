@@ -118,6 +118,43 @@ final class DownloadTests: XCTestCase {
 final class HTTPDownloadTests: XCTestCase {
     private let testURL = URL(string: "https://example.com/file.pdf")!
 
+    func testHTTPDownloadPreservesPDFBytesAndDoesNotOverwriteExistingFile() throws {
+        let filename = "spisok-gorodov-dostavka-\(UUID().uuidString).pdf"
+        let url = testURL.deletingLastPathComponent().appendingPathComponent(filename)
+        let response = try XCTUnwrap(HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil,
+                                                     headerFields: ["Content-Type": "application/pdf"]))
+        let download = try XCTUnwrap(HTTPDownload(originWindow: .XCTestDefaultUUID,
+                                                  cookieStore: WKWebsiteDataStore.default().httpCookieStore,
+                                                  preflightResponse: response,
+                                                  request: URLRequest(url: url)))
+        let renderer = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 200, height: 100))
+        let data = renderer.pdfData { context in
+            context.beginPage()
+            ("CertBrowser" as NSString).draw(at: .zero, withAttributes: nil)
+        }
+        let source = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
+        let existing = try download.uniqueDownloadPathForFilename(filename)
+        try FileManager.default.createDirectory(at: existing.deletingLastPathComponent(), withIntermediateDirectories: true)
+        defer {
+            try? FileManager.default.removeItem(at: source)
+            try? FileManager.default.removeItem(at: existing)
+        }
+        try data.write(to: source)
+        let original = Data("previous download".utf8)
+        try original.write(to: existing, options: .withoutOverwriting)
+        let destination = try download.uniqueDownloadPathForFilename(filename)
+        defer { try? FileManager.default.removeItem(at: destination) }
+        let task = URLSession.shared.downloadTask(with: url)
+        defer { task.cancel() }
+
+        download.urlSession(.shared, downloadTask: task, didFinishDownloadingTo: source)
+
+        XCTAssertTrue(download.isComplete)
+        XCTAssertEqual(try Data(contentsOf: existing), original)
+        XCTAssertEqual(try Data(contentsOf: destination), data)
+        XCTAssertEqual(try XCTUnwrap(CGPDFDocument(destination as CFURL)).numberOfPages, 1)
+    }
+
     func testInit_doesNotCreateSession() throws {
         let download = try createSubject()
 
