@@ -172,7 +172,15 @@ class TrackingProtectionTests: BaseTestCase {
         mozWaitForElementToExist(detailsTitle)
         XCTAssertEqual(detailsTitle.label, "Сертификат Минцифры")
         XCTAssertTrue(app.staticTexts[Sheet.host].label.hasSuffix(".tbank.ru"))
-        XCTAssertTrue(app.staticTexts[Sheet.expiry].isHittable)
+        let expiry = app.staticTexts[Sheet.expiry]
+        XCTAssertTrue(expiry.isHittable)
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "ru_RU")
+        formatter.dateStyle = .long
+        let date = try XCTUnwrap(formatter.date(from: expiry.label), expiry.label)
+        XCTAssertGreaterThanOrEqual(date, Calendar.current.startOfDay(for: Date()))
+        let rootExpiry = try XCTUnwrap(ISO8601DateFormatter().date(from: "2032-02-27T21:04:15Z"))
+        XCTAssertFalse(Calendar.current.isDate(date, inSameDayAs: rootExpiry))
         XCTAssertFalse(app.staticTexts["Russian Trusted Root CA"].exists)
         let collapsedTop = detailsTitle.frame.minY
         if UIDevice.current.userInterfaceIdiom == .phone {

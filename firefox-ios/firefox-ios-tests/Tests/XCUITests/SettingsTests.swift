@@ -20,7 +20,7 @@ class SettingsTests: FeatureFlaggedTestBase {
         try await super.tearDown()
     }
 
-    func testPersonalCertificateSettings() {
+    func testPersonalCertificateSettings() throws {
         app.launchArguments += ["-AppleLanguages", "(ru-RU)", "-AppleLocale", "ru_RU",
                                 LaunchArguments.ResetDefaultBrowserStatus]
         app.launch()
@@ -48,7 +48,9 @@ class SettingsTests: FeatureFlaggedTestBase {
         let root = app.descendants(matching: .any)["CertBrowser.Root"]
         mozWaitForElementToExist(root)
         XCTAssertTrue(root.label.contains("Russian Trusted Root CA"))
-        XCTAssertTrue(root.label.contains("2032"))
+        let expiry = try XCTUnwrap(ISO8601DateFormatter().date(from: "2032-02-27T21:04:15Z"))
+        let date = expiry.formatted(.dateTime.day().month(.wide).year().locale(Locale(identifier: "ru_RU")))
+        XCTAssertTrue(root.label.contains(date), root.label)
         XCTAssertFalse(app.staticTexts["CertBrowser.RootFingerprint"].exists)
         let detail = XCTAttachment(screenshot: app.screenshot())
         detail.name = "Certificate preferences"
