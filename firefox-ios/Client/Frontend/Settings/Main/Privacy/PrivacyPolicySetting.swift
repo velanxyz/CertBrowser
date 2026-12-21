@@ -4,18 +4,11 @@
 
 import Common
 import Foundation
-import SwiftUI
 
 class PrivacyPolicySetting: Setting {
     private weak var settingsDelegate: PrivacySettingsDelegate?
 
-    override var accessoryView: UIImageView? {
-        guard AppInfo.isPersonalBuild, let theme else { return nil }
-        return SettingDisclosureUtility.buildDisclosureIndicator(theme: theme)
-    }
-
     override var url: URL? {
-        guard !AppInfo.isPersonalBuild else { return nil }
         return URL(string: "https://www.mozilla.org/privacy/firefox/")
     }
 
@@ -28,22 +21,13 @@ class PrivacyPolicySetting: Setting {
         self.settingsDelegate = settingsDelegate
         super.init(
             title: NSAttributedString(
-                string: AppInfo.isPersonalBuild ? .AppSettingsPrivacyTitle : .AppSettingsPrivacyNotice,
+                string: .AppSettingsPrivacyNotice,
                 attributes: [NSAttributedString.Key.foregroundColor: theme.colors.textPrimary]
             )
         )
-        self.theme = theme
     }
 
     override func onClick(_ navigationController: UINavigationController?) {
-        if AppInfo.isPersonalBuild {
-            guard let theme else { return }
-            let controller = UIHostingController(rootView: CertBrowserInfo(theme: theme))
-            controller.overrideUserInterfaceStyle = theme.type.getInterfaceStyle()
-            controller.title = String.AppSettingsPrivacyTitle
-            navigationController?.pushViewController(controller, animated: true)
-            return
-        }
         settingsDelegate?.askedToOpen(url: url, withTitle: title)
     }
 }

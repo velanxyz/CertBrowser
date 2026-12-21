@@ -526,7 +526,7 @@ class AppSettingsTableViewController: SettingsTableViewController,
     private func getAboutSettings() -> [SettingSection] {
         if AppInfo.isPersonalBuild {
             return [SettingSection(title: NSAttributedString(string: .CertBrowserAbout), children: [
-                PrivacyPolicySetting(theme: currentTheme(), settingsDelegate: parentCoordinator),
+                CertBrowserPrivacySetting(theme: currentTheme()),
                 ShowIntroductionSetting(settings: self, settingsDelegate: self),
                 VersionSetting(settingsDelegate: self),
                 LicenseAndAcknowledgementsSetting(settingsDelegate: parentCoordinator)

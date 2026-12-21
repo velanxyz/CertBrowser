@@ -3,6 +3,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
 import Shared
+import SwiftUI
 import UIKit
 import XCTest
 import Common
@@ -159,8 +160,11 @@ class AppSettingsTableViewControllerTests: XCTestCase {
         XCTAssertEqual(AppInfo.displayVersion, display)
         XCTAssertEqual(AppInfo.appVersion, Bundle.main.object(forInfoDictionaryKey: "FirefoxBaseVersion") as? String)
         XCTAssertTrue(version.status?.string.contains("Firefox \(AppInfo.appVersion)") == true)
-        XCTAssertTrue(group.children.contains { $0 is PrivacyPolicySetting })
-        XCTAssertEqual(sections.flatMap { $0.children }.filter { $0 is PrivacyPolicySetting }.count, 1)
+        XCTAssertTrue(group.children.contains { $0 is CertBrowserPrivacySetting })
+        let notices = sections.flatMap { $0.children }.filter {
+            $0.accessibilityIdentifier == AccessibilityIdentifiers.Settings.PrivacyPolicy.title
+        }
+        XCTAssertEqual(notices.count, 1)
     }
 
     func testCertificateSettingsShowPendingChangeUntilRevertedOrRestarted() throws {
@@ -193,10 +197,16 @@ class AppSettingsTableViewControllerTests: XCTestCase {
         try XCTSkipUnless(AppInfo.isPersonalBuild)
         let subject = createSubject()
         let settings = subject.generateSettings().flatMap { $0.children }
-        let notice = try XCTUnwrap(settings.first { $0 is PrivacyPolicySetting })
+        XCTAssertFalse(settings.contains { $0 is PrivacyPolicySetting })
+        let notice = try XCTUnwrap(settings.first { $0 is CertBrowserPrivacySetting })
         XCTAssertNil(notice.url)
         XCTAssertEqual(notice.title?.string, .AppSettingsPrivacyTitle)
         XCTAssertNotNil(notice.accessoryView)
+        let navigation = UINavigationController(rootViewController: subject)
+        notice.onClick(navigation)
+        let page = try XCTUnwrap(navigation.topViewController as? UIHostingController<CertBrowserInfo>)
+        XCTAssertNil(page.rootView.onContinue)
+        XCTAssertEqual(page.title, .AppSettingsPrivacyTitle)
         XCTAssertFalse(settings.contains { $0 is AppIconSetting })
         XCTAssertTrue(settings.contains { $0 is LicenseAndAcknowledgementsSetting })
         XCTAssertFalse(settings.contains { $0 is AppStoreReviewSetting || $0 is YourRightsSetting })

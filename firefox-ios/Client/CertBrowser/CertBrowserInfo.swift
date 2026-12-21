@@ -7,6 +7,28 @@ import ComponentLibrary
 import Shared
 import SwiftUI
 
+final class CertBrowserPrivacySetting: Setting {
+    init(theme: Theme) {
+        super.init(title: NSAttributedString(string: .AppSettingsPrivacyTitle))
+        self.theme = theme
+    }
+
+    override var accessibilityIdentifier: String? { AccessibilityIdentifiers.Settings.PrivacyPolicy.title }
+
+    override var accessoryView: UIImageView? {
+        guard let theme else { return nil }
+        return SettingDisclosureUtility.buildDisclosureIndicator(theme: theme)
+    }
+
+    override func onClick(_ navigationController: UINavigationController?) {
+        guard let theme else { return }
+        let controller = UIHostingController(rootView: CertBrowserInfo(theme: theme))
+        controller.overrideUserInterfaceStyle = theme.type.getInterfaceStyle()
+        controller.title = .AppSettingsPrivacyTitle
+        navigationController?.pushViewController(controller, animated: true)
+    }
+}
+
 struct CertBrowserInfo: View {
     let theme: Theme
     var onContinue: (() -> Void)?
