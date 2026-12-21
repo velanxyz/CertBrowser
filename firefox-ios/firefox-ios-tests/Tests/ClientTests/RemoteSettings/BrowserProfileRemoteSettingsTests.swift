@@ -4,10 +4,25 @@
 
 @testable import Client
 
+import Common
 import MozillaAppServices
 import XCTest
 
 final class BrowserProfileRemoteSettingsTests: XCTestCase {
+    func testPersonalProfileDoesNotCreateSuggestOrLoadRemoteSettingsForIt() throws {
+        try XCTSkipUnless(AppInfo.isPersonalBuild)
+        let profile = MockBrowserProfile(
+            localName: "suggest-test-\(UUID().uuidString)",
+            remoteSettingsServiceFactory: { _, _ in
+                XCTFail("Disabled Firefox Suggest should not create a remote settings service")
+                return SpyRemoteSettingsService()
+            }
+        )
+        defer { profile.removeDirectory() }
+
+        XCTAssertNil(profile.firefoxSuggest)
+    }
+
     func testRemoteSettingsServiceLazyAttachesGleanTelemetry() {
         let spy = SpyRemoteSettingsService()
 
