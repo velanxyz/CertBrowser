@@ -335,6 +335,10 @@ final class TabTrayViewController: UIViewController,
     let windowUUID: WindowUUID
     var currentWindowUUID: UUID? { windowUUID }
 
+    private static func availablePanel(_ panel: TabTrayPanelType, supportsFirefoxAccounts: Bool) -> TabTrayPanelType {
+        !supportsFirefoxAccounts && panel == .syncedTabs ? .tabs : panel
+    }
+
     init(panelType: TabTrayPanelType,
          supportsFirefoxAccounts: Bool = AppInfo.supportsFirefoxAccounts,
          tabTrayUtils: TabTrayUtils = DefaultTabTrayUtils(),
@@ -343,7 +347,7 @@ final class TabTrayViewController: UIViewController,
          windowUUID: WindowUUID,
          and notificationCenter: NotificationProtocol = NotificationCenter.default) {
         self.supportsFirefoxAccounts = supportsFirefoxAccounts
-        let initialPanel = !supportsFirefoxAccounts && panelType == .syncedTabs ? .tabs : panelType
+        let initialPanel = Self.availablePanel(panelType, supportsFirefoxAccounts: supportsFirefoxAccounts)
         self.tabTrayState = TabTrayState(windowUUID: windowUUID, panelType: initialPanel)
         self.tabTrayUtils = tabTrayUtils
         self.themeManager = themeManager
@@ -894,7 +898,7 @@ final class TabTrayViewController: UIViewController,
 
     // MARK: Child panels
     func setupOpenPanel(panelType requestedPanel: TabTrayPanelType) {
-        let panelType = !supportsFirefoxAccounts && requestedPanel == .syncedTabs ? .tabs : requestedPanel
+        let panelType = Self.availablePanel(requestedPanel, supportsFirefoxAccounts: supportsFirefoxAccounts)
         tabTrayState.selectedPanel = panelType
 
         guard let currentPanel = currentPanel else { return }

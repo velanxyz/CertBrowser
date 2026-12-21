@@ -43,6 +43,19 @@ final class TabTrayViewControllerTests: XCTestCase {
         XCTAssertEqual(regularSwipeTheme.colors.layer1, privateSwipeTheme.colors.layer1)
     }
 
+    func testWithoutAccountsFallsBackToLocalTabsOnLaunchAndWhenSwitchingPanels() {
+        let subject = TabTrayViewController(panelType: .syncedTabs,
+                                            supportsFirefoxAccounts: false,
+                                            windowUUID: windowUUID)
+        XCTAssertEqual(subject.tabTrayState.selectedPanel, .tabs)
+        XCTAssertEqual(subject.segmentControlItems.count, 2)
+
+        subject.setupOpenPanel(panelType: .privateTabs)
+        XCTAssertEqual(subject.tabTrayState.selectedPanel, .privateTabs)
+        subject.setupOpenPanel(panelType: .syncedTabs)
+        XCTAssertEqual(subject.tabTrayState.selectedPanel, .tabs)
+    }
+
     // MARK: Compact layout
     func testToolbarItems_ForCompact() {
         let viewController = createSubject()
