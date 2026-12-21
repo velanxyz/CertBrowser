@@ -68,16 +68,16 @@ final class BookmarksFolderEmptyStateView: UIView, ThemeApplicable {
     }
 
     func configure(isRoot: Bool, isSignedIn: Bool) {
-        let showSignIn = AppInfo.supportsFirefoxAccounts && isRoot && !isSignedIn
+        let showAccountInfo = isRoot && AppInfo.supportsFirefoxAccounts
         titleLabel.text = isRoot ? .Bookmarks.EmptyState.Root.Title : .Bookmarks.EmptyState.Nested.Title
-        if isRoot && AppInfo.supportsFirefoxAccounts {
+        if showAccountInfo {
             bodyLabel.text = isSignedIn ? .Bookmarks.EmptyState.Root.BodySignedIn
                                         : .Bookmarks.EmptyState.Root.BodySignedOut
         } else {
             bodyLabel.text = .Bookmarks.EmptyState.Nested.Body
         }
         logoImage.image = UIImage(named: isRoot ? ImageIdentifiers.noBookmarksInRoot : ImageIdentifiers.noBookmarksInFolder)
-        signInButton.isHidden = !showSignIn
+        signInButton.isHidden = !showAccountInfo || isSignedIn
     }
 
     private func setupLayout() {

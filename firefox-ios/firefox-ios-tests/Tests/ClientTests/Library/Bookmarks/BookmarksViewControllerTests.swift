@@ -6,6 +6,7 @@ import Common
 import MozillaAppServices
 import Shared
 import Storage
+import UIKit
 import XCTest
 
 @testable import Client
@@ -30,6 +31,21 @@ final class BookmarksViewControllerTests: XCTestCase {
         DependencyHelperMock().reset()
         profile = nil
         try await super.tearDown()
+    }
+
+    func testPersonalEmptyBookmarksUseLocalTextWithoutSignIn() throws {
+        try XCTSkipUnless(AppInfo.isPersonalBuild)
+        let view = BookmarksFolderEmptyStateView()
+        let ids = AccessibilityIdentifiers.LibraryPanels.BookmarksPanel.self
+        let contents = view.subviews.flatMap { $0.subviews }
+        let body = try XCTUnwrap(contents.first { $0.accessibilityIdentifier == ids.emptyStateBodyLabel } as? UILabel)
+        let button = try XCTUnwrap(contents.first { $0.accessibilityIdentifier == ids.emptyStateSignInButton })
+
+        for isRoot in [true, false] {
+            view.configure(isRoot: isRoot, isSignedIn: false)
+            XCTAssertTrue(button.isHidden)
+            XCTAssertEqual(body.text, .Bookmarks.EmptyState.Nested.Body)
+        }
     }
 
     func testParentFolder_whenTheNodeLivesElsewhere_returnsItsOwnFolder() async {
