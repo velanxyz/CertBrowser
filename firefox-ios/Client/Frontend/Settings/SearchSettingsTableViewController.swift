@@ -124,6 +124,11 @@ final class SearchSettingsTableViewController: ThemedTableViewController,
         case suggestionLearnMore
     }
 
+    private var visibleFirefoxSuggestItems: [FirefoxSuggestItem] {
+        guard AppInfo.supportsFirefoxAccounts else { return [.browsingHistory, .bookmarks] }
+        return isFirefoxSuggestFeatureEnabled ? FirefoxSuggestItem.allCases : [.browsingHistory, .bookmarks, .syncedTabs]
+    }
+
     private let IconSize = CGSize(width: OpenSearchEngine.UX.preferredIconSize,
                                   height: OpenSearchEngine.UX.preferredIconSize)
 
@@ -264,23 +269,23 @@ final class SearchSettingsTableViewController: ThemedTableViewController,
             }
 
         case .firefoxSuggestSettings:
-            switch indexPath.item {
-            case FirefoxSuggestItem.browsingHistory.rawValue:
+            switch visibleFirefoxSuggestItems[indexPath.item] {
+            case .browsingHistory:
                 configureCellForBrowsingHistoryAction(cell: cell)
 
-            case FirefoxSuggestItem.bookmarks.rawValue:
+            case .bookmarks:
                 configureCellForBookmarksAction(cell: cell)
 
-            case FirefoxSuggestItem.syncedTabs.rawValue:
+            case .syncedTabs:
                 configureCellForSyncedTabsAction(cell: cell)
 
-            case FirefoxSuggestItem.nonSponsored.rawValue:
+            case .nonSponsored:
                 configureCellForNonSponsoredAction(cell: cell)
 
-            case FirefoxSuggestItem.sponsored.rawValue:
+            case .sponsored:
                 configureCellForSponsoredAction(cell: cell)
 
-//            case FirefoxSuggestItem.privateSuggestions.rawValue:
+//            case .privateSuggestions:
 //                buildSettingWith(
 //                    prefKey: PrefsKeys.SearchSettings.showPrivateModeFirefoxSuggestions,
 //                    defaultValue: model.shouldShowPrivateModeFirefoxSuggestions,
@@ -295,11 +300,8 @@ final class SearchSettingsTableViewController: ThemedTableViewController,
 //                )
 //                cell.isHidden = shouldHidePrivateModeFirefoxSuggestSetting
 
-            case FirefoxSuggestItem.suggestionLearnMore.rawValue:
+            case .suggestionLearnMore:
                 configureCellForSuggestionLearnMoreAction(cell: cell)
-
-            default:
-                break
             }
         }
 
@@ -553,8 +555,7 @@ final class SearchSettingsTableViewController: ThemedTableViewController,
         case .searchEnginesSuggestions:
             return SearchSuggestItem.allCases.count
         case .firefoxSuggestSettings:
-            guard AppInfo.supportsFirefoxAccounts else { return FirefoxSuggestItem.syncedTabs.rawValue }
-            return isFirefoxSuggestFeatureEnabled ? FirefoxSuggestItem.allCases.count : 3
+            return visibleFirefoxSuggestItems.count
         }
     }
 
@@ -586,7 +587,7 @@ final class SearchSettingsTableViewController: ThemedTableViewController,
         case .searchEnginesSuggestions, .preSearch, .googleLens:
             return nil
         case .firefoxSuggestSettings:
-            guard indexPath.item == FirefoxSuggestItem.suggestionLearnMore.rawValue else { return nil }
+            guard visibleFirefoxSuggestItems[indexPath.item] == .suggestionLearnMore else { return nil }
             let viewController = SettingsContentViewController(
                 windowUUID: windowUUID,
                 shouldUsePrivateOverride: shouldUsePrivateOverride,

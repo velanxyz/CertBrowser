@@ -4,6 +4,7 @@
 
 import Common
 import ComponentLibrary
+import Shared
 import UIKit
 import XCTest
 
@@ -40,12 +41,35 @@ final class SearchSettingsTableViewControllerTests: XCTestCase, StoreTestUtility
 
     func testPersonalBuildOnlyOffersLocalHistoryAndBookmarksInAddressBarSettings() throws {
         try XCTSkipUnless(AppInfo.isPersonalBuild)
-        let subject = createSubject()
+        featureFlags.enabledFlags.insert(.firefoxSuggestFeature)
+        userPreferences.boolPreferences[.firefoxSuggestFeature] = true
+        let model = makeSearchEnginesManager()
+        model.shouldShowBrowsingHistorySuggestions = true
+        model.shouldShowBookmarksSuggestions = true
+        model.shouldShowSyncedTabsSuggestions = true
+        let subject = createSubject(searchEnginesManager: model)
         let last = subject.numberOfSections(in: subject.tableView) - 1
         XCTAssertEqual(subject.tableView(subject.tableView, numberOfRowsInSection: last), 2)
         let header = try XCTUnwrap(subject.tableView(subject.tableView, viewForHeaderInSection: last)
             as? ThemedTableSectionHeaderFooterView)
         XCTAssertEqual(header.titleLabel.text, String.Settings.AddressBar.AddressBarMenuTitle)
+
+        func turnOff(row: Int, title: String) throws {
+            let path = IndexPath(row: row, section: last)
+            let cell = subject.tableView(subject.tableView, cellForRowAt: path)
+            XCTAssertEqual(cell.textLabel?.text, title)
+            let control = try XCTUnwrap(cell.editingAccessoryView as? Client.PaddedSwitch)
+            XCTAssertTrue(control.switchView.isOn)
+            control.switchView.isOn = false
+            control.switchView.sendActions(for: .valueChanged)
+        }
+
+        try turnOff(row: 0, title: .Settings.Search.Suggest.SearchBrowsingHistory)
+        XCTAssertFalse(model.shouldShowBrowsingHistorySuggestions)
+        XCTAssertTrue(model.shouldShowBookmarksSuggestions)
+        try turnOff(row: 1, title: .Settings.Search.Suggest.SearchBookmarks)
+        XCTAssertFalse(model.shouldShowBookmarksSuggestions)
+        XCTAssertTrue(model.shouldShowSyncedTabsSuggestions)
     }
 
     func testDidToggleGoogleLens_savesPreferenceAndDispatchesToolbarAction() throws {
