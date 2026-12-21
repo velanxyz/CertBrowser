@@ -34,7 +34,7 @@ final class TopSitesSettingsViewController: SettingsTableViewController, UserFea
         var sections: [SettingSection] = []
 
         if let profile {
-            let toggleSettings = [
+            var toggleSettings = [
                 BoolSetting(
                     prefs: profile.prefs,
                     theme: currentTheme(),
@@ -49,8 +49,10 @@ final class TopSitesSettingsViewController: SettingsTableViewController, UserFea
                             actionType: TopSitesActionType.toggleShowSectionSetting
                         )
                     )
-                },
-                BoolSetting(
+                }
+            ]
+            if featureFlagsProvider.policy.allows(.hntSponsoredShortcuts) {
+                let sponsoredShortcuts = BoolSetting(
                     prefs: profile.prefs,
                     theme: currentTheme(),
                     prefKey: PrefsKeys.FeatureFlags.SponsoredShortcuts,
@@ -73,11 +75,9 @@ final class TopSitesSettingsViewController: SettingsTableViewController, UserFea
                         self?.deleteUserRequest(contextId: contextId)
                     }
                 }
-            ]
-            let toggleSection = SettingSection(title: nil, children: toggleSettings.filter {
-                $0.prefKey != PrefsKeys.FeatureFlags.SponsoredShortcuts ||
-                    featureFlagsProvider.policy.allows(.hntSponsoredShortcuts)
-            })
+                toggleSettings.append(sponsoredShortcuts)
+            }
+            let toggleSection = SettingSection(title: nil, children: toggleSettings)
             sections.append(toggleSection)
         }
 

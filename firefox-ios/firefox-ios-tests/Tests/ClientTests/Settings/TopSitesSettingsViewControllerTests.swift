@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import Shared
 import XCTest
 
 @testable import Client
@@ -34,6 +35,21 @@ final class TopSitesSettingsViewControllerTests: XCTestCase {
 
         XCTAssertEqual(sections.count, 2)
         XCTAssertEqual(sections.first?.children.count, 2)
+        XCTAssertTrue(sections.last?.children.first is TopSitesSettingsViewController.RowSettings)
+    }
+
+    func testPersonalSettingsKeepShortcutsAndRowsWithoutSponsoredToggle() throws {
+        profile.prefs.setBool(true, forKey: PrefsKeys.FeatureFlags.SponsoredShortcuts)
+        DependencyHelperMock().bootstrapDependencies(
+            injectedProfile: profile,
+            injectedFeatureFlagProvider: FeatureFlagsProvider(prefs: profile.prefs, policy: .certBrowser)
+        )
+        let subject = createSubject()
+        let sections = subject.generateSettings()
+        let toggles = try XCTUnwrap(sections.first?.children)
+        XCTAssertEqual(sections.count, 2)
+        XCTAssertEqual(toggles.count, 1)
+        XCTAssertEqual((toggles.first as? BoolSetting)?.prefKey, PrefsKeys.UserFeatureFlagPrefs.TopSiteSection)
         XCTAssertTrue(sections.last?.children.first is TopSitesSettingsViewController.RowSettings)
     }
 

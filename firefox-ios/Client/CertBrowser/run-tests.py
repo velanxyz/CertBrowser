@@ -57,6 +57,7 @@ ClientTests/ToolbarStateTests
 ClientTests/TopSitesHelperTests
 ClientTests/TopSitesManagerTests
 ClientTests/TopSitesMiddlewareTests
+ClientTests/TopSitesSettingsViewControllerTests
 ClientTests/TrailingPageActionsBuilderTests
 ClientTests/UserFeaturePreferenceManagerTests
 ClientTests/VPNMiddlewareTests
