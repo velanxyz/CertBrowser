@@ -39,10 +39,15 @@ final class TopSitesSettingsViewControllerTests: XCTestCase {
     }
 
     func testPersonalSettingsKeepShortcutsAndRowsWithoutSponsoredToggle() throws {
-        profile.prefs.setBool(true, forKey: PrefsKeys.FeatureFlags.SponsoredShortcuts)
+        let preferences = MockUserFeaturePreferences()
+        preferences.boolPreferences[.hntSponsoredShortcuts] = true
+        preferences.onGetPreference = { flag in
+            XCTAssertNotEqual(flag, .hntSponsoredShortcuts)
+        }
         DependencyHelperMock().bootstrapDependencies(
             injectedProfile: profile,
-            injectedFeatureFlagProvider: FeatureFlagsProvider(prefs: profile.prefs, policy: .certBrowser)
+            injectedFeatureFlagProvider: FeatureFlagsProvider(prefs: profile.prefs, policy: .certBrowser),
+            injectedUserFeaturePreferences: preferences
         )
         let subject = createSubject()
         let sections = subject.generateSettings()

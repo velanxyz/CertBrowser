@@ -394,9 +394,11 @@ final class MockUserFeaturePreferences: UserFeaturePreferring, @unchecked Sendab
     var boolPreferences: [FeatureFlagID: Bool] = [:]
     var searchBarPosition = SearchBarPosition.bottom
     var startAtHomeSetting = StartAtHome.afterFourHours
+    var onGetPreference: ((FeatureFlagID) -> Void)?
     var onSetPreference: (() -> Void)?
 
     func getPreferenceFor(_ flag: FeatureFlagID) -> Bool {
+        onGetPreference?(flag)
         return boolPreferences[flag] ?? false
     }
 
