@@ -29,7 +29,7 @@ final class UserFeaturePreferenceManager: UserFeaturePreferring, @unchecked Send
 
     init(
         prefs: Prefs,
-        policy: CertBrowserFeaturePolicy = .firefox,
+        policy: CertBrowserFeaturePolicy,
         backendLayer: NimbusFeatureFlagLayerProviding = NimbusManager.shared.featureFlagLayer,
         userInterfaceIdiom: UIUserInterfaceIdiom = UIDeviceDetails.userInterfaceIdiom
     ) {

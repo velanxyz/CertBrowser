@@ -29,6 +29,7 @@ ClientTests/ExperimentsTests
 ClientTests/FeatureFlagsProviderTests
 ClientTests/GleanLifecycleObserverTests
 ClientTests/HTTPDownloadTests
+ClientTests/HomepageStateTests
 ClientTests/HomepageViewControllerTests
 ClientTests/LaunchCoordinatorTests
 ClientTests/MerinoProviderTests

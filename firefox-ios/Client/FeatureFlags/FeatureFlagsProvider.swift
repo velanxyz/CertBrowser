@@ -12,10 +12,6 @@ protocol FeatureFlagProviding: Sendable {
     func setDebugOverride(_ flag: FeatureFlagID, to value: Bool)
 }
 
-extension FeatureFlagProviding {
-    var policy: CertBrowserFeaturePolicy { .firefox }
-}
-
 /// Wraps NimbusFeatureFlagLayer with debug override support for beta/dev builds.
 /// Registered in AppContainer; accessed via `FeatureFlagProviding` protocol.
 final class FeatureFlagsProvider: FeatureFlagProviding, @unchecked Sendable {
@@ -25,7 +21,7 @@ final class FeatureFlagsProvider: FeatureFlagProviding, @unchecked Sendable {
 
     init(
         prefs: Prefs,
-        policy: CertBrowserFeaturePolicy = .firefox,
+        policy: CertBrowserFeaturePolicy,
         backendLayer: NimbusFeatureFlagLayerProviding = NimbusManager.shared.featureFlagLayer
     ) {
         self.prefs = prefs

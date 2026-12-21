@@ -72,7 +72,10 @@ final class DependencyHelperMock {
 
         AppContainer.shared.register(service: ShareTelemetry())
 
-        let featureFlagProvider = injectedFeatureFlagProvider ?? FeatureFlagsProvider(prefs: profile.prefs)
+        let featureFlagProvider = injectedFeatureFlagProvider ?? FeatureFlagsProvider(
+            prefs: profile.prefs,
+            policy: .firefox
+        )
         AppContainer.shared.register(service: featureFlagProvider as FeatureFlagProviding)
 
         let installationTelemetryService = InstallationTelemetryService(
@@ -83,7 +86,8 @@ final class DependencyHelperMock {
         AppContainer.shared.register(service: installationTelemetryService)
 
         let userFeatureProvider = injectedUserFeaturePreferences ?? UserFeaturePreferenceManager(
-            prefs: profile.prefs
+            prefs: profile.prefs,
+            policy: .firefox
         )
         AppContainer.shared.register(service: userFeatureProvider as UserFeaturePreferring)
 

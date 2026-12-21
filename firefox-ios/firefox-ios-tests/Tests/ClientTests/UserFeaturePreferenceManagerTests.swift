@@ -30,15 +30,13 @@ final class UserFeaturePreferenceManagerTests: XCTestCase {
     func testBoolDefaults_returnNimbusValues_whenNoUserPrefSet() {
         let subject = createSubject(prefs: prefs, backendLayer: mockLayer, userInterfaceIdiom: .phone)
 
-        // With no prefs set, each flag should return the Nimbus default.
-        // We just verify they return without crashing — the actual Nimbus defaults
-        // may vary by config, so we check the type is correct.
-        _ = subject.getPreferenceFor(.aiKillSwitch)
-        _ = subject.getPreferenceFor(.firefoxSuggestFeature)
-        _ = subject.getPreferenceFor(.sentFromFirefox)
-        _ = subject.getPreferenceFor(.hntSponsoredShortcuts)
-        _ = subject.getPreferenceFor(.homepageBookmarksSectionDefault)
-        _ = subject.getPreferenceFor(.homepageJumpBackinSectionDefault)
+        mockLayer.enabledFlags = [.aiKillSwitch, .firefoxSuggestFeature, .homepageBookmarksSectionDefault]
+        XCTAssertFalse(subject.getPreferenceFor(.aiKillSwitch))
+        XCTAssertTrue(subject.getPreferenceFor(.firefoxSuggestFeature))
+        XCTAssertFalse(subject.getPreferenceFor(.sentFromFirefox))
+        XCTAssertTrue(subject.getPreferenceFor(.hntSponsoredShortcuts))
+        XCTAssertTrue(subject.getPreferenceFor(.homepageBookmarksSectionDefault))
+        XCTAssertFalse(subject.getPreferenceFor(.homepageJumpBackinSectionDefault))
     }
 
     // MARK: - Bool preferences: user overrides
@@ -380,6 +378,7 @@ final class UserFeaturePreferenceManagerTests: XCTestCase {
     ) -> UserFeaturePreferenceManager {
         let subject = UserFeaturePreferenceManager(
             prefs: prefs,
+            policy: .firefox,
             backendLayer: backendLayer,
             userInterfaceIdiom: userInterfaceIdiom
         )

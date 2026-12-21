@@ -17,7 +17,7 @@ final class FeatureFlagsProviderTests: XCTestCase {
         super.setUp()
         prefs = MockProfilePrefs()
         mockLayer = MockNimbusFeatureFlagLayer()
-        subject = FeatureFlagsProvider(prefs: prefs, backendLayer: mockLayer)
+        subject = FeatureFlagsProvider(prefs: prefs, policy: .firefox, backendLayer: mockLayer)
     }
 
     override func tearDown() {
@@ -203,6 +203,7 @@ final class MockNimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, @unchec
 }
 
 final class MockNimbusFeatureFlags: FeatureFlagProviding, @unchecked Sendable {
+    let policy = CertBrowserFeaturePolicy.firefox
     var enabledFlags: Set<FeatureFlagID> = []
     var debugOverrides: [FeatureFlagID: Bool] = [:]
 

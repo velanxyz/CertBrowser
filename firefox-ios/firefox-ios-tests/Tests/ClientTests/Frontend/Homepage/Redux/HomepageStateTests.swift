@@ -127,9 +127,17 @@ final class HomepageStateTests: XCTestCase, FeatureFlagTestUtility {
     func test_trackerBlockerModuleState_withFeatureDisabledAndPreferenceEnabled_returnsExpectedState() {
         let profile = makeProfile()
         let mockNimbusLayer = MockNimbusFeatureFlagLayer()
-        let userPreferences = UserFeaturePreferenceManager(prefs: profile.prefs, backendLayer: mockNimbusLayer)
+        let userPreferences = UserFeaturePreferenceManager(
+            prefs: profile.prefs,
+            policy: .firefox,
+            backendLayer: mockNimbusLayer
+        )
         userPreferences.setPreferenceFor(.homepageTrackerBlockerModule, to: true)
-        let featureFlagsProvider = FeatureFlagsProvider(prefs: profile.prefs, backendLayer: mockNimbusLayer)
+        let featureFlagsProvider = FeatureFlagsProvider(
+            prefs: profile.prefs,
+            policy: .firefox,
+            backendLayer: mockNimbusLayer
+        )
 
         let state = TrackerBlockerModuleState(
             userPreferences: userPreferences,

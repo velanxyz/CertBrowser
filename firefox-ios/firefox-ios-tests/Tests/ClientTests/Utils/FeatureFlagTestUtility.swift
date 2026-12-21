@@ -17,6 +17,7 @@ extension FeatureFlagTestUtility {
     func featureFlagsProviderFactory() -> FeatureFlagsProvider {
         return FeatureFlagsProvider(
             prefs: mockProfile.prefs,
+            policy: .firefox,
             backendLayer: mockNimbusLayer
         )
     }
@@ -24,6 +25,7 @@ extension FeatureFlagTestUtility {
     func userFeaturePreferenceManagerFactory() -> UserFeaturePreferenceManager {
         return UserFeaturePreferenceManager(
             prefs: mockProfile.prefs,
+            policy: .firefox,
             backendLayer: mockNimbusLayer
         )
     }
