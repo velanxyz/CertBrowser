@@ -26,7 +26,7 @@ CertBrowser открывает сайты с сертификатами Минц
 
 ## Лицензия
 
-Исходный код Firefox и наши изменения распространяются на условиях [Mozilla Public License 2.0](LICENSE). У сторонних компонентов свои лицензии. Они перечислены в [уведомлениях о лицензиях](firefox-ios/Client/Assets/About/Licenses.html).
+Исходный код Firefox и наши изменения распространяются на условиях [Mozilla Public License 2.0](LICENSE). Отдельно приведены [лицензии компонентов браузера](firefox-ios/Client/Assets/About/Licenses.html) и [лицензия Sentry CLI](THIRD_PARTY_NOTICES.md).
 
 This Source Code Form is subject to the terms of the Mozilla Public
 License, v. 2.0. If a copy of the MPL was not distributed with this
