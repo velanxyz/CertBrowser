@@ -41,6 +41,35 @@ class PasswordManagerViewModelTests: XCTestCase {
         try await super.tearDown()
     }
 
+    func testPersonalLoginsSkipMonitorWithAndWithoutCachedBreaches() {
+        let client = MockBreachAlertsClient()
+        viewModel.breachAlertsManager.client = client
+        let source = LoginDataSource(viewModel: viewModel)
+
+        viewModel.loadLogins(loginDataSource: source, policy: .certBrowser)
+        XCTAssertEqual(mockDelegate.loginSectionsDidUpdateCalledCount, 1)
+        XCTAssertEqual(client.dataRequests, 0)
+        XCTAssertEqual(client.etagRequests, 0)
+
+        // Populate the shared test profile using Firefox's normal Monitor path.
+        viewModel.loadLogins(loginDataSource: source, policy: .firefox)
+        XCTAssertEqual(client.dataRequests, 1)
+        XCTAssertTrue(viewModel.breachAlertsManager.breaches.contains(blockbusterBreach))
+
+        let reopened = PasswordManagerViewModel(
+            profile: viewModel.profile,
+            searchController: nil,
+            theme: LightTheme(),
+            loginProvider: mockLoginProvider
+        )
+        reopened.breachAlertsManager.client = client
+        reopened.loadLogins(loginDataSource: LoginDataSource(viewModel: reopened), policy: .certBrowser)
+        XCTAssertEqual(mockLoginProvider.searchLoginsWithQueryCalledCount, 3)
+        XCTAssertTrue(reopened.breachAlertsManager.breaches.isEmpty)
+        XCTAssertEqual(client.dataRequests, 1)
+        XCTAssertEqual(client.etagRequests, 0)
+    }
+
     @MainActor
     func testAddLoginWithEmptyString() async {
         let login = LoginEntry(fromJSONDict: [

@@ -49,12 +49,16 @@ final class PasswordManagerViewModel {
         self.loginProvider = loginProvider
     }
 
-    func loadLogins(_ query: String? = nil, loginDataSource: LoginDataSource) {
+    func loadLogins(
+        _ query: String? = nil,
+        loginDataSource: LoginDataSource,
+        policy: CertBrowserFeaturePolicy = .current
+    ) {
         // Fill in an in-flight query and re-query
         queryLogins(query ?? "") { [weak self] logins in
             self?.setLogins(logins)
             // Loading breaches is a heavy operation hence loading it once per opening logins screen
-            guard self?.hasLoadedBreaches == false else { return }
+            guard policy.allowsBreachAlerts, self?.hasLoadedBreaches == false else { return }
             self?.breachAlertsManager.loadBreaches(completion: { _ in
                 ensureMainThread {
                     guard let self = self else { return }

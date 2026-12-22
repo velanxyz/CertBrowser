@@ -164,7 +164,7 @@
 "CertBrowser.LocalTitle" = "Data on this iPhone";
 "CertBrowser.Local" = "The browser stores your passwords, bookmarks and history on this device. Sync and automatic usage and crash reports are off.";
 "CertBrowser.NetworkTitle" = "Network connections";
-"CertBrowser.Network" = "Sites receive your requests. The browser may contact pinned sites to load their icons before you open them. Your search provider receives searches and, if suggestions are on, text you type. The browser downloads search settings, protection lists, translation resources and a list of breaches from Mozilla Monitor. It checks saved logins on this device without sending usernames or passwords.";
+"CertBrowser.Network" = "Sites receive your requests. The browser may contact pinned sites to load their icons before you open them. Your search provider receives searches and, if suggestions are on, text you type. The browser downloads search settings, protection lists and translation resources.";
 "CertBrowser.Welcome" = "Welcome!";
 "CertBrowser.WelcomeTrust" = "Trust is on by default for all sites in this browser. You can turn it off in Settings.";
 "CertBrowser.WelcomeLocal" = "Passwords, bookmarks and history are stored on your iPhone. Sync is off.";

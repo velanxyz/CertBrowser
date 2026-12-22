@@ -10580,8 +10580,7 @@ extension String {
         tableName: "Settings",
         value: "Sites receive your requests. The browser may contact pinned sites to load their icons before " +
             "you open them. Your search provider receives searches and, if suggestions are on, text you type. " +
-            "The browser downloads search settings, protection lists, translation resources and a list of " +
-            "breaches from Mozilla Monitor. It checks saved logins on this device without sending usernames or passwords.",
+            "The browser downloads search settings, protection lists and translation resources.",
         comment: "CertBrowser welcome and privacy information")
     public static let CertBrowserWelcome = MZLocalizedString(
         key: "CertBrowser.Welcome",

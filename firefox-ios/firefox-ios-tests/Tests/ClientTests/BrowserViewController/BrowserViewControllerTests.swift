@@ -46,14 +46,12 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
         try await super.tearDown()
     }
 
-    func testPersonalStartupUpdatesBreachesWithoutUsageCounts() async {
+    func testPersonalStartupSkipsUsageCounts() async {
         let subject = createSubject()
-        let manager = BreachAlertsManager(MockBreachAlertsClient(), profile: profile)
 
-        await subject.performStartupChecks(policy: .certBrowser, breachManager: manager)
+        await subject.trackStartupTelemetry(policy: .certBrowser)
 
         XCTAssertEqual(appStartupTelemetry.sendStartupTelemetryCalled, 0)
-        XCTAssertTrue(manager.breaches.contains(blockbusterBreach))
     }
 
     func testTrackVisibleSuggestion() {

@@ -77,6 +77,9 @@ class SettingsTests: FeatureFlaggedTestBase {
         privacy.waitAndTap()
         mozWaitForElementToExist(app.staticTexts["Сертификаты Минцифры"])
         XCTAssertTrue(app.staticTexts["Сетевые подключения"].exists)
+        let network = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "настройки поиска")).firstMatch
+        mozWaitForElementToExist(network)
+        XCTAssertFalse(network.label.contains("Mozilla Monitor"))
         XCTAssertFalse(app.staticTexts["CertBrowser.RootFingerprint"].exists)
         XCTAssertFalse(app.buttons["Russian Trusted Root CA"].exists)
         let screenshot = XCTAttachment(screenshot: app.screenshot())
